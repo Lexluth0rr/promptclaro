@@ -1,8 +1,0 @@
-https://github.com/Lexluth0rr
-
-git init
-git branch -M main
-git add .
-git commit -m "feat: lanzamiento inicial de PromptClaro (100% local, PWA y accesible)"
-git remote add origin https://github.com/TU-USUARI/promptclaro.git
-git push -u origin main
