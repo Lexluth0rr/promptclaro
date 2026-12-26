@@ -363,3 +363,54 @@ html[data-reduced-motion="true"] *::after {
   border-color: #22c55e !important;
   outline: none !important;
 }
+
+/* === PALETA OFICIAL PROMPTCLARO === */
+:root {
+  --pc-primary: #A855F7;
+  --pc-secondary: #00A6FF;
+  --pc-success: #00D9A0;
+  --pc-accent: #FF8B18;
+  --pc-bg: #0B0B1A;
+  --pc-surface: #121628;
+  --pc-border: #6D3BF7;
+  --pc-text: #E6E6F0;
+  --pc-text-secondary: #9AA3B2;
+  --pc-text-muted: #6B7280;
+  --pc-icon: #F8FAFF;
+}
+
+body {
+  background-color: var(--pc-bg) !important;
+  color: var(--pc-text) !important;
+}
+
+.pixel-box {
+  background-color: var(--pc-surface) !important;
+  border: 1px solid var(--pc-border) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.pixel-terminal {
+  background-color: #080914 !important;
+  border: 1px solid var(--pc-success) !important;
+  box-shadow: none !important;
+  color: var(--pc-success) !important;
+}
+
+.pixel-terminal-bar {
+  background-color: var(--pc-surface) !important;
+  border-bottom: 1px solid var(--pc-success) !important;
+  color: var(--pc-success) !important;
+}
+
+.pc-btn-primary {
+  background-color: var(--pc-primary) !important;
+  color: var(--pc-icon) !important;
+}
+
+.pc-btn-secondary {
+  background-color: var(--pc-surface) !important;
+  border: 1px solid var(--pc-secondary) !important;
+  color: var(--pc-secondary) !important;
+}

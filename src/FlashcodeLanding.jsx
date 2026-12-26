@@ -402,6 +402,9 @@ export default function FlashcodeLanding({ onStart }) {
             <a href="#ejemplos" className="hover:text-green-400">
               {t.navExamples}
             </a>
+            <a href="#faq" className="hover:text-[#00A6FF]">
+              FAQ
+            </a>
 
             {/* Desplegable Comunidad */}
             <div ref={menuRef} className="relative">
@@ -716,6 +719,56 @@ REGLAS:
             ))}
           </div>
         </section>
+      
+        {/* Confianza y valor */}
+        <section aria-label="Indicadores de PromptClaro" className="mt-16 grid gap-6 border-y border-[#6D3BF7]/40 py-8 sm:grid-cols-3">
+          <div>
+            <p className="font-pixel text-xl text-[#FF8B18]">0 €</p>
+            <p className="mt-1 text-sm text-[#9AA3B2]">100% gratuito y Open Source</p>
+          </div>
+          <div>
+            <p className="font-pixel text-xl text-[#00D9A0]">100%</p>
+            <p className="mt-1 text-sm text-[#9AA3B2]">Procesado local en tu navegador</p>
+          </div>
+          <div>
+            <p className="font-pixel text-xl text-[#00A6FF]">5</p>
+            <p className="mt-1 text-sm text-[#9AA3B2]">Idiomas + accesibilidad WCAG</p>
+          </div>
+        </section>
+
+        {/* Ayuda y soporte (FAQ) */}
+        <section id="faq" className="mt-16 scroll-mt-24">
+          <h2 className="font-pixel text-lg text-[#A855F7] sm:text-xl">
+            FAQ · Dudas comunes
+          </h2>
+          <div className="mt-6 divide-y divide-[#6D3BF7]/35 border-y border-[#6D3BF7]/35">
+            <details className="group py-4">
+              <summary className="cursor-pointer list-none font-bold text-[#E6E6F0] hover:text-[#00A6FF]">
+                ¿Mis textos se envían a algún servidor?
+              </summary>
+              <p className="mt-2 text-base text-[#9AA3B2]">
+                No. Todo funciona de forma local en tu navegador. No hay APIs externas ni registro.
+              </p>
+            </details>
+            <details className="group py-4">
+              <summary className="cursor-pointer list-none font-bold text-[#E6E6F0] hover:text-[#00A6FF]">
+                ¿Sirve para cualquier IA?
+              </summary>
+              <p className="mt-2 text-base text-[#9AA3B2]">
+                Sí. Los prompts salen estructurados en bloques claros compatibles con ChatGPT, Gemini, Claude o modelos locales.
+              </p>
+            </details>
+            <details className="group py-4">
+              <summary className="cursor-pointer list-none font-bold text-[#E6E6F0] hover:text-[#00A6FF]">
+                ¿Cómo evito que la IA invente datos?
+              </summary>
+              <p className="mt-2 text-base text-[#9AA3B2]">
+                Deja activadas las reglas «Evitar inventar datos», «Usar fuentes fiables» y «Preguntar datos faltantes».
+              </p>
+            </details>
+          </div>
+        </section>
+
       </main>
     </div>
   );
