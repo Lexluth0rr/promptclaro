@@ -146,6 +146,22 @@ const I18N = {
     opt5Desc: 'Impide que la IA asuma o invente contexto.',
     opt6Title: 'Sugerir librerías / stack',
     opt6Desc: 'Pide recomendaciones de herramientas antes de ejecutar.',
+    optEasyTitle: 'Lenguaje súper fácil',
+    optEasyDesc: 'Sin tecnicismos; claro para cualquier persona.',
+    optExTitle: 'Con ejemplo práctico',
+    optExDesc: 'Añade un caso real corto para entenderlo al instante.',
+    optActTitle: 'Solo lo accionable',
+    optActDesc: 'Qué hacer ahora mismo, sin teoría de relleno.',
+    optShortTitle: 'Ultra corto',
+    optShortDesc: 'Máximo 5 viñetas o un párrafo breve.',
+    ruleEasyLang: '- Usa palabras sencillas y claras; si usas un término técnico, explícalo en 1 línea.',
+    impEasyLang: 'Lenguaje sencillo y accesible.',
+    ruleExamples: '- Incluye 1 ejemplo práctico y corto.',
+    impExamples: 'Ejemplo práctico incluido.',
+    ruleActionable: '- Prioriza acciones concretas que pueda aplicar hoy.',
+    impActionable: 'Enfoque 100% accionable.',
+    ruleShortAnswer: '- Límite estricto: máximo 5 viñetas o 1 párrafo corto.',
+    impShortAnswer: 'Límite de longitud ultra corto.',
     ruleAskMissing: '- No asumas nada: si falta un dato clave, pregúntamelo antes de responder.',
     impAskMissing: 'Regla anti-suposiciones: obliga a preguntar datos faltantes.',
     ruleSuggestLibs: '- Pregunta y sugiere las librerías, frameworks o herramientas más adecuadas (con pros breves) antes de construir.',
@@ -241,6 +257,11 @@ const I18N = {
       imagen: 'Director de arte y especialista en prompts para generación de imágenes.',
     },
     intents: {
+      codigo: 'Crear, depurar u optimizar el código indicado.',
+      imagen: 'Generar un prompt visual listo para crear imágenes.',
+      plan: 'Armar un plan de acción práctico y ordenado por prioridad.',
+      revisar: 'Revisar el texto o idea, detectar fallos y mejorarlo.',
+      checklist: 'Convertir esto en una lista de verificación (checklist) rápida.',
       resumir: 'Resumir y extraer las ideas principales sin perder información importante.',
       explicar: 'Explicar el tema de forma clara, comprensible y ordenada paso a paso.',
       redactar:
@@ -649,6 +670,10 @@ export default function PromptClaroApp() {
     tableList: true,
     askMissing: true,
     suggestLibs: true,
+    easyLang: true,
+    examples: false,
+    actionable: true,
+    shortAnswer: false,
   });
 
   const [activeTab, setActiveTab] = useState<'prompt' | 'changes' | 'saved'>('prompt');
@@ -813,9 +838,25 @@ export default function PromptClaroApp() {
       rules.push(t('ruleAskMissing'));
       addedImprovements.push(t('impAskMissing'));
     }
-    if (opts.suggestLibs && (profile === 'dev' || profile === 'imagen' || opts.suggestLibs)) {
+    if (opts.suggestLibs) {
       rules.push(t('ruleSuggestLibs'));
       addedImprovements.push(t('impSuggestLibs'));
+    }
+    if (opts.easyLang) {
+      rules.push(t('ruleEasyLang'));
+      addedImprovements.push(t('impEasyLang'));
+    }
+    if (opts.examples) {
+      rules.push(t('ruleExamples'));
+      addedImprovements.push(t('impExamples'));
+    }
+    if (opts.actionable) {
+      rules.push(t('ruleActionable'));
+      addedImprovements.push(t('impActionable'));
+    }
+    if (opts.shortAnswer) {
+      rules.push(t('ruleShortAnswer'));
+      addedImprovements.push(t('impShortAnswer'));
     }
     if (opts.askMissing) {
       rules.push(t('ruleAskMissing'));
@@ -1017,6 +1058,11 @@ export default function PromptClaroApp() {
     { key: 'redactar', label: t('intDraft') },
     { key: 'analizar', label: t('intAnalyze') },
     { key: 'ideas', label: t('intIdeas') },
+    { key: 'codigo' as const, label: 'Crear / corregir código' },
+    { key: 'imagen' as const, label: 'Prompt de imagen' },
+    { key: 'plan' as const, label: 'Plan de acción' },
+    { key: 'revisar' as const, label: 'Revisar y mejorar' },
+    { key: 'checklist' as const, label: 'Hacer checklist' },
   ];
 
   return (
@@ -1618,8 +1664,11 @@ export default function PromptClaroApp() {
                     { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
                     { key: 'askMissing' as const, title: t('opt5Title'), desc: t('opt5Desc') },
                     { key: 'suggestLibs' as const, title: t('opt6Title'), desc: t('opt6Desc') },
-                    { key: 'askMissing' as const, title: t('opt5Title'), desc: t('opt5Desc') },
-                    { key: 'suggestLibs' as const, title: t('opt6Title'), desc: t('opt6Desc') },
+                    { key: 'easyLang' as const, title: t('optEasyTitle'), desc: t('optEasyDesc') },
+                    { key: 'examples' as const, title: t('optExTitle'), desc: t('optExDesc') },
+                    { key: 'actionable' as const, title: t('optActTitle'), desc: t('optActDesc') },
+                    { key: 'shortAnswer' as const, title: t('optShortTitle'), desc: t('optShortDesc') },
+
                   ].map((opt) => (
                     <label
                       key={opt.key}
