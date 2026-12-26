@@ -118,6 +118,8 @@ const I18N = {
     profPro: 'Profesional',
     profDev: 'Diseño / Dev',
     profImg: 'Imágenes',
+    profDev: 'Diseño / Dev',
+    profImg: 'Imágenes',
     panel1Title: 'Tu petición en lenguaje natural',
     clearBtn: 'Limpiar',
     inputAria: 'Escribe lo que quieres pedirle a la IA',
@@ -140,6 +142,14 @@ const I18N = {
     opt3Desc: 'Divide la respuesta en orden lógico.',
     opt4Title: 'Usar tabla o lista',
     opt4Desc: 'Más fácil de leer de un vistazo.',
+    opt5Title: 'Preguntar datos faltantes',
+    opt5Desc: 'Impide que la IA asuma o invente contexto.',
+    opt6Title: 'Sugerir librerías / stack',
+    opt6Desc: 'Pide recomendaciones de herramientas antes de ejecutar.',
+    ruleAskMissing: '- No asumas nada: si falta un dato clave, pregúntamelo antes de responder.',
+    impAskMissing: 'Regla anti-suposiciones: obliga a preguntar datos faltantes.',
+    ruleSuggestLibs: '- Pregunta y sugiere las librerías, frameworks o herramientas más adecuadas (con pros breves) antes de construir.',
+    impSuggestLibs: 'Sugerencia previa de librerías y stack.',
     opt5Title: 'Preguntar datos faltantes',
     opt5Desc: 'Impide que la IA asuma o invente contexto.',
     opt6Title: 'Sugerir librerías / stack',
@@ -798,6 +808,14 @@ export default function PromptClaroApp() {
     if (opts.steps) {
       rules.push(t('ruleSteps'));
       addedImprovements.push(t('impSteps'));
+    }
+    if (opts.askMissing) {
+      rules.push(t('ruleAskMissing'));
+      addedImprovements.push(t('impAskMissing'));
+    }
+    if (opts.suggestLibs && (profile === 'dev' || profile === 'imagen' || opts.suggestLibs)) {
+      rules.push(t('ruleSuggestLibs'));
+      addedImprovements.push(t('impSuggestLibs'));
     }
     if (opts.askMissing) {
       rules.push(t('ruleAskMissing'));
@@ -1598,6 +1616,8 @@ export default function PromptClaroApp() {
                     { key: 'direct' as const, title: t('opt2Title'), desc: t('opt2Desc') },
                     { key: 'steps' as const, title: t('opt3Title'), desc: t('opt3Desc') },
                     { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
+                    { key: 'askMissing' as const, title: t('opt5Title'), desc: t('opt5Desc') },
+                    { key: 'suggestLibs' as const, title: t('opt6Title'), desc: t('opt6Desc') },
                     { key: 'askMissing' as const, title: t('opt5Title'), desc: t('opt5Desc') },
                     { key: 'suggestLibs' as const, title: t('opt6Title'), desc: t('opt6Desc') },
                   ].map((opt) => (
