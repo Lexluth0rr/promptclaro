@@ -53,7 +53,7 @@ const I18N = {
     navDemo: '',
     navExamples: 'Ejemplos',
     statusBadge: 'Motor interno activo',
-    headerCta: 'Probar demo',
+    headerCta: '',
     a11yTitle: 'Opciones de Accesibilidad',
     a11yBtnLabel: 'Abrir panel de accesibilidad',
     a11yHighContrast: 'Alto contraste',
@@ -68,12 +68,12 @@ const I18N = {
     a11yReduceMotionDesc: 'Desactiva movimientos de fondo, pulsos y transiciones.',
     a11yReset: 'Restablecer accesibilidad',
     heroPill: '100% gratuito · Privacidad total · Sin APIs ni tokens',
-    heroTitleStart: 'Convierte tus ideas en ',
+    heroTitleStart: ' ',
     heroTitleGradient: 'prompts precisos',
     heroTitleEnd: ' para cualquier IA',
     heroSubtitle:
       'Elimina saludos, cortesías y relleno innecesario de forma automática. Estructuramos tus peticiones en bloques claros para que la IA te entienda a la primera y no invente datos.',
-    heroCtaPrimary: 'Probar demo ahora',
+    heroCtaPrimary: ' ahora',
     heroCtaSecondary: 'Ver cómo funciona',
     metricCost: 'coste de uso',
     metricBrowser: 'en tu navegador',
@@ -1150,97 +1150,11 @@ export default function PromptClaroApp() {
         {t('skipLink')}
       </a>
 
-      <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
-          a11y.highContrast
-            ? 'bg-white border-black dark:bg-black dark:border-white'
-            : 'bg-white/80 border-slate-200/80 dark:bg-[#080d1e]/80 dark:border-slate-800/80'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <a href="#inicio" className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pixel-box p-1">
-            <div className="w-9 h-9 pixel-box bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
-              <Zap className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div className="leading-tight">
-              <span className="font-extrabold text-lg tracking-tight">
-                Prompt
-                <span className="bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-500 bg-clip-text text-transparent">
-                  Claro
-                </span>
-              </span>
-              <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {t('brandSub')}
-              </span>
-            </div>
-          </a>
-
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300" aria-label="Main navigation">
-            <a href="#caracteristicas" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-              {t('navFeatures')}
-            </a>
-            <a href="#como-funciona" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-              {t('navHow')}
-            </a>
-            <a href="#demo" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-              {t('navDemo')}
-            </a>
-            <a href="#ejemplos" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
-              {t('navExamples')}
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-none text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-none bg-emerald-500 animate-pulse" aria-hidden="true" />
-              {t('statusBadge')}
-            </span>
-
-            <div className="relative flex items-center">
-              <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" aria-hidden="true" />
-              <select
-                value={lang}
-                onChange={(e) => setLang(e.target.value as 'es' | 'en')}
-                aria-label="Language / Idioma"
-                className="pl-7 pr-2.5 py-2 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-all"
-              >
-                <option value="es">ES</option>
-                <option value="en">EN</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setA11yOpen(true)}
-              aria-label={t('a11yBtnLabel')}
-              title={t('a11yTitle')}
-              className="p-2 pixel-box border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <Accessibility className="w-4 h-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDarkMode((d) => !d)}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 pixel-box border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-amber-300 hover:border-indigo-400 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-indigo-600" />}
-            </button>
-
-            <a
-              href="#demo"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 pixel-box text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-500/25 hover:-translate-y-0.5 active:translate-y-0 transition-all"
-            >
-              {t('headerCta')}
-            </a>
-          </div>
-        </div>
-      </header>
+      {/* Header eliminado para unificar con la barra principal de FLASHCODE */}
 
       {a11yOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-[#0d0718]/60 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="a11y-drawer-title"
@@ -1276,7 +1190,7 @@ export default function PromptClaroApp() {
                 aria-pressed={a11y.highContrast}
                 className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
                   a11y.highContrast
-                    ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60'
+                    ? 'border-indigo-600 bg-indigo-50 dark:bg-[#0d0718]/60'
                     : 'border-slate-200 dark:border-slate-800 hover:border-indigo-400'
                 }`}
               >
@@ -1617,7 +1531,7 @@ export default function PromptClaroApp() {
                     triggerFlash();
                   }}
                   placeholder={t('placeholder')}
-                  className="w-full pixel-box border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
+                  className="w-full pixel-box border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
                 />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>
@@ -1632,7 +1546,7 @@ export default function PromptClaroApp() {
               </div>
 
               {detectedVars.length > 0 && (
-                <div className="p-4 pixel-box bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
+                <div className="p-4 pixel-box bg-indigo-50 dark:bg-[#0d0718]/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
                     {t('varsTitle')}
                   </p>
@@ -1714,7 +1628,7 @@ export default function PromptClaroApp() {
                       key={opt.key}
                       className={`flex items-start gap-2.5 p-3 pixel-box border cursor-pointer transition-all ${
                         opts[opt.key]
-                          ? 'border-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500/50'
+                          ? 'border-indigo-400 bg-indigo-50/70 dark:bg-[#0d0718]/40 dark:border-indigo-500/50'
                           : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                       }`}
                     >
@@ -1811,7 +1725,7 @@ export default function PromptClaroApp() {
                 <div role="tabpanel" className="space-y-4">
                   <pre
                     aria-live="polite"
-                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed font-sans ${
+                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed font-sans ${
                       outputFlash ? 'animate-output-flash' : ''
                     }`}
                   >
@@ -1836,7 +1750,7 @@ export default function PromptClaroApp() {
                         {result.finalTokens} tokens
                       </p>
                     </div>
-                    <div className="p-3.5 pixel-box bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30">
+                    <div className="p-3.5 pixel-box bg-indigo-50 dark:bg-[#0d0718]/40 border border-indigo-200 dark:border-indigo-500/30">
                       <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                         {t('mStatus')}
                       </p>
@@ -1858,7 +1772,7 @@ export default function PromptClaroApp() {
                     </div>
                   ) : (
                     <>
-                      <div className="p-4 pixel-box bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 text-xs">
+                      <div className="p-4 pixel-box bg-indigo-50 dark:bg-[#0d0718]/40 border border-indigo-200 dark:border-indigo-500/30 text-xs">
                         <p className="font-bold text-indigo-700 dark:text-indigo-300 mb-1">
                           {t('ch1Title')}
                         </p>
@@ -1949,7 +1863,7 @@ export default function PromptClaroApp() {
                       savedPrompts.map((item, idx) => (
                         <div
                           key={item.id || idx}
-                          className="p-4 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col gap-2"
+                          className="p-4 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] flex flex-col gap-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span className="font-bold text-xs">{item.title}</span>
@@ -1969,7 +1883,7 @@ export default function PromptClaroApp() {
                                 triggerFlash();
                                 showToast(t('toastLoaded'));
                               }}
-                              className="px-3 py-1 pixel-box text-xs font-bold border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
+                              className="px-3 py-1 pixel-box text-xs font-bold border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-[#0d0718]/60 transition-colors"
                             >
                               {t('loadBtn')}
                             </button>
@@ -2033,7 +1947,7 @@ export default function PromptClaroApp() {
                   key={idx}
                   type="button"
                   onClick={() => handleLoadExample(ex)}
-                  className="text-left p-5 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col gap-2.5"
+                  className="text-left p-5 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-[#0d0718]/30 hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col gap-2.5"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="font-bold text-sm leading-snug">{ex.title}</span>

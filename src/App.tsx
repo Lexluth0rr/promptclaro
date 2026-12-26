@@ -15,8 +15,8 @@ export default function App() {
 
       <section
         id="generador"
-        aria-label="Generador de prompts PromptClaro"
-        className="scroll-mt-24 border-t-4 border-purple-500 bg-[#0d0718] px-4 py-12"
+        aria-label="Generador de prompts"
+        className="scroll-mt-24 bg-[#0d0718] px-4 pb-16 pt-4"
       >
         <div className="mx-auto max-w-6xl">
           <PromptClaroApp />
