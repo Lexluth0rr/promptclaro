@@ -655,10 +655,35 @@
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
 // =========================================================================
-  // ANIMACIONES AL HACER SCROLL Y FEEDBACK EN TIEMPO REAL
+  // ACCESIBILIDAD AVANZADA (ARIA-LIVE + TECLADO) Y ANIMACIONES
   // =========================================================================
+  // Garantiza que el toast sea anunciado por lectores de pantalla
+  if (dom.toast) {
+    dom.toast.setAttribute('role', 'status');
+    dom.toast.setAttribute('aria-live', 'polite');
+    dom.toast.setAttribute('aria-atomic', 'true');
+  }
+
+  // Navegación por teclado (flechas izquierda/derecha) en las pestañas
+  const rightTabs = [dom.tabPrompt, dom.tabChanges, dom.tabSaved].filter(Boolean);
+  rightTabs.forEach((tab, idx) => {
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        const nextTab = rightTabs[(idx + dir + rightTabs.length) % rightTabs.length];
+        nextTab.focus();
+        nextTab.click();
+      }
+    });
+  });
+
+  // Revelado progresivo al hacer scroll con ligero escalonamiento
   const revealTargets = document.querySelectorAll('.card, .step-card, .demo-bar, .examples-wrap');
-  revealTargets.forEach((el) => el.classList.add('reveal'));
+  revealTargets.forEach((el, i) => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = `${(i % 4) * 55}ms`;
+  });
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries, obs) => {
@@ -674,10 +699,10 @@
     revealTargets.forEach((el) => el.classList.add('is-visible'));
   }
 
-  // Destello suave en el cuadro de salida al escribir o cambiar opciones
+  // Pulso visual violeta-magenta en el cuadro de salida al actualizar
   const pulseOutput = () => {
     dom.outputText.classList.remove('flash');
-    void dom.outputText.offsetWidth; // reinicia la animación
+    void dom.outputText.offsetWidth;
     dom.outputText.classList.add('flash');
   };
 
@@ -687,4 +712,5 @@
   [dom.optNoHallucinate, dom.optDirect, dom.optSteps, dom.optTableList].forEach((el) => {
     el.addEventListener('change', pulseOutput);
   });
+})();
 })();
