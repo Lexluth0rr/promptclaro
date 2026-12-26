@@ -1125,8 +1125,6 @@ export default function PromptClaroApp() {
             <img src={`${import.meta.env.BASE_URL}icons/07-paso-3.svg`} alt="Paso 3" className="pixel-art h-9 w-9 shrink-0" />
             <span className="text-base text-slate-100">Copia y pega en tu IA</span>
           </div>
-        </div>
-      </div>
 
       <style>{`
         @keyframes meshDrift {
