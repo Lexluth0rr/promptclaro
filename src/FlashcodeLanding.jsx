@@ -4,7 +4,7 @@ import "./FlashcodeLanding.css";
 const NAV_ITEMS = [
   { id: "inicio", label: "Inicio", href: "#inicio" },
   { id: "caracteristicas", label: "Características", href: "#caracteristicas" },
-  { id: "precios", label: "Precios", href: "#precios" },
+  { id: "opensource", label: "Open Source", href: "https://github.com/Lexluth0rr/promptclaro", external: true },
   { id: "comunidad", label: "Comunidad", href: "#comunidad" },
 ];
 
@@ -122,7 +122,7 @@ export default function FlashcodeLanding({
                 return (
                   <li key={item.id} className="fc-nav__item">
                     <a
-                      href={item.href}
+                      href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noreferrer" : undefined}
                       className={`fc-nav__link ${isActive ? "is-active" : ""}`}
                       aria-current={isActive ? "page" : undefined}
                       onClick={(e) => handleNavClick(e, item)}
@@ -163,12 +163,12 @@ export default function FlashcodeLanding({
           <div className="fc-container fc-hero__grid">
             <div className="fc-hero__content">
               <h1 id="hero-title" className="fc-hero__title">
-                Ideas claras,
+                <span className="font-pixel tracking-wider leading-tight">Ideas claras,</span>
                 <br />
                 sin rodeos
               </h1>
               <p className="fc-hero__subtitle">
-                Traduce prompts técnicos a lenguaje simple
+                Prompts claros y directos para comunidad, profesionales, autónomos, empresas y organizaciones. 100% Open Source y accesible.
               </p>
 
               <div className="fc-hero__actions">
