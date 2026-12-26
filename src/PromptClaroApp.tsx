@@ -154,6 +154,22 @@ const I18N = {
     optActDesc: 'Qué hacer ahora mismo, sin teoría de relleno.',
     optShortTitle: 'Ultra corto',
     optShortDesc: 'Máximo 5 viñetas o un párrafo breve.',
+    optSourcesTitle: 'Usar fuentes fiables',
+    optSourcesDesc: 'Prioriza datos verificables; prohíbe citas inventadas.',
+    ruleSources: '- Usa solo fuentes fiables y verificables. Si no puedes comprobar una fuente o fecha, indícalo claramente.',
+    impSources: 'Exigencia de fuentes fiables y verificables.',
+    optVerifyTitle: 'Verificar antes de responder',
+    optVerifyDesc: 'Reduce errores lógicos y de cálculo.',
+    ruleVerify: '- Verifica tu lógica, pasos o cálculos antes de dar la respuesta final.',
+    impVerify: 'Verificación previa para evitar fallos.',
+    optFactsTitle: 'Separar hechos de supuestos',
+    optFactsDesc: 'Marca claramente lo que sea estimación o hipótesis.',
+    ruleFacts: '- Separa hechos comprobados de estimaciones; etiqueta cualquier suposición como [SUPUESTO].',
+    impFacts: 'Separación entre hechos y supuestos.',
+    optSycTitle: 'No darme la razón siempre',
+    optSycDesc: 'Pide que te corrija si tu idea o dato tiene un fallo.',
+    ruleSyc: '- No seas complaciente: si mi premisa tiene un error, corrígeme de forma directa y objetiva.',
+    impSyc: 'Filtro anti-adulación para mayor precisión.',
     ruleEasyLang: '- Usa palabras sencillas y claras; si usas un término técnico, explícalo en 1 línea.',
     impEasyLang: 'Lenguaje sencillo y accesible.',
     ruleExamples: '- Incluye 1 ejemplo práctico y corto.',
@@ -162,7 +178,7 @@ const I18N = {
     impActionable: 'Enfoque 100% accionable.',
     ruleShortAnswer: '- Límite estricto: máximo 5 viñetas o 1 párrafo corto.',
     impShortAnswer: 'Límite de longitud ultra corto.',
-    ruleAskMissing: '- No asumas nada: si falta un dato clave, pregúntamelo antes de responder.',
+    ruleAskMissing: '- No des por hecho ningún dato: si falta información clave para acertar, pregúntamela antes de ejecutar.',
     impAskMissing: 'Regla anti-suposiciones: obliga a preguntar datos faltantes.',
     ruleSuggestLibs: '- Pregunta y sugiere las librerías, frameworks o herramientas más adecuadas (con pros breves) antes de construir.',
     impSuggestLibs: 'Sugerencia previa de librerías y stack.',
@@ -228,9 +244,9 @@ const I18N = {
     blockContext: 'CONTEXTO / PETICIÓN',
     blockRules: 'REGLAS',
     blockFormat: 'FORMATO DE SALIDA',
-    ruleNoHall: '- No inventes datos ni fuentes; si no sabes algo, dilo.',
+    ruleNoHall: '- Prohibido inventar o alucinar datos, cifras, nombres o enlaces. Si no lo sabes con certeza, responde "No lo sé".',
     impNoHall: 'Regla para evitar datos inventados (reduce errores y respuestas falsas).',
-    ruleDirect: '- Sé breve y directo; sin saludos ni relleno.',
+    ruleDirect: '- Cero relleno: sin saludos, introducciones ni despedidas. Ve directo al resultado.',
     impDirect: 'Orden de ir al grano (ahorra tokens y tiempo de lectura).',
     ruleSteps: '- Responde en pasos numerados cortos.',
     impSteps: 'Estructura paso a paso para facilitar la comprensión.',
@@ -674,6 +690,10 @@ export default function PromptClaroApp() {
     examples: false,
     actionable: true,
     shortAnswer: false,
+    reliableSources: true,
+    verifyFirst: true,
+    separateFacts: true,
+    noSycophancy: true,
   });
 
   const [activeTab, setActiveTab] = useState<'prompt' | 'changes' | 'saved'>('prompt');
@@ -857,6 +877,22 @@ export default function PromptClaroApp() {
     if (opts.shortAnswer) {
       rules.push(t('ruleShortAnswer'));
       addedImprovements.push(t('impShortAnswer'));
+    }
+    if (opts.reliableSources) {
+      rules.push(t('ruleSources'));
+      addedImprovements.push(t('impSources'));
+    }
+    if (opts.verifyFirst) {
+      rules.push(t('ruleVerify'));
+      addedImprovements.push(t('impVerify'));
+    }
+    if (opts.separateFacts) {
+      rules.push(t('ruleFacts'));
+      addedImprovements.push(t('impFacts'));
+    }
+    if (opts.noSycophancy) {
+      rules.push(t('ruleSyc'));
+      addedImprovements.push(t('impSyc'));
     }
     if (opts.askMissing) {
       rules.push(t('ruleAskMissing'));
@@ -1668,6 +1704,10 @@ export default function PromptClaroApp() {
                     { key: 'examples' as const, title: t('optExTitle'), desc: t('optExDesc') },
                     { key: 'actionable' as const, title: t('optActTitle'), desc: t('optActDesc') },
                     { key: 'shortAnswer' as const, title: t('optShortTitle'), desc: t('optShortDesc') },
+                    { key: 'reliableSources' as const, title: t('optSourcesTitle'), desc: t('optSourcesDesc') },
+                    { key: 'verifyFirst' as const, title: t('optVerifyTitle'), desc: t('optVerifyDesc') },
+                    { key: 'separateFacts' as const, title: t('optFactsTitle'), desc: t('optFactsDesc') },
+                    { key: 'noSycophancy' as const, title: t('optSycTitle'), desc: t('optSycDesc') },
 
                   ].map((opt) => (
                     <label
