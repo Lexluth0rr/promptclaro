@@ -16,7 +16,6 @@ createRoot(rootEl).render(
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-<<<<<<< HEAD
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`, {
         scope: import.meta.env.BASE_URL,
@@ -24,10 +23,5 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
       .catch((err) => {
         console.error("Error registrando Service Worker:", err);
       });
-=======
-    navigator.serviceWorker.register("/sw.js").catch((err) => {
-      console.error("Error registrando Service Worker:", err);
-    });
->>>>>>> 8c39d31 (feat: prompts mas cortos, perfiles diseño/dev e imagenes, preguntar datos y librerias)
   });
 }
