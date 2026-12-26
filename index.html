@@ -6,1050 +6,16 @@
   <title>PromptClaro — Convierte tu idea en un prompt preciso para IA</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#4f46e5" />
-  <style>
-    /* =========================================================================
-       VARIABLES Y TEMA (CLARO / OSCURO) - 100% LOCAL, 0 DEPENDENCIAS EXTERNAS
-       ========================================================================= */
-    :root {
-      --bg-body: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-surface-90: rgba(255, 255, 255, 0.92);
-      --bg-surface-80: rgba(255, 255, 255, 0.85);
-      --bg-surface-50: rgba(255, 255, 255, 0.65);
-      --bg-subtle: #f1f5f9;
-      --bg-input: #f8fafc;
-      --text-main: #1e293b;
-      --text-strong: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --text-faint: #94a3b8;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --indigo: #4f46e5;
-      --indigo-hover: #4338ca;
-      --indigo-light: #eef2ff;
-      --indigo-border: #c7d2fe;
-      --indigo-text: #4338ca;
-      --blue: #3b82f6;
-      --blue-bg: #eff6ff;
-      --blue-text: #2563eb;
-      --emerald: #059669;
-      --emerald-bg: #ecfdf5;
-      --emerald-border: #a7f3d0;
-      --emerald-text: #047857;
-      --amber-bg: #fffbeb;
-      --amber-text: #d97706;
-      --rose-bg: #fff1f2;
-      --rose-border: #fecdd3;
-      --rose-text: #be123c;
-      --toast-bg: #0f172a;
-      --toast-check: #34d399;
-      --hero-dot: rgba(99, 102, 241, 0.14);
-      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 10px -2px rgba(79, 70, 229, 0.25);
-      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
-      --radius-md: 0.5rem;
-      --radius-lg: 0.75rem;
-      --radius-xl: 1rem;
-      --radius-full: 9999px;
-      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
-    }
-
-    html.dark {
-      --bg-body: #020617;
-      --bg-surface: #0f172a;
-      --bg-surface-90: rgba(15, 23, 42, 0.92);
-      --bg-surface-80: rgba(15, 23, 42, 0.85);
-      --bg-surface-50: rgba(15, 23, 42, 0.5);
-      --bg-subtle: #1e293b;
-      --bg-input: #020617;
-      --text-main: #f1f5f9;
-      --text-strong: #ffffff;
-      --text-muted: #cbd5e1;
-      --text-light: #94a3b8;
-      --text-faint: #64748b;
-      --border: #1e293b;
-      --border-strong: #334155;
-      --indigo: #4f46e5;
-      --indigo-hover: #4338ca;
-      --indigo-light: rgba(30, 27, 75, 0.65);
-      --indigo-border: #3730a3;
-      --indigo-text: #a5b4fc;
-      --blue-bg: #172554;
-      --blue-text: #60a5fa;
-      --emerald-bg: rgba(2, 44, 34, 0.55);
-      --emerald-border: #065f46;
-      --emerald-text: #6ee7b7;
-      --amber-bg: #451a03;
-      --amber-text: #fbbf24;
-      --rose-bg: rgba(76, 5, 25, 0.6);
-      --rose-border: #9f1239;
-      --rose-text: #fda4af;
-      --toast-bg: #4f46e5;
-      --toast-check: #ffffff;
-      --hero-dot: rgba(99, 102, 241, 0.2);
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
-      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      font-size: 16px;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-body);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.5;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button, textarea, input, select { font-family: inherit; }
-    button { cursor: pointer; border: none; background: none; }
-
-    .skip-link {
-      position: absolute;
-      top: -100px;
-      left: 1rem;
-      z-index: 100;
-      background-color: var(--indigo);
-      color: #fff;
-      padding: 0.65rem 1rem;
-      border-radius: var(--radius-md);
-      font-size: 0.875rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
-      transition: top 0.15s ease;
-    }
-    .skip-link:focus {
-      top: 1rem;
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .hidden { display: none !important; }
-
-    .container {
-      width: 100%;
-      max-width: 80rem;
-      margin-left: auto;
-      margin-right: auto;
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-    @media (min-width: 640px) {
-      .container { padding-left: 1.5rem; padding-right: 1.5rem; }
-    }
-    @media (min-width: 1024px) {
-      .container { padding-left: 2rem; padding-right: 2rem; }
-    }
-
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-full); }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-    .animate-fade-slide { animation: fadeSlide 0.25s ease-out forwards; }
-
-    /* =========================================================================
-       1. CABECERA (HEADER)
-       ========================================================================= */
-    .site-header {
-      background-color: var(--bg-surface-90);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .header-inner {
-      height: 4rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-shrink: 0;
-    }
-    .brand-icon {
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, #4f46e5, #3b82f6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-    }
-    .brand-title {
-      font-size: 1.125rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-strong);
-      line-height: 1;
-      display: block;
-    }
-    .brand-title span { color: var(--indigo); }
-    html.dark .brand-title span { color: #818cf8; }
-    .brand-sub {
-      font-size: 0.6875rem;
-      color: var(--text-light);
-      display: block;
-      margin-top: 0.15rem;
-    }
-
-    .main-nav {
-      display: none;
-      align-items: center;
-      gap: 1.5rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .main-nav a:hover { color: var(--indigo-text); }
-    @media (min-width: 768px) { .main-nav { display: flex; } }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .status-badge {
-      display: none;
-      align-items: center;
-      gap: 0.375rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 0.25rem 0.625rem;
-      border-radius: var(--radius-full);
-      background-color: var(--emerald-bg);
-      color: var(--emerald-text);
-      border: 1px solid var(--emerald-border);
-    }
-    .status-dot {
-      width: 0.375rem;
-      height: 0.375rem;
-      border-radius: var(--radius-full);
-      background-color: #10b981;
-      animation: pulse 2s infinite;
-    }
-    @media (min-width: 1024px) { .status-badge { display: inline-flex; } }
-
-    .lang-select {
-      padding: 0.45rem 0.55rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background-color: var(--bg-subtle);
-      color: var(--text-main);
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-    }
-    .lang-select:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
-    }
-
-    .icon-btn {
-      padding: 0.625rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background-color: var(--bg-subtle);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.15s ease;
-    }
-    .icon-btn:hover { background-color: var(--border); }
-
-    .sun-icon { display: none; }
-    .moon-icon { display: block; }
-    html.dark .sun-icon { display: block; }
-    html.dark .moon-icon { display: none; }
-
-    .btn-header-cta {
-      display: none;
-      align-items: center;
-      padding: 0.5rem 0.875rem;
-      border-radius: var(--radius-lg);
-      font-size: 0.75rem;
-      font-weight: 600;
-      background-color: var(--indigo);
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-      transition: background-color 0.15s ease;
-    }
-    .btn-header-cta:hover { background-color: var(--indigo-hover); }
-    @media (min-width: 640px) { .btn-header-cta { display: inline-flex; } }
-
-    /* =========================================================================
-       2. SECCIÓN HERO
-       ========================================================================= */
-    .hero {
-      background-image: radial-gradient(var(--hero-dot) 1px, transparent 1px);
-      background-size: 24px 24px;
-      border-bottom: 1px solid var(--border);
-      padding: 3.5rem 0;
-      text-align: center;
-    }
-    @media (min-width: 640px) { .hero { padding: 5rem 0; } }
-    @media (min-width: 1024px) { .hero { padding: 6rem 0; } }
-
-    .hero-inner {
-      max-width: 64rem;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-    }
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.375rem 0.875rem;
-      border-radius: var(--radius-full);
-      background-color: var(--indigo-light);
-      border: 1px solid var(--indigo-border);
-      color: var(--indigo-text);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-    .hero-title {
-      font-size: 1.875rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--text-strong);
-      line-height: 1.15;
-    }
-    @media (min-width: 640px) { .hero-title { font-size: 3rem; } }
-    @media (min-width: 1024px) { .hero-title { font-size: 3.75rem; } }
-
-    .gradient-text {
-      background: linear-gradient(90deg, #4f46e5, #3b82f6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    html.dark .gradient-text {
-      background: linear-gradient(90deg, #818cf8, #60a5fa);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .hero-subtitle {
-      max-width: 42rem;
-      font-size: 1rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-    @media (min-width: 640px) { .hero-subtitle { font-size: 1.125rem; } }
-
-    .hero-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      width: 100%;
-      max-width: 28rem;
-      justify-content: center;
-      padding-top: 0.5rem;
-    }
-    @media (min-width: 640px) {
-      .hero-actions { flex-direction: row; width: auto; max-width: none; }
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.875rem 1.5rem;
-      border-radius: var(--radius-lg);
-      font-size: 0.875rem;
-      font-weight: 600;
-      background-color: var(--indigo);
-      color: #fff;
-      box-shadow: var(--shadow-md);
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-    .btn-primary:hover { background-color: var(--indigo-hover); }
-    .btn-primary:active { transform: scale(0.98); }
-
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.875rem 1.5rem;
-      border-radius: var(--radius-lg);
-      font-size: 0.875rem;
-      font-weight: 600;
-      background-color: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      transition: background-color 0.15s ease;
-    }
-    .btn-secondary:hover { background-color: var(--bg-subtle); }
-
-    .hero-metrics-wrap {
-      width: 100%;
-      max-width: 48rem;
-      padding-top: 1.5rem;
-    }
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-      padding: 0.5rem;
-      border-radius: var(--radius-xl);
-      background-color: var(--bg-surface-80);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-    @media (min-width: 640px) {
-      .hero-metrics { grid-template-columns: repeat(3, 1fr); }
-    }
-    .hero-metric-item {
-      padding: 0.75rem;
-      border-radius: var(--radius-lg);
-      background-color: var(--bg-subtle);
-    }
-    .hero-metric-val { font-size: 1.25rem; font-weight: 700; }
-    .hero-metric-val.indigo { color: var(--indigo-text); }
-    .hero-metric-val.emerald { color: var(--emerald-text); }
-    .hero-metric-val.neutral { color: var(--text-strong); }
-    .hero-metric-label { font-size: 0.75rem; font-weight: 500; color: var(--text-light); margin-top: 0.15rem; }
-
-    /* =========================================================================
-       SECCIONES COMUNES
-       ========================================================================= */
-    .section { padding: 3.5rem 0; }
-    @media (min-width: 640px) { .section { padding: 4rem 0; } }
-
-    .section-alt {
-      background-color: var(--bg-surface-50);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-header {
-      text-align: center;
-      max-width: 42rem;
-      margin: 0 auto 2rem;
-    }
-    .section-kicker {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--indigo-text);
-      display: block;
-      margin-bottom: 0.35rem;
-    }
-    .section-title {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--text-strong);
-      margin-bottom: 0.5rem;
-    }
-    @media (min-width: 640px) { .section-title { font-size: 1.875rem; } }
-    .section-desc { font-size: 0.9375rem; color: var(--text-light); }
-
-    /* =========================================================================
-       3. CARACTERÍSTICAS
-       ========================================================================= */
-    .features-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-    @media (min-width: 640px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .features-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.2s ease;
-    }
-    .card:hover { border-color: var(--indigo-border); }
-    .feature-icon {
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 0.75rem;
-    }
-    .feature-icon.indigo { background-color: var(--indigo-light); color: var(--indigo-text); }
-    .feature-icon.blue { background-color: var(--blue-bg); color: var(--blue-text); }
-    .feature-icon.emerald { background-color: var(--emerald-bg); color: var(--emerald-text); }
-    .feature-icon.amber { background-color: var(--amber-bg); color: var(--amber-text); }
-    .card h3 { font-size: 1rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.5rem; }
-    .card p { font-size: 0.875rem; color: var(--text-light); line-height: 1.6; }
-
-    /* =========================================================================
-       4. CÓMO FUNCIONA
-       ========================================================================= */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    @media (min-width: 768px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
-
-    .step-card {
-      padding: 1.5rem;
-      border-radius: var(--radius-xl);
-      background-color: var(--bg-body);
-      border: 1px solid var(--border);
-    }
-    .step-num {
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: var(--radius-lg);
-      background-color: var(--indigo);
-      color: #fff;
-      font-weight: 700;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 0.75rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .step-num.emerald { background-color: var(--emerald); }
-    .step-card h3 { font-size: 1.125rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.5rem; }
-    .step-card p { font-size: 0.875rem; color: var(--text-light); line-height: 1.6; }
-
-    /* =========================================================================
-       5. DEMO INTERACTIVA
-       ========================================================================= */
-    .demo-bar {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 1.5rem;
-    }
-    @media (min-width: 768px) {
-      .demo-bar { flex-direction: row; align-items: center; }
-    }
-    .demo-bar h3 { font-size: 1.0625rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.25rem; }
-    .demo-bar p { font-size: 0.875rem; color: var(--text-light); }
-
-    .profile-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
-      flex-shrink: 0;
-    }
-    .profile-label { font-size: 0.75rem; font-weight: 500; color: var(--text-light); }
-    .segmented {
-      display: inline-flex;
-      padding: 0.25rem;
-      border-radius: var(--radius-lg);
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
-    .profile-btn {
-      padding: 0.5rem 0.875rem;
-      border-radius: var(--radius-md);
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-    .profile-btn:hover { color: var(--text-strong); }
-    .profile-btn.active {
-      background-color: var(--bg-surface);
-      color: var(--indigo-text);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .demo-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-    @media (min-width: 1024px) {
-      .demo-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .panel {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 1.15rem;
-    }
-    .panel-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-    .panel-title-wrap { display: flex; align-items: center; gap: 0.5rem; }
-    .panel-badge {
-      width: 1.5rem;
-      height: 1.5rem;
-      border-radius: var(--radius-md);
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .panel-badge.indigo { background-color: var(--indigo-light); color: var(--indigo-text); }
-    .panel-badge.emerald { background-color: var(--emerald-bg); color: var(--emerald-text); }
-    .panel-title { font-size: 1rem; font-weight: 600; color: var(--text-strong); }
-
-    .btn-clear {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--text-light);
-      padding: 0.375rem 0.625rem;
-      border-radius: var(--radius-md);
-      transition: all 0.15s ease;
-    }
-    .btn-clear:hover { color: var(--rose-text); background-color: var(--bg-subtle); }
-
-    .textarea {
-      width: 100%;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-strong);
-      background-color: var(--bg-input);
-      padding: 1rem;
-      font-size: 0.875rem;
-      color: var(--text-main);
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .textarea::placeholder { color: var(--text-faint); }
-    .textarea:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-    }
-    .input-meta {
-      margin-top: 0.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.75rem;
-      color: var(--text-light);
-    }
-
-    .group-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-light);
-      margin-bottom: 0.5rem;
-    }
-    .intent-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .intent-btn {
-      padding: 0.375rem 0.75rem;
-      border-radius: var(--radius-lg);
-      font-size: 0.75rem;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      background-color: var(--bg-surface);
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-    .intent-btn:hover { background-color: var(--bg-subtle); }
-    .intent-btn.active {
-      border-color: var(--indigo-border);
-      background-color: var(--indigo-light);
-      color: var(--indigo-text);
-    }
-
-    .options-section {
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border);
-    }
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.625rem;
-    }
-    @media (min-width: 640px) {
-      .options-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .option-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.625rem;
-      padding: 0.625rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-    .option-card:hover { background-color: var(--bg-subtle); }
-    .option-card input {
-      margin-top: 0.15rem;
-      accent-color: var(--indigo);
-      width: 1rem;
-      height: 1rem;
-      flex-shrink: 0;
-    }
-    .option-card strong {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .option-card span.desc {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--text-light);
-      line-height: 1.3;
-    }
-
-    .btn-copy {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius-lg);
-      font-size: 0.75rem;
-      font-weight: 600;
-      background-color: var(--indigo);
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-    .btn-copy:hover { background-color: var(--indigo-hover); }
-    .btn-copy:active { transform: scale(0.98); }
-
-    .tabs {
-      display: flex;
-      gap: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .tab-btn {
-      padding-bottom: 0.625rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      border-bottom: 2px solid transparent;
-      color: var(--text-light);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-    .tab-btn:hover { color: var(--text-main); }
-    .tab-btn.active {
-      border-bottom-color: var(--indigo);
-      color: var(--indigo-text);
-    }
-    .badge-count {
-      font-size: 0.6875rem;
-      padding: 0.1rem 0.4rem;
-      border-radius: var(--radius-full);
-      background-color: var(--bg-subtle);
-      color: var(--text-muted);
-    }
-
-    .output-pre {
-      width: 100%;
-      min-height: 250px;
-      max-height: 380px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background-color: var(--bg-input);
-      padding: 1rem;
-      font-size: 0.875rem;
-      line-height: 1.6;
-      color: var(--text-main);
-      font-family: var(--font-sans);
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.625rem;
-      margin-top: 0.75rem;
-    }
-    @media (min-width: 640px) {
-      .metrics-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .metric-box {
-      padding: 0.75rem;
-      border-radius: var(--radius-lg);
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
-    .metric-label { font-size: 0.6875rem; color: var(--text-light); }
-    .metric-value-lg { font-size: 1.125rem; font-weight: 700; color: var(--emerald-text); }
-    .metric-value-sm { font-size: 0.875rem; font-weight: 600; color: var(--text-main); margin-top: 0.2rem; }
-    .metric-value-sm.indigo { color: var(--indigo-text); }
-    .metric-note { font-size: 0.6875rem; color: var(--text-faint); margin-top: 0.5rem; }
-
-    .changes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      min-height: 250px;
-      max-height: 380px;
-      overflow-y: auto;
-      padding-right: 0.25rem;
-    }
-    .change-box {
-      padding: 0.75rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background-color: var(--bg-subtle);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-    .change-box.indigo { background-color: var(--indigo-light); border-color: var(--indigo-border); }
-    .change-box.emerald { background-color: var(--emerald-bg); border-color: var(--emerald-border); }
-    .change-box-title { font-weight: 600; margin-bottom: 0.35rem; color: var(--text-strong); }
-    .change-box.indigo .change-box-title { color: var(--indigo-text); }
-    .change-box.emerald .change-box-title { color: var(--emerald-text); }
-    .change-box ul { padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.25rem; }
-    .pills-wrap { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.35rem; }
-    .pill-removed {
-      display: inline-block;
-      padding: 0.15rem 0.45rem;
-      border-radius: 0.375rem;
-      background-color: var(--rose-bg);
-      color: var(--rose-text);
-      border: 1px solid var(--rose-border);
-      font-size: 0.6875rem;
-      text-decoration: line-through;
-    }
-    .empty-changes {
-      color: var(--text-light);
-      font-style: italic;
-      text-align: center;
-      padding: 2rem 0;
-      font-size: 0.875rem;
-    }
-
-    /* =========================================================================
-       6. EJEMPLOS
-       ========================================================================= */
-    .examples-section { padding-bottom: 4rem; }
-    .examples-wrap {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    .examples-head {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    @media (min-width: 640px) {
-      .examples-head { flex-direction: row; align-items: center; }
-    }
-    .examples-head h3 { font-size: 1.125rem; font-weight: 600; color: var(--text-strong); }
-    .examples-head p { font-size: 0.8125rem; color: var(--text-light); }
-    .ex-tab-btn {
-      padding: 0.375rem 0.875rem;
-      border-radius: var(--radius-md);
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-    .ex-tab-btn:hover { color: var(--text-strong); }
-    .ex-tab-btn.active {
-      background-color: var(--bg-surface);
-      color: var(--indigo-text);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .examples-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.875rem;
-    }
-    @media (min-width: 768px) { .examples-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .examples-grid { grid-template-columns: repeat(4, 1fr); } }
-
-    .example-card {
-      text-align: left;
-      padding: 1rem;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background-color: var(--bg-body);
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      height: 100%;
-      transition: all 0.15s ease;
-    }
-    .example-card:hover {
-      border-color: var(--indigo-border);
-      background-color: var(--indigo-light);
-    }
-    .example-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      width: 100%;
-    }
-    .example-title { font-size: 0.75rem; font-weight: 600; color: var(--text-strong); }
-    .example-tag {
-      font-size: 0.625rem;
-      font-weight: 600;
-      padding: 0.15rem 0.5rem;
-      border-radius: var(--radius-full);
-      background-color: var(--indigo-light);
-      color: var(--indigo-text);
-      border: 1px solid var(--indigo-border);
-      flex-shrink: 0;
-    }
-    .example-text {
-      font-size: 0.75rem;
-      color: var(--text-light);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* =========================================================================
-       7. FOOTER Y TOAST
-       ========================================================================= */
-    .site-footer {
-      border-top: 1px solid var(--border);
-      background-color: var(--bg-surface);
-      padding: 1.5rem 0;
-      margin-top: auto;
-    }
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      font-size: 0.75rem;
-      color: var(--text-light);
-      text-align: center;
-    }
-    @media (min-width: 640px) {
-      .footer-inner { flex-direction: row; text-align: left; }
-    }
-    .footer-brand { display: flex; align-items: center; gap: 0.5rem; }
-    .footer-logo {
-      width: 1.5rem;
-      height: 1.5rem;
-      border-radius: 0.45rem;
-      background: linear-gradient(135deg, #4f46e5, #3b82f6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .footer-links { display: flex; align-items: center; gap: 1rem; }
-    .footer-links a:hover { color: var(--indigo-text); }
-
-    .toast {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-lg);
-      background-color: var(--toast-bg);
-      color: #fff;
-      font-size: 0.875rem;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
-    }
-    .toast svg { color: var(--toast-check); }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
 </head>
 <body>
   <a href="#demo" class="skip-link" data-i18n="skipLink">Saltar al contenido</a>
 
-  <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR FIJA -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#inicio" class="brand">
-        <div class="brand-icon">
+        <div class="brand-icon" aria-hidden="true">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
@@ -1069,7 +35,7 @@
 
       <div class="header-actions">
         <span class="status-badge">
-          <span class="status-dot"></span>
+          <span class="status-dot" aria-hidden="true"></span>
           <span data-i18n="statusBadge">Motor interno activo</span>
         </span>
         <select id="langSelect" class="lang-select" aria-label="Idioma / Language">
@@ -1077,10 +43,10 @@
           <option value="en">EN</option>
         </select>
         <button id="themeToggle" type="button" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar tema" class="icon-btn">
-          <svg class="sun-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="sun-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
           </svg>
-          <svg class="moon-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="moon-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
           </svg>
         </button>
@@ -1090,20 +56,17 @@
   </header>
 
   <main>
-    <!-- 2. SECCIÓN HERO -->
     <section id="inicio" class="hero">
       <div class="container hero-inner">
         <div class="hero-pill">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
           <span data-i18n="heroPill">100% gratuito · Privacidad total · Sin APIs ni tokens</span>
         </div>
 
         <h1 class="hero-title" id="heroTitle">
-          Convierte tus ideas en
-          <span class="gradient-text">prompts precisos</span>
-          para cualquier IA
+          Convierte tus ideas en <span class="gradient-text">prompts precisos</span> para cualquier IA
         </h1>
 
         <p class="hero-subtitle" data-i18n="heroSubtitle">
@@ -1113,7 +76,7 @@
         <div class="hero-actions">
           <a href="#demo" class="btn-primary">
             <span data-i18n="heroCtaPrimary">Probar demo ahora</span>
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
             </svg>
           </a>
@@ -1139,89 +102,71 @@
       </div>
     </section>
 
-    <!-- 3. SECCIÓN DE CARACTERÍSTICAS PRINCIPALES -->
     <section id="caracteristicas" class="section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title" data-i18n="featuresTitle">Todo lo que necesitas para pedir mejor</h2>
-          <p class="section-desc" data-i18n="featuresDesc">
-            Sin complicaciones técnicas ni registros. Diseñado para estudiantes, profesionales y cualquier persona que use IA a diario.
-          </p>
+          <p class="section-desc" data-i18n="featuresDesc">Sin complicaciones técnicas ni registros. Diseñado para estudiantes, profesionales y cualquier persona que use IA a diario.</p>
         </div>
-
         <div class="features-grid">
-          <div class="card">
-            <div class="feature-icon indigo">
-              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
+          <article class="card">
+            <div class="feature-icon indigo" aria-hidden="true">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </div>
             <h3 data-i18n="feat1Title">Limpieza de relleno automática</h3>
             <p data-i18n="feat1Desc">Quita saludos, cortesías y muletillas para ir directo al grano y ahorrar lectura desde el primer segundo.</p>
-          </div>
-
-          <div class="card">
-            <div class="feature-icon blue">
-              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-              </svg>
+          </article>
+          <article class="card">
+            <div class="feature-icon blue" aria-hidden="true">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
             </div>
             <h3 data-i18n="feat2Title">Estructuración en bloques</h3>
             <p data-i18n="feat2Desc">Ordena tu idea en Rol, Objetivo, Contexto, Reglas y Formato para evitar respuestas ambiguas.</p>
-          </div>
-
-          <div class="card">
-            <div class="feature-icon emerald">
-              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-              </svg>
+          </article>
+          <article class="card">
+            <div class="feature-icon emerald" aria-hidden="true">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
             </div>
             <h3 data-i18n="feat3Title">Privacidad absoluta</h3>
             <p data-i18n="feat3Desc">Todo se procesa en local en tu dispositivo. Sin librerías externas, fuentes de terceros ni rastreo.</p>
-          </div>
-
-          <div class="card">
-            <div class="feature-icon amber">
-              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-              </svg>
+          </article>
+          <article class="card">
+            <div class="feature-icon amber" aria-hidden="true">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
             </div>
             <h3 data-i18n="feat4Title">Ahorro de tokens y claridad</h3>
             <p data-i18n="feat4Desc">Métricas estimadas para que veas al instante cuánto relleno se eliminó antes de copiar.</p>
-          </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- 4. SECCIÓN "CÓMO FUNCIONA" -->
     <section id="como-funciona" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title" data-i18n="howTitle">Cómo funciona en 3 pasos sencillos</h2>
           <p class="section-desc" data-i18n="howDesc">No necesitas aprender ingeniería de prompts. Solo di lo que necesitas.</p>
         </div>
-
         <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">1</span>
+          <article class="step-card">
+            <span class="step-num" aria-hidden="true">1</span>
             <h3 data-i18n="step1Title">Escribe como hablas normalmente</h3>
             <p data-i18n="step1Desc">Pega tu idea en bruto, con saludos o tal como te salga. PromptClaro se encarga de limpiar el ruido.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">2</span>
+          </article>
+          <article class="step-card">
+            <span class="step-num" aria-hidden="true">2</span>
             <h3 data-i18n="step2Title">Elige tu perfil y ajustes rápidos</h3>
             <p data-i18n="step2Desc">Selecciona General, Estudiantil o Profesional, indica tu intención y marca las casillas de precisión.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num emerald">3</span>
+          </article>
+          <article class="step-card">
+            <span class="step-num emerald" aria-hidden="true">3</span>
             <h3 data-i18n="step3Title">Copia y pega en tu IA favorita</h3>
             <p data-i18n="step3Desc">Obtén una instrucción clara y ordenada al instante, lista para usar en cualquier chat o asistente de IA.</p>
-          </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- 5. SECCIÓN DE DEMO INTERACTIVA EN VIVO -->
     <section id="demo" class="section">
       <div class="container">
         <div class="section-header">
@@ -1246,11 +191,10 @@
         </div>
 
         <div class="demo-grid">
-          <!-- COLUMNA IZQUIERDA -->
           <div class="panel">
             <div class="panel-head">
               <div class="panel-title-wrap">
-                <span class="panel-badge indigo">1</span>
+                <span class="panel-badge indigo" aria-hidden="true">1</span>
                 <h3 class="panel-title" data-i18n="panel1Title">Tu petición en lenguaje natural</h3>
               </div>
               <button id="clearBtn" type="button" class="btn-clear" data-i18n="clearBtn">Limpiar</button>
@@ -1258,12 +202,16 @@
 
             <div>
               <label for="inputText" class="sr-only" data-i18n="inputAria">Escribe lo que quieres pedirle a la IA</label>
-              <textarea id="inputText" rows="6" class="textarea custom-scroll"
-                placeholder="Ejemplo: Hola, ¿me podrías ayudar por favor a resumir este texto de mi clase de historia porque mañana tengo un examen y no entiendo bien qué fue lo más importante? Gracias..."></textarea>
+              <textarea id="inputText" rows="6" class="textarea custom-scroll"></textarea>
               <div class="input-meta">
                 <span id="inputStats">0 palabras · ~0 tokens estimados</span>
                 <span data-i18n="autoUpdate">Se actualiza automáticamente</span>
               </div>
+            </div>
+
+            <div id="varsBox" class="vars-box hidden">
+              <p class="group-label vars-title" data-i18n="varsTitle">Variables detectadas (rellena los huecos)</p>
+              <div id="varsGrid" class="vars-grid"></div>
             </div>
 
             <div>
@@ -1282,62 +230,54 @@
               <div class="options-grid">
                 <label class="option-card">
                   <input id="optNoHallucinate" type="checkbox" checked />
-                  <span>
-                    <strong data-i18n="opt1Title">Evitar inventar datos</strong>
-                    <span class="desc" data-i18n="opt1Desc">Pide a la IA admitir si no sabe algo.</span>
-                  </span>
+                  <span><strong data-i18n="opt1Title">Evitar inventar datos</strong><span class="desc" data-i18n="opt1Desc">Pide a la IA admitir si no sabe algo.</span></span>
                 </label>
                 <label class="option-card">
                   <input id="optDirect" type="checkbox" checked />
-                  <span>
-                    <strong data-i18n="opt2Title">Ir al grano (sin rodeos)</strong>
-                    <span class="desc" data-i18n="opt2Desc">Ahorra lectura y respuesta innecesaria.</span>
-                  </span>
+                  <span><strong data-i18n="opt2Title">Ir al grano (sin rodeos)</strong><span class="desc" data-i18n="opt2Desc">Ahorra lectura y respuesta innecesaria.</span></span>
                 </label>
                 <label class="option-card">
                   <input id="optSteps" type="checkbox" />
-                  <span>
-                    <strong data-i18n="opt3Title">Pedir pasos claros</strong>
-                    <span class="desc" data-i18n="opt3Desc">Divide la respuesta en orden lógico.</span>
-                  </span>
+                  <span><strong data-i18n="opt3Title">Pedir pasos claros</strong><span class="desc" data-i18n="opt3Desc">Divide la respuesta en orden lógico.</span></span>
                 </label>
                 <label class="option-card">
                   <input id="optTableList" type="checkbox" checked />
-                  <span>
-                    <strong data-i18n="opt4Title">Usar tabla o lista</strong>
-                    <span class="desc" data-i18n="opt4Desc">Más fácil de leer de un vistazo.</span>
-                  </span>
+                  <span><strong data-i18n="opt4Title">Usar tabla o lista</strong><span class="desc" data-i18n="opt4Desc">Más fácil de leer de un vistazo.</span></span>
                 </label>
               </div>
             </div>
           </div>
 
-          <!-- COLUMNA DERECHA -->
           <div class="panel">
             <div class="panel-head">
               <div class="panel-title-wrap">
-                <span class="panel-badge emerald">2</span>
+                <span class="panel-badge emerald" aria-hidden="true">2</span>
                 <h3 class="panel-title" data-i18n="panel2Title">Prompt optimizado</h3>
               </div>
-              <button id="copyBtn" type="button" class="btn-copy">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                </svg>
-                <span id="copyBtnText">Copiar prompt</span>
-              </button>
+              <div class="action-group">
+                <button id="savePromptBtn" type="button" class="btn-outline-sm" data-i18n="saveBtn">Guardar</button>
+                <button id="downloadMdBtn" type="button" class="btn-outline-sm" data-i18n="downloadBtn">Descargar .md</button>
+                <button id="copyBtn" type="button" class="btn-copy">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span id="copyBtnText">Copiar prompt</span>
+                </button>
+              </div>
             </div>
 
-            <div class="tabs">
-              <button type="button" id="tabPrompt" class="tab-btn active" data-i18n="tabPrompt">Prompt listo para copiar</button>
-              <button type="button" id="tabChanges" class="tab-btn">
+            <div class="tabs" role="tablist">
+              <button type="button" id="tabPrompt" role="tab" aria-selected="true" class="tab-btn active" data-i18n="tabPrompt">Prompt listo para copiar</button>
+              <button type="button" id="tabChanges" role="tab" aria-selected="false" class="tab-btn">
                 <span data-i18n="tabChanges">Qué mejoró</span>
                 <span id="changesBadge" class="badge-count">0</span>
               </button>
+              <button type="button" id="tabSaved" role="tab" aria-selected="false" class="tab-btn">
+                <span data-i18n="tabSaved">Guardados</span>
+                <span id="savedBadge" class="badge-count">0</span>
+              </button>
             </div>
 
-            <div id="viewPrompt">
+            <div id="viewPrompt" role="tabpanel">
               <pre id="outputText" aria-live="polite" class="output-pre custom-scroll"></pre>
-
               <div class="metrics-grid">
                 <div class="metric-box">
                   <p class="metric-label" data-i18n="mReduction">Relleno eliminado</p>
@@ -1352,20 +292,31 @@
                   <p id="metricStatus" class="metric-value-sm indigo">Esperando texto</p>
                 </div>
               </div>
-              <p class="metric-note" data-i18n="metricNote">
-                * Nota: El conteo de tokens es una estimación aproximada (1 token ≈ 0,75 palabras o ~4 caracteres).
-              </p>
+              <p class="metric-note" data-i18n="metricNote">* Nota: El conteo de tokens es una estimación aproximada (1 token ≈ 0,75 palabras o ~4 caracteres).</p>
             </div>
 
-            <div id="viewChanges" class="hidden">
+            <div id="viewChanges" role="tabpanel" class="hidden">
               <div id="changesContent" class="changes-list custom-scroll"></div>
+            </div>
+
+            <div id="viewSaved" role="tabpanel" class="hidden">
+              <div class="saved-toolbar">
+                <span class="saved-hint" data-i18n="savedHint">Solo en este navegador (localStorage)</span>
+                <div class="action-group">
+                  <button id="exportJsonBtn" type="button" class="btn-outline-sm" data-i18n="exportBtn">Exportar JSON</button>
+                  <label class="btn-outline-sm file-label">
+                    <span data-i18n="importBtn">Importar JSON</span>
+                    <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div id="savedList" class="changes-list custom-scroll"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. SECCIÓN DE EJEMPLOS -->
     <section id="ejemplos" class="examples-section">
       <div class="container">
         <div class="examples-wrap">
@@ -1385,14 +336,11 @@
     </section>
   </main>
 
-  <!-- 7. PIE DE PÁGINA -->
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <div class="footer-logo">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+        <div class="footer-logo" aria-hidden="true">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
         </div>
         <span data-i18n="footerText">PromptClaro — 100% local, sin dependencias externas. Tu texto nunca sale de tu dispositivo.</span>
       </div>
@@ -1403,712 +351,9 @@
     </div>
   </footer>
 
-  <!-- Aviso flotante (Toast) -->
   <div id="toast" class="toast hidden animate-fade-slide" role="status" aria-live="polite">
-    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
     <span id="toastMsg">Prompt copiado al portapapeles</span>
   </div>
-
-  <script>
-    const I18N = {
-      es: {
-        pageTitle: 'PromptClaro — Convierte tu idea en un prompt preciso para IA',
-        skipLink: 'Saltar al contenido',
-        brandSub: '100% local · Gratis',
-        navFeatures: 'Características',
-        navHow: 'Cómo funciona',
-        navDemo: 'Demo en vivo',
-        navExamples: 'Ejemplos',
-        statusBadge: 'Motor interno activo',
-        headerCta: 'Probar demo',
-        heroPill: '100% gratuito · Privacidad total · Sin APIs ni tokens',
-        heroTitleHTML: 'Convierte tus ideas en <span class="gradient-text">prompts precisos</span> para cualquier IA',
-        heroSubtitle: 'Elimina saludos, cortesías y relleno innecesario de forma automática. Estructuramos tus peticiones en bloques claros para que la IA te entienda a la primera y no invente datos.',
-        heroCtaPrimary: 'Probar demo ahora',
-        heroCtaSecondary: 'Ver cómo funciona',
-        metricCost: 'coste de uso',
-        metricBrowser: 'en tu navegador',
-        metricDataVal: '0 datos',
-        metricDataLabel: 'enviados a servidores',
-        featuresTitle: 'Todo lo que necesitas para pedir mejor',
-        featuresDesc: 'Sin complicaciones técnicas ni registros. Diseñado para estudiantes, profesionales y cualquier persona que use IA a diario.',
-        feat1Title: 'Limpieza de relleno automática',
-        feat1Desc: 'Quita saludos, cortesías y muletillas para ir directo al grano y ahorrar lectura desde el primer segundo.',
-        feat2Title: 'Estructuración en bloques',
-        feat2Desc: 'Ordena tu idea en Rol, Objetivo, Contexto, Reglas y Formato para evitar respuestas ambiguas.',
-        feat3Title: 'Privacidad absoluta',
-        feat3Desc: 'Todo se procesa en local en tu dispositivo. Sin librerías externas, fuentes de terceros ni rastreo.',
-        feat4Title: 'Ahorro de tokens y claridad',
-        feat4Desc: 'Métricas estimadas para que veas al instante cuánto relleno se eliminó antes de copiar.',
-        howTitle: 'Cómo funciona en 3 pasos sencillos',
-        howDesc: 'No necesitas aprender ingeniería de prompts. Solo di lo que necesitas.',
-        step1Title: 'Escribe como hablas normalmente',
-        step1Desc: 'Pega tu idea en bruto, con saludos o tal como te salga. PromptClaro se encarga de limpiar el ruido.',
-        step2Title: 'Elige tu perfil y ajustes rápidos',
-        step2Desc: 'Selecciona General, Estudiantil o Profesional, indica tu intención y marca las casillas de precisión.',
-        step3Title: 'Copia y pega en tu IA favorita',
-        step3Desc: 'Obtén una instrucción clara y ordenada al instante, lista para usar en cualquier chat o asistente de IA.',
-        demoKicker: 'Demo en vivo',
-        demoTitle: 'Pruébalo aquí mismo',
-        demoDesc: 'Escribe tu petición o carga uno de los ejemplos de más abajo para ver el resultado al instante.',
-        demoBarTitle: 'Escribe como hablas normalmente. Obtén una instrucción precisa para tu IA.',
-        demoBarDesc: 'Quitamos saludos y relleno innecesario, y ordenamos tu petición para que la IA entienda mejor a la primera y no invente datos.',
-        profileLabel: 'Perfil de uso',
-        profGeneral: 'General',
-        profStudent: 'Estudiantil',
-        profPro: 'Profesional',
-        panel1Title: 'Tu petición en lenguaje natural',
-        clearBtn: 'Limpiar',
-        inputAria: 'Escribe lo que quieres pedirle a la IA',
-        placeholder: 'Ejemplo: Hola, ¿me podrías ayudar por favor a resumir este texto de mi clase de historia porque mañana tengo un examen y no entiendo bien qué fue lo más importante? Gracias...',
-        autoUpdate: 'Se actualiza automáticamente',
-        intentLabel: '¿Qué necesitas que haga la IA?',
-        intSummarize: 'Resumir',
-        intExplain: 'Explicar paso a paso',
-        intDraft: 'Redactar correo / texto',
-        intAnalyze: 'Analizar / Comparar',
-        intIdeas: 'Sacar ideas',
-        optsLabel: 'Ajustes rápidos de precisión',
-        opt1Title: 'Evitar inventar datos',
-        opt1Desc: 'Pide a la IA admitir si no sabe algo.',
-        opt2Title: 'Ir al grano (sin rodeos)',
-        opt2Desc: 'Ahorra lectura y respuesta innecesaria.',
-        opt3Title: 'Pedir pasos claros',
-        opt3Desc: 'Divide la respuesta en orden lógico.',
-        opt4Title: 'Usar tabla o lista',
-        opt4Desc: 'Más fácil de leer de un vistazo.',
-        panel2Title: 'Prompt optimizado',
-        copyBtn: 'Copiar prompt',
-        copiedBtn: '¡Copiado!',
-        tabPrompt: 'Prompt listo para copiar',
-        tabChanges: 'Qué mejoró',
-        mReduction: 'Relleno eliminado',
-        mFinal: 'Prompt final (estimado)',
-        mStatus: 'Estado de claridad',
-        metricNote: '* Nota: El conteo de tokens es una estimación aproximada (1 token ≈ 0,75 palabras o ~4 caracteres).',
-        exTitle: 'Ejemplos listos para probar',
-        exDesc: 'Haz clic en cualquier tarjeta para cargarlo en la demo y ver cómo se transforma al instante.',
-        exTabPro: 'Uso Profesional',
-        exTabStu: 'Uso Estudiantil',
-        footerText: 'PromptClaro — 100% local, sin dependencias externas. Tu texto nunca sale de tu dispositivo.',
-        backTop: 'Volver arriba',
-        wordSing: 'palabra',
-        wordPlur: 'palabras',
-        estTokens: 'tokens estimados',
-        emptyOutput: 'Escribe una petición a la izquierda o elige uno de los ejemplos de abajo para ver tu prompt optimizado aquí.',
-        emptyChanges: 'Cuando escribas algo o elijas un ejemplo, aquí te explicaremos de forma sencilla qué palabras se limpiaron y qué reglas se añadieron.',
-        statusWaiting: 'Esperando texto',
-        statusBrief: 'Muy breve (añade más detalle)',
-        statusClean: '¡Muy limpio y claro!',
-        statusReady: 'Estructurado y listo',
-        toastLoaded: 'Ejemplo cargado y optimizado',
-        toastCopied: 'Prompt optimizado copiado al portapapeles',
-        toastWriteFirst: 'Primero escribe una petición o elige un ejemplo',
-        toastCopyFail: 'No se pudo copiar automáticamente',
-        blockRole: 'ROL',
-        blockGoal: 'OBJETIVO',
-        blockContext: 'CONTEXTO / PETICIÓN',
-        blockRules: 'REGLAS',
-        blockFormat: 'FORMATO DE SALIDA',
-        ruleNoHall: '- No inventes datos, cifras ni fuentes. Si falta información para responder bien, dilo claramente.',
-        impNoHall: 'Regla para evitar datos inventados (reduce errores y respuestas falsas).',
-        ruleDirect: '- Ve directo al grano: omite saludos, introducciones largas y despedidas.',
-        impDirect: 'Orden de ir al grano (ahorra tokens y tiempo de lectura).',
-        ruleSteps: '- Explica el razonamiento o la solución en pasos claros y numerados.',
-        impSteps: 'Estructura paso a paso para facilitar la comprensión.',
-        ruleFallback: '- Responde con claridad y precisión en español.',
-        fmtDefault: 'Responde con párrafos cortos y claros, usando negritas solo para destacar lo más importante.',
-        fmtTable: 'Presenta una tabla comparativa breve y una conclusión final en 2 o 3 puntos.',
-        impTable: 'Formato de tabla comparativa para ver las diferencias de un vistazo.',
-        fmtList: 'Usa una lista con viñetas claras y directas (o una tabla si hay varios elementos para comparar).',
-        impList: 'Formato en lista/tabla para leer más rápido.',
-        ch1Title: '1. Se ordenó tu petición en bloques claros',
-        ch1Desc: 'Separar <strong>Rol, Objetivo, Contexto, Reglas y Formato</strong> evita que la IA mezcle instrucciones o responda algo distinto a lo que pediste.',
-        ch2Title: '2. Palabras de relleno y cortesías quitadas',
-        ch2Desc: 'Las IAs no necesitan saludos ni cortesías para trabajar mejor; quitarlos ahorra lectura y hace la orden más directa.',
-        ch2CleanTitle: '2. Tu texto ya iba bastante al grano',
-        ch2CleanDesc: 'No encontramos saludos ni muletillas innecesarias que quitar.',
-        ch3Title: '3. Mejoras de precisión activadas',
-        roles: {
-          general: 'Eres un asistente claro, práctico y directo que explica las cosas en un español sencillo y fácil de entender.',
-          estudiantil: 'Eres un tutor académico paciente y claro. Adaptas las explicaciones para estudiar mejor, usando ejemplos fáciles de recordar.',
-          profesional: 'Eres un consultor profesional orientado a resultados. Redactas con claridad, precisión y un tono laboral adecuado.'
-        },
-        intents: {
-          resumir: 'Resumir y extraer las ideas principales sin perder información importante.',
-          explicar: 'Explicar el tema de forma clara, comprensible y ordenada paso a paso.',
-          redactar: 'Redactar un texto o correo claro, natural y bien estructurado listo para enviar o usar.',
-          analizar: 'Analizar la información, comparar puntos clave y destacar ventajas, riesgos o conclusiones.',
-          ideas: 'Proponer ideas prácticas, concretas y fáciles de aplicar.'
-        },
-        fillerPhrases: [
-          /^\s*(hola|buenos días|buenas tardes|buenas noches|qué tal|hey|saludos)[,!.\s]*/gi,
-          /\b(por favor|porfa|si no es mucha molestia|si eres tan amable|si puedes|te lo agradecería mucho|muchas gracias de antemano|gracias de antemano|mil gracias|muchas gracias|gracias)\b[,!.\s]*/gi,
-          /\b(me podrías ayudar a|podrías ayudarme a|me puedes ayudar a|quisiera que me ayudaras a|necesito que por favor me ayudes a|¿me podrías|¿podrías|me gustaría que|necesitaría que)\b/gi,
-          /\b(disculpa la molestia|perdona que te moleste|perdón por molestar)\b[,!.\s]*/gi,
-          /\b(bueno|básicamente|en realidad|la verdad es que|o sea|digamos que|como que|un poco|simplemente|solamente quería saber si)\b\s*/gi,
-          /\b(para ver si|a ver si puedes|si es posible|cuando puedas)\b[,!.\s]*/gi
-        ],
-        examples: {
-          profesional: [
-            { title: 'Correo delicado a cliente', tag: 'Redacción', intent: 'redactar', text: 'Hola buenas tardes, ¿me podrías ayudar por favor a escribir un correo para un cliente porque se va a retrasar la entrega del pedido unos 3 días por un problema con el proveedor? No quiero sonar mal ni perder al cliente, gracias de antemano.' },
-            { title: 'Acta de reunión rápida', tag: 'Resumen', intent: 'resumir', text: 'Hola, por favor necesito que resumas estas notas de una reunión de trabajo en puntos clave, acuerdos tomados y quién tiene que hacer cada cosa antes del viernes. Aquí van las notas: [pega tus notas aquí].' },
-            { title: 'Comparar dos propuestas', tag: 'Análisis', intent: 'analizar', text: '¿Podrías ayudarme a comparar dos presupuestos que me enviaron para renovar la página web? Uno es más barato pero tarda dos meses, el otro es más caro pero incluye soporte y entrega en 3 semanas. Gracias.' },
-            { title: 'Ideas para captar clientes', tag: 'Ideas', intent: 'ideas', text: 'Buenos días, la verdad es que necesito ideas para conseguir más clientes para mi pequeño negocio de reformas en el barrio sin gastar mucho dinero en publicidad. ¿Me das algunas sugerencias?' }
-          ],
-          estudiantil: [
-            { title: 'Resumen de apuntes', tag: 'Resumen', intent: 'resumir', text: 'Hola! Porfa me podrías resumir estos apuntes para mi examen de mañana porque es muchísimo texto y solo quiero estudiar lo que de verdad puede caer. Gracias: [pega tus apuntes aquí].' },
-            { title: 'Entender un tema difícil', tag: 'Explicación', intent: 'explicar', text: 'Buenas, disculpa la molestia pero es que no entiendo nada de qué es la inflación y cómo afecta a las personas normales. ¿Me lo podrías explicar fácil como si nunca lo hubiera visto en clase?' },
-            { title: 'Preparar preguntas de examen', tag: 'Práctica', intent: 'ideas', text: 'Hola, quiero practicar para un examen de biología sobre la célula. ¿Me podrías hacer 5 preguntas tipo test con sus respuestas explicadas al final para ver si me lo sé bien? Muchas gracias.' },
-            { title: 'Revisar redacción o trabajo', tag: 'Análisis', intent: 'analizar', text: '¿Me puedes ayudar a revisar si este párrafo de mi trabajo de clase se entiende bien, tiene faltas o suena muy repetitivo? Si es posible dime cómo mejorarlo sin cambiar mi idea: [pega tu texto aquí].' }
-          ]
-        }
-      },
-      en: {
-        pageTitle: 'PromptClaro — Turn your idea into a precise AI prompt',
-        skipLink: 'Skip to content',
-        brandSub: '100% local · Free',
-        navFeatures: 'Features',
-        navHow: 'How it works',
-        navDemo: 'Live demo',
-        navExamples: 'Examples',
-        statusBadge: 'Local engine active',
-        headerCta: 'Try demo',
-        heroPill: '100% free · Total privacy · No APIs or tokens',
-        heroTitleHTML: 'Turn your ideas into <span class="gradient-text">precise prompts</span> for any AI',
-        heroSubtitle: 'Automatically removes greetings, filler, and fluff. We structure your requests into clear blocks so the AI understands you the first time without making things up.',
-        heroCtaPrimary: 'Try demo now',
-        heroCtaSecondary: 'See how it works',
-        metricCost: 'usage cost',
-        metricBrowser: 'in your browser',
-        metricDataVal: '0 data',
-        metricDataLabel: 'sent to servers',
-        featuresTitle: 'Everything you need to prompt better',
-        featuresDesc: 'No technical hassle or sign-ups. Built for students, professionals, and anyone using AI daily.',
-        feat1Title: 'Automatic fluff removal',
-        feat1Desc: 'Strips greetings, politeness, and filler words so you get straight to the point immediately.',
-        feat2Title: 'Block-based structure',
-        feat2Desc: 'Organizes your idea into Role, Goal, Context, Rules, and Output Format to prevent vague answers.',
-        feat3Title: 'Total privacy',
-        feat3Desc: 'Everything runs locally on your device. No external libraries, third-party fonts, or tracking.',
-        feat4Title: 'Token savings & clarity',
-        feat4Desc: 'Estimated metrics so you can instantly see how much filler was removed before copying.',
-        howTitle: 'How it works in 3 simple steps',
-        howDesc: 'You don’t need to learn prompt engineering. Just say what you need.',
-        step1Title: 'Write as you normally speak',
-        step1Desc: 'Paste your raw idea with greetings or filler. PromptClaro cleans up the noise automatically.',
-        step2Title: 'Pick your profile & quick tweaks',
-        step2Desc: 'Choose General, Student, or Professional, pick your goal, and toggle precision rules.',
-        step3Title: 'Copy and paste into any AI',
-        step3Desc: 'Get a clean, structured instruction instantly, ready to use in any chat or AI assistant.',
-        demoKicker: 'Live demo',
-        demoTitle: 'Try it right here',
-        demoDesc: 'Type your request or load one of the examples below to see the transformation instantly.',
-        demoBarTitle: 'Write as you normally speak. Get a precise AI instruction.',
-        demoBarDesc: 'We remove greetings and filler, and organize your prompt so the AI gets it right the first time.',
-        profileLabel: 'Usage profile',
-        profGeneral: 'General',
-        profStudent: 'Student',
-        profPro: 'Professional',
-        panel1Title: 'Your request in plain language',
-        clearBtn: 'Clear',
-        inputAria: 'Write what you want to ask the AI',
-        placeholder: 'Example: Hi, could you please help me summarize this text from my history class because I have an exam tomorrow and I am not sure what matters most? Thanks...',
-        autoUpdate: 'Updates automatically',
-        intentLabel: 'What do you need the AI to do?',
-        intSummarize: 'Summarize',
-        intExplain: 'Explain step by step',
-        intDraft: 'Draft email / text',
-        intAnalyze: 'Analyze / Compare',
-        intIdeas: 'Brainstorm ideas',
-        optsLabel: 'Quick precision settings',
-        opt1Title: 'Avoid making up facts',
-        opt1Desc: 'Tells the AI to admit when it doesn’t know.',
-        opt2Title: 'Get straight to the point',
-        opt2Desc: 'Saves reading time and unnecessary fluff.',
-        opt3Title: 'Ask for clear steps',
-        opt3Desc: 'Breaks the answer into logical steps.',
-        opt4Title: 'Use a table or list',
-        opt4Desc: 'Easier to scan at a glance.',
-        panel2Title: 'Optimized prompt',
-        copyBtn: 'Copy prompt',
-        copiedBtn: 'Copied!',
-        tabPrompt: 'Ready-to-copy prompt',
-        tabChanges: 'What improved',
-        mReduction: 'Fluff removed',
-        mFinal: 'Final prompt (est.)',
-        mStatus: 'Clarity status',
-        metricNote: '* Note: Token count is an approximate estimate (1 token ≈ 0.75 words or ~4 characters).',
-        exTitle: 'Ready-to-try examples',
-        exDesc: 'Click any card to load it into the demo and see how it transforms instantly.',
-        exTabPro: 'Professional',
-        exTabStu: 'Student',
-        footerText: 'PromptClaro — 100% local, zero external dependencies. Your text never leaves your device.',
-        backTop: 'Back to top',
-        wordSing: 'word',
-        wordPlur: 'words',
-        estTokens: 'estimated tokens',
-        emptyOutput: 'Type a request on the left or pick one of the examples below to see your optimized prompt here.',
-        emptyChanges: 'Once you type something or pick an example, we will show which words were removed and which rules were added.',
-        statusWaiting: 'Waiting for text',
-        statusBrief: 'Very brief (add more detail)',
-        statusClean: 'Very clean and clear!',
-        statusReady: 'Structured and ready',
-        toastLoaded: 'Example loaded and optimized',
-        toastCopied: 'Optimized prompt copied to clipboard',
-        toastWriteFirst: 'Type a request or pick an example first',
-        toastCopyFail: 'Could not copy automatically',
-        blockRole: 'ROLE',
-        blockGoal: 'GOAL',
-        blockContext: 'CONTEXT / REQUEST',
-        blockRules: 'RULES',
-        blockFormat: 'OUTPUT FORMAT',
-        ruleNoHall: '- Do not invent facts, numbers, or sources. If information is missing to answer well, state it clearly.',
-        impNoHall: 'Anti-hallucination rule added (reduces made-up facts and errors).',
-        ruleDirect: '- Get straight to the point: omit greetings, long intros, and sign-offs.',
-        impDirect: 'Directness rule added (saves tokens and reading time).',
-        ruleSteps: '- Explain the reasoning or solution in clear, numbered steps.',
-        impSteps: 'Step-by-step structure for easier understanding.',
-        ruleFallback: '- Respond clearly and accurately in English.',
-        fmtDefault: 'Respond in short, clear paragraphs, using bold only to highlight the most important points.',
-        fmtTable: 'Present a brief comparison table and a final conclusion in 2 or 3 bullet points.',
-        impTable: 'Comparison table format to spot differences at a glance.',
-        fmtList: 'Use a clear, direct bulleted list (or a table if comparing multiple items).',
-        impList: 'List/table format for faster reading.',
-        ch1Title: '1. Structured into clear blocks',
-        ch1Desc: 'Separating <strong>Role, Goal, Context, Rules, and Output Format</strong> prevents the AI from mixing instructions or going off track.',
-        ch2Title: '2. Filler words and politeness removed',
-        ch2Desc: 'AIs do not need greetings or filler to perform better; removing them makes the instruction more direct.',
-        ch2CleanTitle: '2. Your text was already concise',
-        ch2CleanDesc: 'We did not find unnecessary greetings or filler words to remove.',
-        ch3Title: '3. Precision rules enabled',
-        roles: {
-          general: 'You are a clear, practical, and direct assistant who explains things in plain, easy-to-understand English.',
-          estudiantil: 'You are a patient and clear academic tutor. You adapt explanations for better studying using easy-to-remember examples.',
-          profesional: 'You are a results-oriented professional consultant. You write clearly, precisely, and with an appropriate business tone.'
-        },
-        intents: {
-          resumir: 'Summarize and extract the main ideas without losing important information.',
-          explicar: 'Explain the topic clearly, comprehensibly, and step by step.',
-          redactar: 'Draft a clear, natural, well-structured text or email ready to send or use.',
-          analizar: 'Analyze the information, compare key points, and highlight pros, risks, or conclusions.',
-          ideas: 'Suggest practical, concrete, and easy-to-apply ideas.'
-        },
-        fillerPhrases: [
-          /^\s*(hi|hello|hey|good morning|good afternoon|good evening|greetings)[,!.\s]*/gi,
-          /\b(please|if you don't mind|if possible|thanks in advance|thank you so much|thank you|thanks|many thanks)\b[,!.\s]*/gi,
-          /\b(could you please help me|can you please help me|could you help me|can you help me|would you mind helping me|i would like you to|i need you to please)\b/gi,
-          /\b(sorry to bother you|excuse me for bothering)\b[,!.\s]*/gi,
-          /\b(well|basically|actually|to be honest|i mean|sort of|kind of|just wanted to know if)\b\s*/gi
-        ],
-        examples: {
-          profesional: [
-            { title: 'Sensitive client email', tag: 'Drafting', intent: 'redactar', text: 'Hi good afternoon, could you please help me write an email to a client because their order delivery will be delayed by about 3 days due to a supplier issue? I do not want to sound rude or lose the client, thanks in advance.' },
-            { title: 'Quick meeting notes', tag: 'Summary', intent: 'resumir', text: 'Hello, please summarize these work meeting notes into key points, decisions made, and who needs to do what before Friday. Here are the notes: [paste your notes here].' },
-            { title: 'Compare two proposals', tag: 'Analysis', intent: 'analizar', text: 'Could you help me compare two quotes I received to redesign my website? One is cheaper but takes two months, the other is pricier but includes support and ships in 3 weeks. Thanks.' },
-            { title: 'Low-cost marketing ideas', tag: 'Ideas', intent: 'ideas', text: 'Good morning, to be honest I need ideas to get more clients for my small local home renovation business without spending much on ads. Can you give me some suggestions?' }
-          ],
-          estudiantil: [
-            { title: 'Summarize class notes', tag: 'Summary', intent: 'resumir', text: 'Hi! Could you please summarize these notes for my exam tomorrow because it is way too much text and I only want to study what actually matters? Thanks: [paste your notes here].' },
-            { title: 'Understand a hard topic', tag: 'Explanation', intent: 'explicar', text: 'Hey, sorry to bother you but I honestly do not understand what inflation is and how it affects regular people. Could you explain it simply as if I had never seen it in class?' },
-            { title: 'Exam practice quiz', tag: 'Practice', intent: 'ideas', text: 'Hi, I want to practice for a biology exam about the cell. Could you make 5 multiple-choice questions with explained answers at the end to test myself? Thank you so much.' },
-            { title: 'Review my essay paragraph', tag: 'Analysis', intent: 'analizar', text: 'Can you help me check if this paragraph from my class essay is clear, has errors, or sounds repetitive? If possible tell me how to improve it without changing my idea: [paste your text here].' }
-          ]
-        }
-      }
-    };
-
-    const state = {
-      lang: 'es',
-      profile: 'general',
-      intent: 'resumir',
-      exampleTab: 'profesional'
-    };
-
-    const langSelect = document.getElementById('langSelect');
-    const heroTitle = document.getElementById('heroTitle');
-    const inputText = document.getElementById('inputText');
-    const outputText = document.getElementById('outputText');
-    const inputStats = document.getElementById('inputStats');
-    const metricReduction = document.getElementById('metricReduction');
-    const metricTokens = document.getElementById('metricTokens');
-    const metricStatus = document.getElementById('metricStatus');
-    const changesBadge = document.getElementById('changesBadge');
-    const changesContent = document.getElementById('changesContent');
-
-    const optNoHallucinate = document.getElementById('optNoHallucinate');
-    const optDirect = document.getElementById('optDirect');
-    const optSteps = document.getElementById('optSteps');
-    const optTableList = document.getElementById('optTableList');
-
-    const copyBtn = document.getElementById('copyBtn');
-    const copyBtnText = document.getElementById('copyBtnText');
-    const clearBtn = document.getElementById('clearBtn');
-
-    const tabPrompt = document.getElementById('tabPrompt');
-    const tabChanges = document.getElementById('tabChanges');
-    const viewPrompt = document.getElementById('viewPrompt');
-    const viewChanges = document.getElementById('viewChanges');
-
-    const exTabPro = document.getElementById('exTabPro');
-    const exTabStu = document.getElementById('exTabStu');
-    const examplesGrid = document.getElementById('examplesGrid');
-
-    const themeToggle = document.getElementById('themeToggle');
-    const toast = document.getElementById('toast');
-    const toastMsg = document.getElementById('toastMsg');
-
-    function t(key) {
-      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
-    }
-
-    function applyLanguage(lang) {
-      state.lang = I18N[lang] ? lang : 'es';
-      document.documentElement.lang = state.lang;
-      document.title = t('pageTitle');
-      langSelect.value = state.lang;
-      heroTitle.innerHTML = t('heroTitleHTML');
-      inputText.placeholder = t('placeholder');
-      copyBtnText.textContent = t('copyBtn');
-
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (I18N[state.lang][key]) {
-          el.textContent = I18N[state.lang][key];
-        }
-      });
-
-      try { localStorage.setItem('promptclaro_lang', state.lang); } catch (e) {}
-      renderExamples();
-      generateOptimizedPrompt();
-    }
-
-    function countWords(text) {
-      const cleaned = text.trim();
-      if (!cleaned) return 0;
-      return cleaned.split(/\s+/).length;
-    }
-
-    function estimateTokens(text) {
-      const cleaned = text.trim();
-      if (!cleaned) return 0;
-      const byChars = Math.ceil(cleaned.length / 4);
-      const byWords = Math.ceil(countWords(cleaned) / 0.75);
-      return Math.round((byChars + byWords) / 2);
-    }
-
-    let toastTimer = null;
-    function showToast(message) {
-      toastMsg.textContent = message;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2400);
-    }
-
-    function cleanNaturalText(raw) {
-      let cleaned = raw.trim();
-      const removedItems = [];
-      const phrases = I18N[state.lang].fillerPhrases;
-
-      phrases.forEach((regex) => {
-        const matches = cleaned.match(regex);
-        if (matches) {
-          matches.forEach((m) => {
-            const cleanMatch = m.replace(/^[,!.\s]+|[,!.\s]+$/g, '');
-            if (cleanMatch.length > 1 && !removedItems.includes(cleanMatch.toLowerCase())) {
-              removedItems.push(cleanMatch.toLowerCase());
-            }
-          });
-          cleaned = cleaned.replace(regex, ' ');
-        }
-      });
-
-      cleaned = cleaned
-        .replace(/\s+/g, ' ')
-        .replace(/\s+([,.;:?!])/g, '$1')
-        .replace(/^[,.;:\s]+/, '')
-        .replace(/[¿?]+$/, '')
-        .trim();
-
-      if (cleaned.length > 0) {
-        cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-      }
-
-      return { cleaned, removedItems };
-    }
-
-    function generateOptimizedPrompt() {
-      const raw = inputText.value;
-      const rawWords = countWords(raw);
-      const rawTokens = estimateTokens(raw);
-      const wLabel = rawWords === 1 ? t('wordSing') : t('wordPlur');
-
-      inputStats.textContent = `${rawWords} ${wLabel} · ~${rawTokens} ${t('estTokens')}`;
-
-      if (!raw.trim()) {
-        outputText.textContent = t('emptyOutput');
-        metricReduction.textContent = '0%';
-        metricTokens.textContent = `0 ${t('wordPlur')} · ~0 tokens`;
-        metricStatus.textContent = t('statusWaiting');
-        changesBadge.textContent = '0';
-        changesContent.innerHTML = `<p class="empty-changes">${t('emptyChanges')}</p>`;
-        return;
-      }
-
-      const { cleaned, removedItems } = cleanNaturalText(raw);
-      const cleanedWords = countWords(cleaned);
-      const reductionPct = rawWords > 0 ? Math.max(0, Math.round(((rawWords - cleanedWords) / rawWords) * 100)) : 0;
-
-      const rules = [];
-      const addedImprovements = [];
-
-      if (optNoHallucinate.checked) {
-        rules.push(t('ruleNoHall'));
-        addedImprovements.push(t('impNoHall'));
-      }
-      if (optDirect.checked) {
-        rules.push(t('ruleDirect'));
-        addedImprovements.push(t('impDirect'));
-      }
-      if (optSteps.checked) {
-        rules.push(t('ruleSteps'));
-        addedImprovements.push(t('impSteps'));
-      }
-      if (rules.length === 0) {
-        rules.push(t('ruleFallback'));
-      }
-
-      let formatText = t('fmtDefault');
-      if (optTableList.checked) {
-        if (state.intent === 'analizar') {
-          formatText = t('fmtTable');
-          addedImprovements.push(t('impTable'));
-        } else {
-          formatText = t('fmtList');
-          addedImprovements.push(t('impList'));
-        }
-      }
-
-      const promptBlocks = [
-        `${t('blockRole')}:\n${I18N[state.lang].roles[state.profile]}`,
-        `${t('blockGoal')}:\n${I18N[state.lang].intents[state.intent]}`,
-        `${t('blockContext')}:\n${cleaned || raw.trim()}`,
-        `${t('blockRules')}:\n${rules.join('\n')}`,
-        `${t('blockFormat')}:\n${formatText}`
-      ];
-
-      const finalPrompt = promptBlocks.join('\n\n');
-      outputText.textContent = finalPrompt;
-
-      const finalWords = countWords(finalPrompt);
-      const finalTokens = estimateTokens(finalPrompt);
-
-      metricReduction.textContent = `${reductionPct}%`;
-      metricTokens.textContent = `${finalWords} ${finalWords === 1 ? t('wordSing') : t('wordPlur')} · ~${finalTokens} tokens`;
-
-      if (cleanedWords < 6) {
-        metricStatus.textContent = t('statusBrief');
-      } else if (reductionPct >= 15) {
-        metricStatus.textContent = t('statusClean');
-      } else {
-        metricStatus.textContent = t('statusReady');
-      }
-
-      const totalChanges = removedItems.length + addedImprovements.length + 1;
-      changesBadge.textContent = totalChanges;
-
-      let changesHTML = `
-        <div class="change-box indigo">
-          <p class="change-box-title">${t('ch1Title')}</p>
-          <p>${t('ch1Desc')}</p>
-        </div>
-      `;
-
-      if (removedItems.length > 0) {
-        const pills = removedItems.map(item => `<span class="pill-removed">${item}</span>`).join(' ');
-        changesHTML += `
-          <div class="change-box">
-            <p class="change-box-title">${t('ch2Title')} (${removedItems.length})</p>
-            <div class="pills-wrap">${pills}</div>
-            <p style="margin-top:0.5rem;">${t('ch2Desc')}</p>
-          </div>
-        `;
-      } else {
-        changesHTML += `
-          <div class="change-box">
-            <p class="change-box-title">${t('ch2CleanTitle')}</p>
-            <p>${t('ch2CleanDesc')}</p>
-          </div>
-        `;
-      }
-
-      if (addedImprovements.length > 0) {
-        changesHTML += `
-          <div class="change-box emerald">
-            <p class="change-box-title">${t('ch3Title')}</p>
-            <ul>
-              ${addedImprovements.map(item => `<li>${item}</li>`).join('')}
-            </ul>
-          </div>
-        `;
-      }
-
-      changesContent.innerHTML = changesHTML;
-    }
-
-    function renderExamples() {
-      const list = I18N[state.lang].examples[state.exampleTab];
-      examplesGrid.innerHTML = list.map((ex, idx) => `
-        <button type="button" data-idx="${idx}" class="example-card">
-          <div class="example-card-top">
-            <span class="example-title">${ex.title}</span>
-            <span class="example-tag">${ex.tag}</span>
-          </div>
-          <p class="example-text">${ex.text}</p>
-        </button>
-      `).join('');
-
-      examplesGrid.querySelectorAll('.example-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const ex = list[Number(card.dataset.idx)];
-          setProfile(state.exampleTab);
-          setIntent(ex.intent);
-          inputText.value = ex.text;
-          generateOptimizedPrompt();
-          showToast(t('toastLoaded'));
-          document.getElementById('demo').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    }
-
-    function setProfile(profile) {
-      state.profile = profile;
-      document.querySelectorAll('.profile-btn').forEach(btn => {
-        const isActive = btn.dataset.profile === profile;
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        btn.classList.toggle('active', isActive);
-      });
-    }
-
-    function setIntent(intent) {
-      state.intent = intent;
-      document.querySelectorAll('.intent-btn').forEach(btn => {
-        const isActive = btn.dataset.intent === intent;
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        btn.classList.toggle('active', isActive);
-      });
-    }
-
-    document.querySelectorAll('.profile-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setProfile(btn.dataset.profile);
-        generateOptimizedPrompt();
-      });
-    });
-
-    document.querySelectorAll('.intent-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setIntent(btn.dataset.intent);
-        generateOptimizedPrompt();
-      });
-    });
-
-    langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
-    inputText.addEventListener('input', generateOptimizedPrompt);
-    [optNoHallucinate, optDirect, optSteps, optTableList].forEach(cb => {
-      cb.addEventListener('change', generateOptimizedPrompt);
-    });
-
-    clearBtn.addEventListener('click', () => {
-      inputText.value = '';
-      generateOptimizedPrompt();
-      inputText.focus();
-    });
-
-    function fallbackCopyText(text) {
-      const tempArea = document.createElement('textarea');
-      tempArea.value = text;
-      tempArea.style.position = 'fixed';
-      tempArea.style.opacity = '0';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempArea);
-    }
-
-    copyBtn.addEventListener('click', () => {
-      const textToCopy = outputText.textContent;
-      if (!inputText.value.trim()) {
-        showToast(t('toastWriteFirst'));
-        return;
-      }
-      const onSuccess = () => {
-        copyBtnText.textContent = t('copiedBtn');
-        showToast(t('toastCopied'));
-        setTimeout(() => { copyBtnText.textContent = t('copyBtn'); }, 1800);
-      };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(textToCopy).then(onSuccess).catch(() => {
-          try { fallbackCopyText(textToCopy); onSuccess(); } catch (err) { showToast(t('toastCopyFail')); }
-        });
-      } else {
-        try { fallbackCopyText(textToCopy); onSuccess(); } catch (err) { showToast(t('toastCopyFail')); }
-      }
-    });
-
-    tabPrompt.addEventListener('click', () => {
-      viewPrompt.classList.remove('hidden');
-      viewChanges.classList.add('hidden');
-      tabPrompt.classList.add('active');
-      tabChanges.classList.remove('active');
-    });
-
-    tabChanges.addEventListener('click', () => {
-      viewChanges.classList.remove('hidden');
-      viewPrompt.classList.add('hidden');
-      tabChanges.classList.add('active');
-      tabPrompt.classList.remove('active');
-    });
-
-    exTabPro.addEventListener('click', () => {
-      state.exampleTab = 'profesional';
-      exTabPro.classList.add('active');
-      exTabStu.classList.remove('active');
-      renderExamples();
-    });
-
-    exTabStu.addEventListener('click', () => {
-      state.exampleTab = 'estudiantil';
-      exTabStu.classList.add('active');
-      exTabPro.classList.remove('active');
-      renderExamples();
-    });
-
-    themeToggle.addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-    });
-
-    // Inicializar idioma (guardado > navegador > español)
-    let initialLang = 'es';
-    try {
-      const saved = localStorage.getItem('promptclaro_lang');
-      if (saved && I18N[saved]) {
-        initialLang = saved;
-      } else if (navigator.language && navigator.language.toLowerCase().startsWith('en')) {
-        initialLang = 'en';
-      }
-    } catch (e) {}
-    applyLanguage(initialLang);
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
 </body>
 </html>
