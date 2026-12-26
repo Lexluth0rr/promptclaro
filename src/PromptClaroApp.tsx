@@ -1109,6 +1109,56 @@ export default function PromptClaroApp() {
           : 'bg-slate-50 text-slate-900 dark:bg-[#050814] dark:text-slate-100'
       }`}
     >
+
+      {/* Beneficios y Pasos con iconos Pixel Art */}
+      <div className="mb-10 space-y-8">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/01-limpieza.svg`} alt="Limpieza" className="pixel-art h-10 w-10 shrink-0" />
+            <div>
+              <h3 className="font-pixel text-[10px] text-purple-300">Sin relleno</h3>
+              <p className="mt-1 text-sm text-slate-300">Elimina saludos y texto innecesario.</p>
+            </div>
+          </div>
+          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/02-estructuracion.svg`} alt="Estructuración" className="pixel-art h-10 w-10 shrink-0" />
+            <div>
+              <h3 className="font-pixel text-[10px] text-sky-400">Estructurado</h3>
+              <p className="mt-1 text-sm text-slate-300">Ordena tu idea en bloques claros.</p>
+            </div>
+          </div>
+          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/03-privacidad.svg`} alt="Privacidad" className="pixel-art h-10 w-10 shrink-0" />
+            <div>
+              <h3 className="font-pixel text-[10px] text-green-400">100% Privado</h3>
+              <p className="mt-1 text-sm text-slate-300">Todo corre en tu navegador, sin APIs.</p>
+            </div>
+          </div>
+          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/04-ahorro.svg`} alt="Ahorro" className="pixel-art h-10 w-10 shrink-0" />
+            <div>
+              <h3 className="font-pixel text-[10px] text-orange-400">Alto rendimiento</h3>
+              <p className="mt-1 text-sm text-slate-300">Menos tokens y mejores respuestas.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="pixel-terminal p-4 flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/05-paso-1.svg`} alt="Paso 1" className="pixel-art h-9 w-9 shrink-0" />
+            <span className="text-base text-slate-100">Escribe tu idea normal</span>
+          </div>
+          <div className="pixel-terminal p-4 flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/06-paso-2.svg`} alt="Paso 2" className="pixel-art h-9 w-9 shrink-0" />
+            <span className="text-base text-slate-100">Ajusta reglas y perfil</span>
+          </div>
+          <div className="pixel-terminal p-4 flex items-center gap-3">
+            <img src={`${import.meta.env.BASE_URL}icons/07-paso-3.svg`} alt="Paso 3" className="pixel-art h-9 w-9 shrink-0" />
+            <span className="text-base text-slate-100">Copia y pega en tu IA</span>
+          </div>
+        </div>
+      </div>
+
       <style>{`
         @keyframes meshDrift {
           0% { background-position: 0% 50%; }
@@ -1161,7 +1211,7 @@ export default function PromptClaroApp() {
           onClick={() => setA11yOpen(false)}
         >
           <div
-            className="w-full max-w-sm bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-6 overflow-y-auto"
+            className="w-full max-w-sm bg-white dark:bg-[#0d0718] h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-6 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -1338,7 +1388,7 @@ export default function PromptClaroApp() {
               return (
                 <article
                   key={idx}
-                  className="p-6 pixel-box bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-xl transition-all"
+                  className="p-6 pixel-box bg-white dark:bg-[#0d0718]/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-xl transition-all"
                 >
                   <div className={`w-11 h-11 pixel-box bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-md mb-4`}>
                     <Icon className="w-5 h-5" />
@@ -1353,7 +1403,7 @@ export default function PromptClaroApp() {
 
         <section
           id="como-funciona"
-          className="py-16 border-y border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40"
+          className="py-16 border-y border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#0d0718]/40"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
@@ -1368,7 +1418,7 @@ export default function PromptClaroApp() {
               ].map((st) => (
                 <article
                   key={st.num}
-                  className="p-6 pixel-box bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-all"
+                  className="p-6 pixel-box bg-slate-50 dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-all"
                 >
                   <div className={`w-10 h-10 pixel-box bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-md mb-4`}>
                     {st.num}
@@ -1390,7 +1440,7 @@ export default function PromptClaroApp() {
             <p className="text-slate-500 dark:text-slate-400 mt-2">{t('demoDesc')}</p>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 pixel-box bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
             <div>
               <h3 className="font-bold text-base">{t('demoBarTitle')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400">{t('demoBarDesc')}</p>
@@ -1427,7 +1477,7 @@ export default function PromptClaroApp() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 pixel-box bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center">
@@ -1495,7 +1545,7 @@ export default function PromptClaroApp() {
                             triggerFlash();
                           }}
                           placeholder={`${name}...`}
-                          className="w-full px-3 py-2 pixel-box border border-indigo-300 dark:border-indigo-500/40 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="w-full px-3 py-2 pixel-box border border-indigo-300 dark:border-indigo-500/40 bg-white dark:bg-[#0d0718] text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
                     ))}
@@ -1580,7 +1630,7 @@ export default function PromptClaroApp() {
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 pixel-box bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">
@@ -1836,7 +1886,7 @@ export default function PromptClaroApp() {
         </section>
 
         <section id="ejemplos" className="pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+          <div className="p-6 sm:p-8 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xl font-extrabold">{t('exTitle')}</h3>
@@ -1892,7 +1942,7 @@ export default function PromptClaroApp() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d0718] py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 pixel-box bg-[#0d0718] text-white flex items-center justify-center">
@@ -1916,7 +1966,7 @@ export default function PromptClaroApp() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 pixel-box bg-slate-900 dark:bg-indigo-600 text-white text-sm font-semibold shadow-2xl border border-white/10"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 pixel-box bg-[#0d0718] dark:bg-indigo-600 text-white text-sm font-semibold shadow-2xl border border-white/10"
         >
           <Check className="w-4 h-4 text-emerald-400 dark:text-white shrink-0" />
           <span>{toast}</span>
