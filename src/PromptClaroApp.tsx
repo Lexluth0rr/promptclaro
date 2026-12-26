@@ -1110,38 +1110,7 @@ export default function PromptClaroApp() {
       }`}
     >
 
-      {/* Beneficios y Pasos con iconos Pixel Art */}
-      <div className="mb-10 space-y-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/01-limpieza.svg`} alt="Limpieza" className="pixel-art h-10 w-10 shrink-0" />
-            <div>
-              <h3 className="font-pixel text-[10px] text-purple-300">Sin relleno</h3>
-              <p className="mt-1 text-sm text-slate-300">Elimina saludos y texto innecesario.</p>
-            </div>
-          </div>
-          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/02-estructuracion.svg`} alt="Estructuración" className="pixel-art h-10 w-10 shrink-0" />
-            <div>
-              <h3 className="font-pixel text-[10px] text-purple-400">Estructurado</h3>
-              <p className="mt-1 text-sm text-slate-300">Ordena tu idea en bloques claros.</p>
-            </div>
-          </div>
-          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/03-privacidad.svg`} alt="Privacidad" className="pixel-art h-10 w-10 shrink-0" />
-            <div>
-              <h3 className="font-pixel text-[10px] text-green-400">100% Privado</h3>
-              <p className="mt-1 text-sm text-slate-300">Todo corre en tu navegador, sin APIs.</p>
-            </div>
-          </div>
-          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/04-ahorro.svg`} alt="Ahorro" className="pixel-art h-10 w-10 shrink-0" />
-            <div>
-              <h3 className="font-pixel text-[10px] text-pink-400">Alto rendimiento</h3>
-              <p className="mt-1 text-sm text-slate-300">Menos tokens y mejores respuestas.</p>
-            </div>
-          </div>
-        </div>
+      
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="pixel-terminal p-4 flex items-center gap-3">
