@@ -37,7 +37,7 @@ const LANG_KEY = 'promptclaro_lang';
 const THEME_KEY = 'promptclaro_theme';
 const A11Y_KEY = 'promptclaro_a11y_v1';
 
-const VALID_PROFILES = new Set(['general', 'estudiantil', 'profesional']);
+const VALID_PROFILES = new Set(['general', 'estudiantil', 'profesional', 'dev', 'imagen']);
 const VALID_INTENTS = new Set(['resumir', 'explicar', 'redactar', 'analizar', 'ideas']);
 
 // =========================================================================
@@ -116,6 +116,8 @@ const I18N = {
     profGeneral: 'General',
     profStudent: 'Estudiantil',
     profPro: 'Profesional',
+    profDev: 'Diseño / Dev',
+    profImg: 'Imágenes',
     panel1Title: 'Tu petición en lenguaje natural',
     clearBtn: 'Limpiar',
     inputAria: 'Escribe lo que quieres pedirle a la IA',
@@ -138,6 +140,14 @@ const I18N = {
     opt3Desc: 'Divide la respuesta en orden lógico.',
     opt4Title: 'Usar tabla o lista',
     opt4Desc: 'Más fácil de leer de un vistazo.',
+    opt5Title: 'Preguntar datos faltantes',
+    opt5Desc: 'Impide que la IA asuma o invente contexto.',
+    opt6Title: 'Sugerir librerías / stack',
+    opt6Desc: 'Pide recomendaciones de herramientas antes de ejecutar.',
+    ruleAskMissing: '- No asumas nada: si falta un dato clave, pregúntamelo antes de responder.',
+    impAskMissing: 'Regla anti-suposiciones: obliga a preguntar datos faltantes.',
+    ruleSuggestLibs: '- Pregunta y sugiere las librerías, frameworks o herramientas más adecuadas (con pros breves) antes de construir.',
+    impSuggestLibs: 'Sugerencia previa de librerías y stack.',
     panel2Title: 'Prompt optimizado',
     saveBtn: 'Guardar',
     downloadBtn: 'Descargar .md',
@@ -192,20 +202,17 @@ const I18N = {
     blockContext: 'CONTEXTO / PETICIÓN',
     blockRules: 'REGLAS',
     blockFormat: 'FORMATO DE SALIDA',
-    ruleNoHall:
-      '- No inventes datos, cifras ni fuentes. Si falta información para responder bien, dilo claramente.',
+    ruleNoHall: '- No inventes datos ni fuentes; si no sabes algo, dilo.',
     impNoHall: 'Regla para evitar datos inventados (reduce errores y respuestas falsas).',
-    ruleDirect: '- Ve directo al grano: omite saludos, introducciones largas y despedidas.',
+    ruleDirect: '- Sé breve y directo; sin saludos ni relleno.',
     impDirect: 'Orden de ir al grano (ahorra tokens y tiempo de lectura).',
-    ruleSteps: '- Explica el razonamiento o la solución en pasos claros y numerados.',
+    ruleSteps: '- Responde en pasos numerados cortos.',
     impSteps: 'Estructura paso a paso para facilitar la comprensión.',
     ruleFallback: '- Responde con claridad y precisión en español.',
-    fmtDefault:
-      'Responde con párrafos cortos y claros, usando negritas solo para destacar lo más importante.',
+    fmtDefault: 'Párrafos cortos, solo lo esencial.',
     fmtTable: 'Presenta una tabla comparativa breve y una conclusión final en 2 o 3 puntos.',
     impTable: 'Formato de tabla comparativa para ver las diferencias de un vistazo.',
-    fmtList:
-      'Usa una lista con viñetas claras y directas (o una tabla si hay varios elementos para comparar).',
+    fmtList: 'Lista corta con viñetas (o tabla breve si comparas).',
     impList: 'Formato en lista/tabla para leer más rápido.',
     ch1Title: '1. Se ordenó tu petición en bloques claros',
     ch1Desc:
@@ -217,12 +224,11 @@ const I18N = {
     ch2CleanDesc: 'No encontramos saludos ni muletillas innecesarias que quitar.',
     ch3Title: '3. Mejoras de precisión activadas',
     roles: {
-      general:
-        'Eres un asistente claro, práctico y directo que explica las cosas en un español sencillo y fácil de entender.',
-      estudiantil:
-        'Eres un tutor académico paciente y claro. Adaptas las explicaciones para estudiar mejor, usando ejemplos fáciles de recordar.',
-      profesional:
-        'Eres un consultor profesional orientado a resultados. Redactas con claridad, precisión y un tono laboral adecuado.',
+      general: 'Asistente directo y práctico.',
+      estudiantil: 'Tutor claro que explica con ejemplos breves.',
+      profesional: 'Consultor ejecutivo enfocado en resultados.',
+      dev: 'Arquitecto de software y diseñador UI/UX senior.',
+      imagen: 'Director de arte y especialista en prompts para generación de imágenes.',
     },
     intents: {
       resumir: 'Resumir y extraer las ideas principales sin perder información importante.',
@@ -622,7 +628,7 @@ export default function PromptClaroApp() {
     }
   });
 
-  const [profile, setProfile] = useState<'general' | 'estudiantil' | 'profesional'>('general');
+  const [profile, setProfile] = useState<'general' | 'estudiantil' | 'profesional' | 'dev' | 'imagen'>('general');
   const [intent, setIntent] = useState<'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'>('resumir');
   const [inputText, setInputText] = useState('');
   const [vars, setVars] = useState<Record<string, string>>({});
@@ -631,6 +637,8 @@ export default function PromptClaroApp() {
     direct: true,
     steps: false,
     tableList: true,
+    askMissing: true,
+    suggestLibs: true,
   });
 
   const [activeTab, setActiveTab] = useState<'prompt' | 'changes' | 'saved'>('prompt');
@@ -791,6 +799,14 @@ export default function PromptClaroApp() {
       rules.push(t('ruleSteps'));
       addedImprovements.push(t('impSteps'));
     }
+    if (opts.askMissing) {
+      rules.push(t('ruleAskMissing'));
+      addedImprovements.push(t('impAskMissing'));
+    }
+    if (opts.suggestLibs && (profile === 'dev' || profile === 'imagen' || opts.suggestLibs)) {
+      rules.push(t('ruleSuggestLibs'));
+      addedImprovements.push(t('impSuggestLibs'));
+    }
     if (!rules.length) rules.push(t('ruleFallback'));
 
     let formatText = t('fmtDefault');
@@ -805,12 +821,12 @@ export default function PromptClaroApp() {
     }
 
     const finalPrompt = [
-      `${t('blockRole')}:\n${I18N[lang].roles[profile]}`,
-      `${t('blockGoal')}:\n${I18N[lang].intents[intent]}`,
-      `${t('blockContext')}:\n${cleaned || inputText.trim()}`,
+      `${t('blockRole')}: ${I18N[lang].roles[profile]}`,
+      `${t('blockGoal')}: ${I18N[lang].intents[intent]}`,
+      `${t('blockContext')}: ${cleaned || inputText.trim()}`,
       `${t('blockRules')}:\n${rules.join('\n')}`,
-      `${t('blockFormat')}:\n${formatText}`,
-    ].join('\n\n');
+      `${t('blockFormat')}: ${formatText}`,
+    ].join('\n');
 
     const finalWords = countWords(finalPrompt);
     const finalTokens = estimateTokens(finalPrompt);
@@ -969,10 +985,12 @@ export default function PromptClaroApp() {
   const motionClass = a11y.reduceMotion ? 'reduce-motion' : '';
   const contrastClass = a11y.highContrast ? 'high-contrast' : '';
 
-  const profiles: Array<{ key: 'general' | 'estudiantil' | 'profesional'; label: string }> = [
+  const profiles: Array<{ key: 'general' | 'estudiantil' | 'profesional' | 'dev' | 'imagen'; label: string }> = [
     { key: 'general', label: t('profGeneral') },
     { key: 'estudiantil', label: t('profStudent') },
     { key: 'profesional', label: t('profPro') },
+    { key: 'dev', label: t('profDev') },
+    { key: 'imagen', label: t('profImg') },
   ];
 
   const intents: Array<{ key: 'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'; label: string }> = [
@@ -1580,6 +1598,8 @@ export default function PromptClaroApp() {
                     { key: 'direct' as const, title: t('opt2Title'), desc: t('opt2Desc') },
                     { key: 'steps' as const, title: t('opt3Title'), desc: t('opt3Desc') },
                     { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
+                    { key: 'askMissing' as const, title: t('opt5Title'), desc: t('opt5Desc') },
+                    { key: 'suggestLibs' as const, title: t('opt6Title'), desc: t('opt6Desc') },
                   ].map((opt) => (
                     <label
                       key={opt.key}
