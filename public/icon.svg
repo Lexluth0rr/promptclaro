@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="leftGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="55%" stop-color="#c93be0"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="rightGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#24eba0"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo oscuro estilo app icon -->
+  <rect x="0" y="0" width="32" height="32" rx="6" fill="#0d0718"/>
+  <rect x="1" y="1" width="30" height="30" rx="5" fill="#130a24"/>
+
+  <!-- Corchete izquierdo "[" en pixel art (violeta -> magenta) -->
+  <g fill="url(#leftGrad)">
+    <rect x="6" y="9" width="7" height="2"/>
+    <rect x="6" y="11" width="2" height="10"/>
+    <rect x="6" y="21" width="7" height="2"/>
+  </g>
+
+  <!-- Ángulo derecho ">" en pixel art (verde esmeralda) -->
+  <g fill="url(#rightGrad)">
+    <rect x="19" y="9" width="4" height="2"/>
+    <rect x="22" y="11" width="2" height="2"/>
+    <rect x="24" y="13" width="2" height="2"/>
+    <rect x="25" y="15" width="2" height="2"/>
+    <rect x="24" y="17" width="2" height="2"/>
+    <rect x="22" y="19" width="2" height="2"/>
+    <rect x="19" y="21" width="4" height="2"/>
+  </g>
+
+  <!-- Rayo central mitad izquierda (violeta -> magenta) -->
+  <g fill="url(#leftGrad)">
+    <rect x="17" y="5" width="1" height="2"/>
+    <rect x="16" y="7" width="2" height="2"/>
+    <rect x="14" y="9" width="3" height="2"/>
+    <rect x="13" y="11" width="3" height="2"/>
+    <rect x="11" y="13" width="5" height="2"/>
+    <rect x="10" y="15" width="6" height="2"/>
+    <rect x="14" y="17" width="2" height="2"/>
+    <rect x="13" y="19" width="2" height="3"/>
+    <rect x="12" y="22" width="2" height="3"/>
+    <rect x="12" y="25" width="1" height="2"/>
+  </g>
+
+  <!-- Rayo central mitad derecha (verde neón -> esmeralda) -->
+  <g fill="url(#rightGrad)">
+    <rect x="18" y="5" width="1" height="2"/>
+    <rect x="18" y="7" width="1" height="2"/>
+    <rect x="17" y="9" width="1" height="2"/>
+    <rect x="16" y="11" width="2" height="2"/>
+    <rect x="16" y="13" width="2" height="2"/>
+    <rect x="16" y="15" width="6" height="2"/>
+    <rect x="16" y="17" width="4" height="2"/>
+    <rect x="15" y="19" width="3" height="3"/>
+    <rect x="14" y="22" width="2" height="3"/>
+    <rect x="13" y="25" width="1" height="2"/>
+  </g>
+</svg>

@@ -30,12 +30,15 @@ import {
 } from 'lucide-react';
 
 // =========================================================================
-// STORAGE KEYS
+// STORAGE KEYS & VALIDATORS
 // =========================================================================
 const STORAGE_KEY = 'promptclaro_saved_v1';
 const LANG_KEY = 'promptclaro_lang';
 const THEME_KEY = 'promptclaro_theme';
 const A11Y_KEY = 'promptclaro_a11y_v1';
+
+const VALID_PROFILES = new Set(['general', 'estudiantil', 'profesional']);
+const VALID_INTENTS = new Set(['resumir', 'explicar', 'redactar', 'analizar', 'ideas']);
 
 // =========================================================================
 // I18N DICTIONARY (ES / EN)
@@ -182,7 +185,7 @@ const I18N = {
     toastDeleted: 'Prompt eliminado',
     toastExported: 'Biblioteca exportada en JSON',
     toastEmptyExport: 'No hay prompts guardados para exportar',
-    toastInvalidJson: 'Archivo JSON no válido',
+    toastInvalidJson: 'Archivo JSON no válido o sin prompts válidos',
     toastCleared: 'Campo limpiado',
     blockRole: 'ROL',
     blockGoal: 'OBJETIVO',
@@ -434,7 +437,7 @@ const I18N = {
     toastDeleted: 'Prompt deleted',
     toastExported: 'Library exported as JSON',
     toastEmptyExport: 'No saved prompts to export',
-    toastInvalidJson: 'Invalid JSON file',
+    toastInvalidJson: 'Invalid JSON file or no valid prompts found',
     toastCleared: 'Input cleared',
     blockRole: 'ROLE',
     blockGoal: 'GOAL',
@@ -549,21 +552,21 @@ const I18N = {
 // =========================================================================
 // UTILITIES
 // =========================================================================
-const countWords = (txt) => {
+const countWords = (txt: string) => {
   const trimmed = txt.trim();
   return trimmed ? trimmed.split(/\s+/).length : 0;
 };
 
-const estimateTokens = (txt) => {
+const estimateTokens = (txt: string) => {
   const trimmed = txt.trim();
   return trimmed
     ? Math.round((Math.ceil(trimmed.length / 4) + Math.ceil(countWords(trimmed) / 0.75)) / 2)
     : 0;
 };
 
-const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const triggerDownload = (content, filename, mime) => {
+const triggerDownload = (content: string, filename: string, mime: string) => {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const a = document.createElement('a');
   a.href = url;
@@ -573,7 +576,7 @@ const triggerDownload = (content, filename, mime) => {
 };
 
 const safeStorage = {
-  get(key, fallback = null) {
+  get(key: string, fallback: string | null = null) {
     try {
       const v = localStorage.getItem(key);
       return v === null ? fallback : v;
@@ -581,7 +584,7 @@ const safeStorage = {
       return fallback;
     }
   },
-  set(key, val) {
+  set(key: string, val: string) {
     try {
       localStorage.setItem(key, val);
     } catch {
@@ -593,11 +596,10 @@ const safeStorage = {
 // =========================================================================
 // MAIN APP COMPONENT
 // =========================================================================
-export default function App() {
-  // Language & Theme
-  const [lang, setLang] = useState(() => {
+export default function PromptClaroApp() {
+  const [lang, setLang] = useState<'es' | 'en'>(() => {
     const saved = safeStorage.get(LANG_KEY);
-    if (saved && I18N[saved]) return saved;
+    if (saved === 'es' || saved === 'en') return saved;
     return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en')
       ? 'en'
       : 'es';
@@ -605,14 +607,13 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState(() => safeStorage.get(THEME_KEY) === 'dark');
 
-  // Accessibility settings
   const [a11yOpen, setA11yOpen] = useState(false);
   const [a11y, setA11y] = useState(() => {
     try {
-      const parsed = JSON.parse(safeStorage.get(A11Y_KEY, '{}'));
+      const parsed = JSON.parse(safeStorage.get(A11Y_KEY, '{}') || '{}');
       return {
         highContrast: !!parsed.highContrast,
-        fontSize: parsed.fontSize || 'normal', // 'normal' | 'large' | 'xl'
+        fontSize: parsed.fontSize || 'normal',
         dyslexia: !!parsed.dyslexia,
         reduceMotion: !!parsed.reduceMotion,
       };
@@ -621,11 +622,10 @@ export default function App() {
     }
   });
 
-  // Core prompt builder state
-  const [profile, setProfile] = useState('general');
-  const [intent, setIntent] = useState('resumir');
+  const [profile, setProfile] = useState<'general' | 'estudiantil' | 'profesional'>('general');
+  const [intent, setIntent] = useState<'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'>('resumir');
   const [inputText, setInputText] = useState('');
-  const [vars, setVars] = useState({});
+  const [vars, setVars] = useState<Record<string, string>>({});
   const [opts, setOpts] = useState({
     noHallucinate: true,
     direct: true,
@@ -633,32 +633,33 @@ export default function App() {
     tableList: true,
   });
 
-  // Tabs & UI Feedback
-  const [activeTab, setActiveTab] = useState('prompt'); // 'prompt' | 'changes' | 'saved'
-  const [exampleTab, setExampleTab] = useState('profesional'); // 'profesional' | 'estudiantil'
+  const [activeTab, setActiveTab] = useState<'prompt' | 'changes' | 'saved'>('prompt');
+  const [exampleTab, setExampleTab] = useState<'profesional' | 'estudiantil'>('profesional');
   const [copied, setCopied] = useState(false);
   const [outputFlash, setOutputFlash] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [srAnnouncement, setSrAnnouncement] = useState('');
 
-  // Saved Prompts Library (localStorage)
-  const [savedPrompts, setSavedPrompts] = useState(() => {
+  const [savedPrompts, setSavedPrompts] = useState<any[]>(() => {
     try {
-      const parsed = JSON.parse(safeStorage.get(STORAGE_KEY, '[]'));
+      const parsed = JSON.parse(safeStorage.get(STORAGE_KEY, '[]') || '[]');
       return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   });
 
-  const inputRef = useRef(null);
-  const fileInputRef = useRef(null);
-  const toastTimerRef = useRef(null);
-  const flashTimerRef = useRef(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const t = useCallback((key) => I18N[lang]?.[key] ?? I18N.es[key] ?? key, [lang]);
+  const t = useCallback((key: string): string => {
+    const dict = I18N[lang] as Record<string, any>;
+    const fallback = I18N.es as Record<string, any>;
+    return dict?.[key] ?? fallback[key] ?? key;
+  }, [lang]);
 
-  // Persist settings & apply document classes
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = I18N[lang].pageTitle;
@@ -682,31 +683,33 @@ export default function App() {
     safeStorage.set(STORAGE_KEY, JSON.stringify(savedPrompts));
   }, [savedPrompts]);
 
-  // Toast & Screen Reader helper
-  const showToast = useCallback(
-    (msg) => {
-      setToast(msg);
-      setSrAnnouncement(msg);
-      clearTimeout(toastTimerRef.current);
-      toastTimerRef.current = setTimeout(() => setToast(null), 2600);
-    },
-    []
-  );
+  // Limpieza de timers al desmontar
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
-  // Trigger output flash animation on change
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setSrAnnouncement(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
+  }, []);
+
   const triggerFlash = useCallback(() => {
     if (a11y.reduceMotion) return;
     setOutputFlash(false);
-    clearTimeout(flashTimerRef.current);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     requestAnimationFrame(() => {
       setOutputFlash(true);
       flashTimerRef.current = setTimeout(() => setOutputFlash(false), 550);
     });
   }, [a11y.reduceMotion]);
 
-  // Close A11y drawer on Escape key
   useEffect(() => {
-    const onKeyDown = (e) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && a11yOpen) {
         setA11yOpen(false);
       }
@@ -715,13 +718,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [a11yOpen]);
 
-  // Detect dynamic [variables] inside inputText
   const detectedVars = useMemo(() => {
     const matches = inputText.match(/\[([^\[\]]+)\]/g) || [];
     return [...new Set(matches.map((m) => m.slice(1, -1).trim()).filter(Boolean))];
   }, [inputText]);
 
-  // Core prompt optimization engine (memoized)
   const result = useMemo(() => {
     const rawWords = countWords(inputText);
     const rawTokens = estimateTokens(inputText);
@@ -734,15 +735,15 @@ export default function App() {
         finalWords: 0,
         finalTokens: 0,
         reductionPct: 0,
-        removedItems: [],
-        addedImprovements: [],
+        removedItems: [] as string[],
+        addedImprovements: [] as string[],
         status: t('statusWaiting'),
         badgeCount: 0,
       };
     }
 
     let cleaned = inputText.trim();
-    const removedSet = new Set();
+    const removedSet = new Set<string>();
 
     for (const regex of I18N[lang].fillerPhrases) {
       regex.lastIndex = 0;
@@ -765,7 +766,6 @@ export default function App() {
 
     if (cleaned) cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 
-    // Replace [variables] with user inputs
     for (const [name, val] of Object.entries(vars)) {
       if (val && val.trim()) {
         cleaned = cleaned.replace(new RegExp(`\\[${escapeRegex(name)}\\]`, 'g'), val.trim());
@@ -777,8 +777,8 @@ export default function App() {
     const reductionPct =
       rawWords > 0 ? Math.max(0, Math.round(((rawWords - cleanedWords) / rawWords) * 100)) : 0;
 
-    const rules = [];
-    const addedImprovements = [];
+    const rules: string[] = [];
+    const addedImprovements: string[] = [];
     if (opts.noHallucinate) {
       rules.push(t('ruleNoHall'));
       addedImprovements.push(t('impNoHall'));
@@ -835,7 +835,6 @@ export default function App() {
     };
   }, [inputText, vars, opts, profile, intent, lang, t]);
 
-  // Handlers
   const handleCopy = () => {
     if (!inputText.trim()) return showToast(t('toastWriteFirst'));
     const onOk = () => {
@@ -894,28 +893,59 @@ export default function App() {
     showToast(t('toastExported'));
   };
 
-  const handleImportJson = (e) => {
+  // Validación estricta al importar JSON
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const imported = JSON.parse(String(reader.result));
-        if (Array.isArray(imported)) {
-          setSavedPrompts((prev) => [...imported, ...prev].slice(0, 100));
-          showToast(`+${imported.length} prompts`);
-        } else {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed)) {
           showToast(t('toastInvalidJson'));
+          return;
         }
+        const validItems = parsed
+          .filter(
+            (item: any) =>
+              item &&
+              typeof item === 'object' &&
+              typeof item.raw === 'string' &&
+              item.raw.trim().length > 0
+          )
+          .map((item: any, idx: number) => {
+            const raw = item.raw.trim();
+            const safeProfile = VALID_PROFILES.has(item.profile) ? item.profile : 'general';
+            const safeIntent = VALID_INTENTS.has(item.intent) ? item.intent : 'resumir';
+            return {
+              id: typeof item.id === 'number' ? item.id : Date.now() + idx,
+              title:
+                typeof item.title === 'string' && item.title.trim()
+                  ? item.title.trim().slice(0, 60)
+                  : raw.slice(0, 44) + (raw.length > 44 ? '...' : ''),
+              raw,
+              profile: safeProfile,
+              intent: safeIntent,
+              date: typeof item.date === 'string' ? item.date : new Date().toLocaleDateString(),
+            };
+          });
+
+        if (!validItems.length) {
+          showToast(t('toastInvalidJson'));
+          return;
+        }
+        setSavedPrompts((prev) => [...validItems, ...prev].slice(0, 100));
+        showToast(`+${validItems.length} prompts`);
       } catch {
         showToast(t('toastInvalidJson'));
+      } finally {
+        e.target.value = '';
       }
-      e.target.value = '';
     };
     reader.readAsText(file);
   };
 
-  const handleLoadExample = (ex) => {
+  const handleLoadExample = (ex: any) => {
     setProfile(exampleTab);
     setIntent(ex.intent);
     setInputText(ex.text);
@@ -933,20 +963,19 @@ export default function App() {
     inputRef.current?.focus();
   };
 
-  // Dynamic root classes for Accessibility
   const fontSizeClass =
     a11y.fontSize === 'xl' ? 'text-[19px]' : a11y.fontSize === 'large' ? 'text-[17px]' : 'text-[16px]';
   const dyslexiaClass = a11y.dyslexia ? 'tracking-wide leading-relaxed [word-spacing:0.14em]' : '';
   const motionClass = a11y.reduceMotion ? 'reduce-motion' : '';
   const contrastClass = a11y.highContrast ? 'high-contrast' : '';
 
-  const profiles = [
+  const profiles: Array<{ key: 'general' | 'estudiantil' | 'profesional'; label: string }> = [
     { key: 'general', label: t('profGeneral') },
     { key: 'estudiantil', label: t('profStudent') },
     { key: 'profesional', label: t('profPro') },
   ];
 
-  const intents = [
+  const intents: Array<{ key: 'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'; label: string }> = [
     { key: 'resumir', label: t('intSummarize') },
     { key: 'explicar', label: t('intExplain') },
     { key: 'redactar', label: t('intDraft') },
@@ -962,7 +991,6 @@ export default function App() {
           : 'bg-slate-50 text-slate-900 dark:bg-[#050814] dark:text-slate-100'
       }`}
     >
-      {/* Inline CSS for custom keyframes & accessibility overrides */}
       <style>{`
         @keyframes meshDrift {
           0% { background-position: 0% 50%; }
@@ -993,12 +1021,10 @@ export default function App() {
         }
       `}</style>
 
-      {/* Screen reader live region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {srAnnouncement}
       </div>
 
-      {/* Skip Link */}
       <a
         href="#demo"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:font-semibold focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-400"
@@ -1006,9 +1032,6 @@ export default function App() {
         {t('skipLink')}
       </a>
 
-      {/* =================================================================
-          HEADER
-          ================================================================= */}
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
           a11y.highContrast
@@ -1017,7 +1040,6 @@ export default function App() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          {/* Brand */}
           <a href="#inicio" className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl p-1">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
               <Zap className="w-5 h-5" aria-hidden="true" />
@@ -1035,7 +1057,6 @@ export default function App() {
             </div>
           </a>
 
-          {/* Nav Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300" aria-label="Main navigation">
             <a href="#caracteristicas" className="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">
               {t('navFeatures')}
@@ -1051,19 +1072,17 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Actions */}
           <div className="flex items-center gap-2">
             <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
               {t('statusBadge')}
             </span>
 
-            {/* Language Selector */}
             <div className="relative flex items-center">
               <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" aria-hidden="true" />
               <select
                 value={lang}
-                onChange={(e) => setLang(e.target.value)}
+                onChange={(e) => setLang(e.target.value as 'es' | 'en')}
                 aria-label="Language / Idioma"
                 className="pl-7 pr-2.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-all"
               >
@@ -1072,7 +1091,6 @@ export default function App() {
               </select>
             </div>
 
-            {/* Accessibility Panel Toggle */}
             <button
               type="button"
               onClick={() => setA11yOpen(true)}
@@ -1083,7 +1101,6 @@ export default function App() {
               <Accessibility className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            {/* Theme Toggle */}
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
@@ -1103,9 +1120,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* =================================================================
-          ACCESSIBILITY DRAWER / MODAL
-          ================================================================= */}
       {a11yOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-sm"
@@ -1138,7 +1152,6 @@ export default function App() {
             </div>
 
             <div className="space-y-4">
-              {/* High Contrast */}
               <button
                 type="button"
                 onClick={() => setA11y((s) => ({ ...s, highContrast: !s.highContrast }))}
@@ -1169,7 +1182,6 @@ export default function App() {
                 </div>
               </button>
 
-              {/* Font Size Scaling */}
               <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex items-center gap-2 font-bold text-sm">
                   <Type className="w-4 h-4 text-violet-500" />
@@ -1198,7 +1210,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Dyslexia Friendly */}
               <button
                 type="button"
                 onClick={() => setA11y((s) => ({ ...s, dyslexia: !s.dyslexia }))}
@@ -1229,7 +1240,6 @@ export default function App() {
                 </div>
               </button>
 
-              {/* Reduce Motion */}
               <button
                 type="button"
                 onClick={() => setA11y((s) => ({ ...s, reduceMotion: !s.reduceMotion }))}
@@ -1275,11 +1285,7 @@ export default function App() {
         </div>
       )}
 
-      {/* =================================================================
-          MAIN CONTENT
-          ================================================================= */}
       <main className="flex-1">
-        {/* HERO SECTION */}
         <section
           id="inicio"
           className={`relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 py-16 sm:py-24 ${
@@ -1288,7 +1294,6 @@ export default function App() {
               : 'bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-[#070b1a] dark:via-[#0d1026] dark:to-[#061822] animate-mesh'
           }`}
         >
-          {/* Decorative glowing orbs */}
           {!a11y.highContrast && (
             <>
               <div className="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -1331,7 +1336,6 @@ export default function App() {
               </a>
             </div>
 
-            {/* Hero Metrics */}
             <div className="w-full max-w-3xl pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-indigo-200/70 dark:border-indigo-500/20 shadow-sm hover:-translate-y-1 transition-transform">
                 <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0 €</p>
@@ -1357,7 +1361,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* FEATURES SECTION */}
         <section id="caracteristicas" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -1367,30 +1370,10 @@ export default function App() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
-              {
-                icon: Trash2,
-                color: 'from-indigo-500 to-violet-500',
-                title: t('feat1Title'),
-                desc: t('feat1Desc'),
-              },
-              {
-                icon: Layers,
-                color: 'from-cyan-500 to-blue-500',
-                title: t('feat2Title'),
-                desc: t('feat2Desc'),
-              },
-              {
-                icon: Lock,
-                color: 'from-emerald-500 to-teal-500',
-                title: t('feat3Title'),
-                desc: t('feat3Desc'),
-              },
-              {
-                icon: BarChart3,
-                color: 'from-amber-500 to-orange-500',
-                title: t('feat4Title'),
-                desc: t('feat4Desc'),
-              },
+              { icon: Trash2, color: 'from-indigo-500 to-violet-500', title: t('feat1Title'), desc: t('feat1Desc') },
+              { icon: Layers, color: 'from-cyan-500 to-blue-500', title: t('feat2Title'), desc: t('feat2Desc') },
+              { icon: Lock, color: 'from-emerald-500 to-teal-500', title: t('feat3Title'), desc: t('feat3Desc') },
+              { icon: BarChart3, color: 'from-amber-500 to-orange-500', title: t('feat4Title'), desc: t('feat4Desc') },
             ].map((feat, idx) => {
               const Icon = feat.icon;
               return (
@@ -1398,31 +1381,24 @@ export default function App() {
                   key={idx}
                   className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-xl transition-all"
                 >
-                  <div
-                    className={`w-11 h-11 rounded-xl bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-md mb-4`}
-                  >
+                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-md mb-4`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="font-bold text-base mb-2">{feat.title}</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {feat.desc}
-                  </p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{feat.desc}</p>
                 </article>
               );
             })}
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
         <section
           id="como-funciona"
           className="py-16 border-y border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                {t('howTitle')}
-              </h2>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{t('howTitle')}</h2>
               <p className="text-slate-500 dark:text-slate-400 mt-2">{t('howDesc')}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1435,24 +1411,17 @@ export default function App() {
                   key={st.num}
                   className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-all"
                 >
-                  <div
-                    className={`w-10 h-10 rounded-xl bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-md mb-4`}
-                  >
+                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-md mb-4`}>
                     {st.num}
                   </div>
                   <h3 className="font-bold text-lg mb-2">{st.title}</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {st.desc}
-                  </p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{st.desc}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* =================================================================
-            LIVE INTERACTIVE DEMO
-            ================================================================= */}
         <section id="demo" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 mb-2">
@@ -1462,7 +1431,6 @@ export default function App() {
             <p className="text-slate-500 dark:text-slate-400 mt-2">{t('demoDesc')}</p>
           </div>
 
-          {/* Profile Bar */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
             <div>
               <h3 className="font-bold text-base">{t('demoBarTitle')}</h3>
@@ -1499,9 +1467,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Two-column Workspace */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            {/* LEFT PANEL: Input & Controls */}
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -1547,7 +1513,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Dynamic [Variables] */}
               {detectedVars.length > 0 && (
                 <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
@@ -1579,7 +1544,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Intent Selector */}
               <div>
                 <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
                   {t('intentLabel')}
@@ -1606,17 +1570,16 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Precision Checkboxes */}
               <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
                   {t('optsLabel')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
-                    { key: 'noHallucinate', title: t('opt1Title'), desc: t('opt1Desc') },
-                    { key: 'direct', title: t('opt2Title'), desc: t('opt2Desc') },
-                    { key: 'steps', title: t('opt3Title'), desc: t('opt3Desc') },
-                    { key: 'tableList', title: t('opt4Title'), desc: t('opt4Desc') },
+                    { key: 'noHallucinate' as const, title: t('opt1Title'), desc: t('opt1Desc') },
+                    { key: 'direct' as const, title: t('opt2Title'), desc: t('opt2Desc') },
+                    { key: 'steps' as const, title: t('opt3Title'), desc: t('opt3Desc') },
+                    { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
                   ].map((opt) => (
                     <label
                       key={opt.key}
@@ -1647,7 +1610,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* RIGHT PANEL: Output, Changes & Saved */}
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -1688,15 +1650,11 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Tabs */}
-              <div
-                className="flex flex-wrap gap-4 border-b border-slate-200 dark:border-slate-800"
-                role="tablist"
-              >
+              <div className="flex flex-wrap gap-4 border-b border-slate-200 dark:border-slate-800" role="tablist">
                 {[
-                  { key: 'prompt', label: t('tabPrompt'), badge: null },
-                  { key: 'changes', label: t('tabChanges'), badge: result.badgeCount },
-                  { key: 'saved', label: t('tabSaved'), badge: savedPrompts.length },
+                  { key: 'prompt' as const, label: t('tabPrompt'), badge: null },
+                  { key: 'changes' as const, label: t('tabChanges'), badge: result.badgeCount },
+                  { key: 'saved' as const, label: t('tabSaved'), badge: savedPrompts.length },
                 ].map((tab) => (
                   <button
                     key={tab.key}
@@ -1720,7 +1678,6 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Tab 1: Prompt Ready */}
               {activeTab === 'prompt' && (
                 <div role="tabpanel" className="space-y-4">
                   <pre
@@ -1746,7 +1703,8 @@ export default function App() {
                         {t('mFinal')}
                       </p>
                       <p className="text-sm font-bold mt-1">
-                        {result.finalWords} {t('wordPlur')} · ~{result.finalTokens} tokens
+                        {result.finalWords} {result.finalWords === 1 ? t('wordSing') : t('wordPlur')} · ~
+                        {result.finalTokens} tokens
                       </p>
                     </div>
                     <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30">
@@ -1762,7 +1720,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Tab 2: What Improved */}
               {activeTab === 'changes' && (
                 <div role="tabpanel" className="min-h-[260px] max-h-[380px] overflow-y-auto space-y-3">
                   {!inputText.trim() ? (
@@ -1820,7 +1777,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Tab 3: Saved Library */}
               {activeTab === 'saved' && (
                 <div role="tabpanel" className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1909,7 +1865,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* READY-TO-TRY EXAMPLES */}
         <section id="ejemplos" className="pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1967,7 +1922,6 @@ export default function App() {
         </section>
       </main>
 
-      {/* FOOTER */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2.5">
@@ -1988,7 +1942,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* TOAST NOTIFICATION */}
       {toast && (
         <div
           role="status"
