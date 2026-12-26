@@ -218,3 +218,100 @@ html[data-reduced-motion="true"] *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* === SIMPLIFICACIÓN DE RECUADROS EN EL GENERADOR === */
+.gen-panel {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.5rem 0;
+}
+
+.gen-subtle-item {
+  border: none !important;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.22) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.gen-subtle-item:hover {
+  background: rgba(168, 85, 247, 0.08) !important;
+}
+
+.gen-stat {
+  border: none !important;
+  border-left: 3px solid #22c55e !important;
+  box-shadow: none !important;
+  background: rgba(15, 23, 42, 0.35) !important;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 0 !important;
+}
+
+/* === PALETA ESTRICTA + CERO RECUADROS INNECESARIOS === */
+:root {
+  --px-bg: #0d0718;
+  --px-surface: #180d2e;
+  --px-violet: #a855f7;
+  --px-magenta: #ec4899;
+  --px-green: #22c55e;
+  --px-text: #f8fafc;
+  --px-muted: #cbd5e1;
+}
+
+/* Quita recuadros pesados y sombras exageradas de contenedores internos */
+.pixel-box {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* Deja solo una línea inferior sutil en los ajustes y listas */
+.gen-subtle-item,
+#generador label {
+  border: none !important;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.25) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* Estadísticas limpias sin caja */
+.gen-stat {
+  border: none !important;
+  border-left: 3px solid var(--px-green) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Consola pixel art para la salida del prompt */
+.pixel-terminal {
+  border-radius: 0 !important;
+  border: 2px solid var(--px-green) !important;
+  background: #0b0614 !important;
+  box-shadow: 4px 4px 0 #000000 !important;
+  color: var(--px-green) !important;
+}
+
+.pixel-terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--px-surface);
+  border-bottom: 2px solid var(--px-green);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--px-green);
+}
+
+/* Normalizar cualquier color fuera de la paleta (azules/naranjas/amarillos) */
+.text-sky-400, .text-blue-400, .text-cyan-400 { color: var(--px-violet) !important; }
+.text-orange-400, .text-amber-400, .text-yellow-300 { color: var(--px-magenta) !important; }
+.border-sky-400, .border-blue-500, .border-slate-700, .border-slate-800 {
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+.bg-slate-900, .bg-slate-950, .bg-slate-800, .bg-indigo-950 {
+  background-color: var(--px-bg) !important;
+}

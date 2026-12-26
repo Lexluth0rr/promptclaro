@@ -1113,31 +1113,31 @@ export default function PromptClaroApp() {
       {/* Beneficios y Pasos con iconos Pixel Art */}
       <div className="mb-10 space-y-8">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
             <img src={`${import.meta.env.BASE_URL}icons/01-limpieza.svg`} alt="Limpieza" className="pixel-art h-10 w-10 shrink-0" />
             <div>
               <h3 className="font-pixel text-[10px] text-purple-300">Sin relleno</h3>
               <p className="mt-1 text-sm text-slate-300">Elimina saludos y texto innecesario.</p>
             </div>
           </div>
-          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
             <img src={`${import.meta.env.BASE_URL}icons/02-estructuracion.svg`} alt="Estructuración" className="pixel-art h-10 w-10 shrink-0" />
             <div>
-              <h3 className="font-pixel text-[10px] text-sky-400">Estructurado</h3>
+              <h3 className="font-pixel text-[10px] text-purple-400">Estructurado</h3>
               <p className="mt-1 text-sm text-slate-300">Ordena tu idea en bloques claros.</p>
             </div>
           </div>
-          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
             <img src={`${import.meta.env.BASE_URL}icons/03-privacidad.svg`} alt="Privacidad" className="pixel-art h-10 w-10 shrink-0" />
             <div>
               <h3 className="font-pixel text-[10px] text-green-400">100% Privado</h3>
               <p className="mt-1 text-sm text-slate-300">Todo corre en tu navegador, sin APIs.</p>
             </div>
           </div>
-          <div className="pixel-box bg-[#180d2e] p-4 flex items-start gap-3">
+          <div className="gen-subtle-item bg-[#180d2e] p-4 flex items-start gap-3">
             <img src={`${import.meta.env.BASE_URL}icons/04-ahorro.svg`} alt="Ahorro" className="pixel-art h-10 w-10 shrink-0" />
             <div>
-              <h3 className="font-pixel text-[10px] text-orange-400">Alto rendimiento</h3>
+              <h3 className="font-pixel text-[10px] text-pink-400">Alto rendimiento</h3>
               <p className="mt-1 text-sm text-slate-300">Menos tokens y mejores respuestas.</p>
             </div>
           </div>
@@ -1195,7 +1195,7 @@ export default function PromptClaroApp() {
 
       <a
         href="#demo"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:pixel-box focus:bg-indigo-600 focus:text-white focus:font-semibold focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-400"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:pixel-box focus:bg-purple-600 focus:text-white focus:font-semibold focus:shadow-none focus:outline-none focus:ring-2 focus:ring-cyan-400"
       >
         {t('skipLink')}
       </a>
@@ -1211,7 +1211,7 @@ export default function PromptClaroApp() {
           onClick={() => setA11yOpen(false)}
         >
           <div
-            className="w-full max-w-sm bg-white dark:bg-[#0d0718] h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-6 overflow-y-auto"
+            className="w-full max-w-sm bg-white dark:bg-[#0d0718] h-full shadow-none border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-6 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -1244,14 +1244,14 @@ export default function PromptClaroApp() {
                     : 'border-slate-200 dark:border-slate-800 hover:border-indigo-400'
                 }`}
               >
-                <Eye className="w-5 h-5 mt-0.5 text-indigo-600 dark:text-cyan-400 shrink-0" />
+                <Eye className="w-5 h-5 mt-0.5 text-indigo-600 dark:text-purple-400 shrink-0" />
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm">{t('a11yHighContrast')}</span>
                     <span
                       className={`text-xs px-2 py-0.5 rounded-none font-bold ${
                         a11y.highContrast
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-purple-600 text-white'
                           : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                       }`}
                     >
@@ -1264,7 +1264,7 @@ export default function PromptClaroApp() {
                 </div>
               </button>
 
-              <div className="p-4 pixel-box border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="p-4 pixel-box border-0 dark:border-slate-800 space-y-3">
                 <div className="flex items-center gap-2 font-bold text-sm">
                   <Type className="w-4 h-4 text-violet-500" />
                   {t('a11yFontSize')}
@@ -1282,7 +1282,7 @@ export default function PromptClaroApp() {
                       aria-pressed={a11y.fontSize === sz.key}
                       className={`py-2 px-2 pixel-box text-xs font-bold border transition-all ${
                         a11y.fontSize === sz.key
-                          ? 'bg-[#0d0718] text-white border-transparent shadow-md'
+                          ? 'bg-[#0d0718] text-white border-transparent shadow-none'
                           : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'
                       }`}
                     >
@@ -1358,7 +1358,7 @@ export default function PromptClaroApp() {
               onClick={() =>
                 setA11y({ highContrast: false, fontSize: 'normal', dyslexia: false, reduceMotion: false })
               }
-              className="mt-auto w-full py-3 pixel-box border border-slate-200 dark:border-slate-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="mt-auto w-full py-3 pixel-box border-0 dark:border-slate-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
               {t('a11yReset')}
@@ -1388,9 +1388,9 @@ export default function PromptClaroApp() {
               return (
                 <article
                   key={idx}
-                  className="p-6 pixel-box bg-white dark:bg-[#0d0718]/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-xl transition-all"
+                  className="p-6 pixel-box bg-white dark:bg-[#0d0718]/80 border-0 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-none transition-all"
                 >
-                  <div className={`w-11 h-11 pixel-box bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-md mb-4`}>
+                  <div className={`w-11 h-11 pixel-box bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-none mb-4`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="font-bold text-base mb-2">{feat.title}</h3>
@@ -1418,9 +1418,9 @@ export default function PromptClaroApp() {
               ].map((st) => (
                 <article
                   key={st.num}
-                  className="p-6 pixel-box bg-slate-50 dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-all"
+                  className="p-6 pixel-box bg-slate-50 dark:bg-[#0d0718] border-0 dark:border-slate-800 hover:-translate-y-1 transition-all"
                 >
-                  <div className={`w-10 h-10 pixel-box bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-md mb-4`}>
+                  <div className={`w-10 h-10 pixel-box bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-none mb-4`}>
                     {st.num}
                   </div>
                   <h3 className="font-bold text-lg mb-2">{st.title}</h3>
@@ -1433,14 +1433,14 @@ export default function PromptClaroApp() {
 
         <section id="demo" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-cyan-400 mb-2">
+            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-purple-400 mb-2">
               {t('demoKicker')}
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight">{t('demoTitle')}</h2>
             <p className="text-slate-500 dark:text-slate-400 mt-2">{t('demoDesc')}</p>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none mb-6">
             <div>
               <h3 className="font-bold text-base">{t('demoBarTitle')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400">{t('demoBarDesc')}</p>
@@ -1450,7 +1450,7 @@ export default function PromptClaroApp() {
                 {t('profileLabel')}
               </span>
               <div
-                className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border-0 dark:border-slate-700"
                 role="group"
                 aria-label={t('profileLabel')}
               >
@@ -1465,7 +1465,7 @@ export default function PromptClaroApp() {
                     }}
                     className={`px-3.5 py-2 pixel-box text-xs font-bold transition-all active:scale-95 ${
                       profile === p.key
-                        ? 'bg-[#0d0718] text-white shadow-md'
+                        ? 'bg-[#0d0718] text-white shadow-none'
                         : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white'
                     }`}
                   >
@@ -1477,7 +1477,7 @@ export default function PromptClaroApp() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 pixel-box bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center">
@@ -1508,7 +1508,7 @@ export default function PromptClaroApp() {
                     triggerFlash();
                   }}
                   placeholder={t('placeholder')}
-                  className="w-full pixel-box border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
+                  className="w-full pixel-box border-0 dark:border-slate-700 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
                 />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>
@@ -1569,7 +1569,7 @@ export default function PromptClaroApp() {
                       }}
                       className={`px-3.5 py-2 pixel-box text-xs font-bold border transition-all active:scale-95 ${
                         intent === item.key
-                          ? 'bg-[#0d0718] text-white border-transparent shadow-md shadow-cyan-500/20'
+                          ? 'bg-[#0d0718] text-white border-transparent shadow-none shadow-cyan-500/20'
                           : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-indigo-400'
                       }`}
                     >
@@ -1630,7 +1630,7 @@ export default function PromptClaroApp() {
               </div>
             </div>
 
-            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="w-7 h-7 pixel-box bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">
@@ -1642,7 +1642,7 @@ export default function PromptClaroApp() {
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-cyan-400 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-purple-400 transition-all active:scale-95"
                   >
                     <Bookmark className="w-3.5 h-3.5" />
                     {t('saveBtn')}
@@ -1650,7 +1650,7 @@ export default function PromptClaroApp() {
                   <button
                     type="button"
                     onClick={handleDownloadMd}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-cyan-400 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-purple-400 transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     {t('downloadBtn')}
@@ -1658,7 +1658,7 @@ export default function PromptClaroApp() {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 pixel-box text-xs font-bold text-white shadow-md transition-all active:scale-95 ${
+                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 pixel-box text-xs font-bold text-white shadow-none transition-all active:scale-95 ${
                       copied
                         ? 'bg-emerald-600 shadow-emerald-500/30'
                         : 'bg-[#0d0718] hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25'
@@ -1684,7 +1684,7 @@ export default function PromptClaroApp() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`pb-2.5 text-sm font-bold border-b-2 inline-flex items-center gap-1.5 transition-all ${
                       activeTab === tab.key
-                        ? 'border-indigo-600 text-indigo-600 dark:border-cyan-400 dark:text-cyan-400'
+                        ? 'border-indigo-600 text-indigo-600 dark:border-cyan-400 dark:text-purple-400'
                         : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
@@ -1700,16 +1700,24 @@ export default function PromptClaroApp() {
 
               {activeTab === 'prompt' && (
                 <div role="tabpanel" className="space-y-4">
-                  <pre
+                  <div className="pixel-terminal mt-2">
+      <div className="pixel-terminal-bar">
+        <span className="h-2.5 w-2.5 bg-pink-500 inline-block" />
+        <span className="h-2.5 w-2.5 bg-purple-400 inline-block" />
+        <span className="h-2.5 w-2.5 bg-green-400 inline-block" />
+        <span className="ml-2">promptclaro@output:~$</span>
+      </div>
+      <pre
                     aria-live="polite"
-                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed font-sans ${
+                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words pixel-box border-0 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed font-sans ${
                       outputFlash ? 'animate-output-flash' : ''
                     }`}
                   >
                     {result.finalPrompt || t('emptyOutput')}
                   </pre>
+    </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 text-green-300 bg-transparent">
                     <div className="p-3.5 pixel-box bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30">
                       <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                         {t('mReduction')}
@@ -1718,7 +1726,7 @@ export default function PromptClaroApp() {
                         {result.reductionPct}%
                       </p>
                     </div>
-                    <div className="p-3.5 pixel-box bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <div className="p-3.5 pixel-box bg-slate-50 dark:bg-slate-800/60 border-0 dark:border-slate-700">
                       <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         {t('mFinal')}
                       </p>
@@ -1731,7 +1739,7 @@ export default function PromptClaroApp() {
                       <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                         {t('mStatus')}
                       </p>
-                      <p className="text-sm font-bold text-indigo-600 dark:text-cyan-400 mt-1">
+                      <p className="text-sm font-bold text-indigo-600 dark:text-purple-400 mt-1">
                         {result.status}
                       </p>
                     </div>
@@ -1757,7 +1765,7 @@ export default function PromptClaroApp() {
                       </div>
 
                       {result.removedItems.length > 0 ? (
-                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border-0 dark:border-slate-700 text-xs">
                           <p className="font-bold mb-2">
                             {t('ch2Title')} ({result.removedItems.length})
                           </p>
@@ -1774,7 +1782,7 @@ export default function PromptClaroApp() {
                           <p className="text-slate-500 dark:text-slate-400">{t('ch2Desc')}</p>
                         </div>
                       ) : (
-                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border-0 dark:border-slate-700 text-xs">
                           <p className="font-bold mb-1">{t('ch2CleanTitle')}</p>
                           <p className="text-slate-500 dark:text-slate-400">{t('ch2CleanDesc')}</p>
                         </div>
@@ -1807,7 +1815,7 @@ export default function PromptClaroApp() {
                       <button
                         type="button"
                         onClick={handleExportJson}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 transition-all"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {t('exportBtn')}
@@ -1815,7 +1823,7 @@ export default function PromptClaroApp() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 transition-all"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         {t('importBtn')}
@@ -1840,11 +1848,11 @@ export default function PromptClaroApp() {
                       savedPrompts.map((item, idx) => (
                         <div
                           key={item.id || idx}
-                          className="p-4 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] flex flex-col gap-2"
+                          className="p-4 pixel-box border-0 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] flex flex-col gap-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span className="font-bold text-xs">{item.title}</span>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-cyan-400 shrink-0">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-purple-400 shrink-0">
                               {item.profile} · {item.intent}
                             </span>
                           </div>
@@ -1886,19 +1894,19 @@ export default function PromptClaroApp() {
         </section>
 
         <section id="ejemplos" className="pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-6 sm:p-8 pixel-box bg-white dark:bg-[#0d0718] border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+          <div className="p-6 sm:p-8 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xl font-extrabold">{t('exTitle')}</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t('exDesc')}</p>
               </div>
-              <div className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start">
+              <div className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border-0 dark:border-slate-700 self-start">
                 <button
                   type="button"
                   onClick={() => setExampleTab('profesional')}
                   className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
                     exampleTab === 'profesional'
-                      ? 'bg-[#0d0718] text-white shadow-md'
+                      ? 'bg-[#0d0718] text-white shadow-none'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -1909,7 +1917,7 @@ export default function PromptClaroApp() {
                   onClick={() => setExampleTab('estudiantil')}
                   className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
                     exampleTab === 'estudiantil'
-                      ? 'bg-[#0d0718] text-white shadow-md'
+                      ? 'bg-[#0d0718] text-white shadow-none'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -1924,7 +1932,7 @@ export default function PromptClaroApp() {
                   key={idx}
                   type="button"
                   onClick={() => handleLoadExample(ex)}
-                  className="text-left p-5 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-[#0d0718]/30 hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col gap-2.5"
+                  className="text-left p-5 gen-subtle-item border-0 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-[#0d0718]/30 hover:-translate-y-1 hover:shadow-none transition-all flex flex-col gap-2.5"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="font-bold text-sm leading-snug">{ex.title}</span>
@@ -1951,11 +1959,11 @@ export default function PromptClaroApp() {
             <span>{t('footerText')}</span>
           </div>
           <div className="flex items-center gap-5 font-semibold">
-            <a href="#inicio" className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-cyan-400">
+            <a href="#inicio" className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-purple-400">
               <ChevronUp className="w-3.5 h-3.5" />
               {t('backTop')}
             </a>
-            <a href="#demo" className="hover:text-indigo-600 dark:hover:text-cyan-400">
+            <a href="#demo" className="hover:text-indigo-600 dark:hover:text-purple-400">
               {t('navDemo')}
             </a>
           </div>
@@ -1966,7 +1974,7 @@ export default function PromptClaroApp() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 pixel-box bg-[#0d0718] dark:bg-indigo-600 text-white text-sm font-semibold shadow-2xl border border-white/10"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 pixel-box bg-[#0d0718] dark:bg-purple-600 text-white text-sm font-semibold shadow-none border border-white/10"
         >
           <Check className="w-4 h-4 text-emerald-400 dark:text-white shrink-0" />
           <span>{toast}</span>
