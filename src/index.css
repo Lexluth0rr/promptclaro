@@ -315,3 +315,51 @@ html[data-reduced-motion="true"] *::after {
 .bg-slate-900, .bg-slate-950, .bg-slate-800, .bg-indigo-950 {
   background-color: var(--px-bg) !important;
 }
+
+/* === RECUADROS SIMPLISTAS E INTUITIVOS === */
+.pixel-box {
+  background: #140b24 !important;
+  border: 1px solid rgba(168, 85, 247, 0.35) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.pixel-btn {
+  border: 1px solid rgba(168, 85, 247, 0.5) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transition: background-color 120ms ease, transform 80ms ease;
+}
+
+.pixel-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pixel-terminal {
+  background: #0b0614 !important;
+  border: 1px solid #22c55e !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.pixel-terminal-bar {
+  background: #140b24 !important;
+  border-bottom: 1px solid #22c55e !important;
+  padding: 6px 12px !important;
+  font-size: 9px !important;
+}
+
+/* Espaciado claro en el generador */
+#generador textarea,
+#generador input {
+  background: #0b0614 !important;
+  border: 1px solid rgba(168, 85, 247, 0.45) !important;
+  color: #f8fafc !important;
+  border-radius: 0 !important;
+}
+
+#generador textarea:focus,
+#generador input:focus {
+  border-color: #22c55e !important;
+  outline: none !important;
+}
