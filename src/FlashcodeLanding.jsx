@@ -1,12 +1,175 @@
 import { useState, useRef, useEffect } from "react";
 
-const COMMUNITY_TYPES = [
-  { id: "general", label: "Comunidad / General" },
-  { id: "profesionales", label: "Profesionales y Autónomos" },
-  { id: "empresas", label: "Empresas y Orgs" },
-  { id: "dev", label: "Diseño y Desarrollo" },
-  { id: "imagen", label: "Creadores e Imágenes" },
+const LANGUAGES = [
+  { code: "es", label: "ES", name: "Español" },
+  { code: "en", label: "EN", name: "English" },
+  { code: "pt", label: "PT", name: "Português" },
+  { code: "fr", label: "FR", name: "Français" },
+  { code: "ca", label: "CA", name: "Català" },
 ];
+
+const UI_TEXT = {
+  es: {
+    skip: "Saltar al contenido principal",
+    navHome: "Inicio",
+    navExamples: "Ejemplos",
+    navCommunity: "Comunidad",
+    navOpenSource: "Open Source",
+    navStart: "Comenzar",
+    a11yBtn: "Accesibilidad",
+    a11yTitle: "Opciones de accesibilidad",
+    a11ySize: "Tamaño de texto",
+    a11yContrast: "Alto contraste",
+    a11yFont: "Fuente legible",
+    a11yMotion: "Reducir movimiento",
+    a11yReset: "Restablecer",
+    heroTitle1: "Ideas claras,",
+    heroTitle2: "sin rodeos",
+    heroDesc:
+      "Prompts claros y directos para comunidad, profesionales, autónomos, empresas y organizaciones. 100% Open Source y accesible.",
+    ctaPrimary: "Ir al generador",
+    ctaSecondary: "Ver ejemplos",
+    examplesTitle: "Ejemplos",
+    showingFor: "Mostrando prompts optimizados para:",
+    copyBtn: "Copiar prompt",
+    copiedBtn: "¡Copiado!",
+    communities: {
+      general: "Comunidad / General",
+      profesionales: "Profesionales y Autónomos",
+      empresas: "Empresas y Orgs",
+      dev: "Diseño y Desarrollo",
+      imagen: "Creadores e Imágenes",
+    },
+  },
+  en: {
+    skip: "Skip to main content",
+    navHome: "Home",
+    navExamples: "Examples",
+    navCommunity: "Community",
+    navOpenSource: "Open Source",
+    navStart: "Start",
+    a11yBtn: "Accessibility",
+    a11yTitle: "Accessibility options",
+    a11ySize: "Text size",
+    a11yContrast: "High contrast",
+    a11yFont: "Readable font",
+    a11yMotion: "Reduce motion",
+    a11yReset: "Reset",
+    heroTitle1: "Clear ideas,",
+    heroTitle2: "no fluff",
+    heroDesc:
+      "Clear, direct prompts for communities, professionals, freelancers, companies, and organizations. 100% Open Source and accessible.",
+    ctaPrimary: "Go to generator",
+    ctaSecondary: "See examples",
+    examplesTitle: "Examples",
+    showingFor: "Showing prompts optimized for:",
+    copyBtn: "Copy prompt",
+    copiedBtn: "Copied!",
+    communities: {
+      general: "Community / General",
+      profesionales: "Professionals & Freelancers",
+      empresas: "Companies & Orgs",
+      dev: "Design & Development",
+      imagen: "Creators & Images",
+    },
+  },
+  pt: {
+    skip: "Saltar para o conteúdo principal",
+    navHome: "Início",
+    navExamples: "Exemplos",
+    navCommunity: "Comunidade",
+    navOpenSource: "Open Source",
+    navStart: "Começar",
+    a11yBtn: "Acessibilidade",
+    a11yTitle: "Opções de acessibilidade",
+    a11ySize: "Tamanho do texto",
+    a11yContrast: "Alto contraste",
+    a11yFont: "Fonte legível",
+    a11yMotion: "Reduzir movimento",
+    a11yReset: "Repor",
+    heroTitle1: "Ideias claras,",
+    heroTitle2: "sem rodeios",
+    heroDesc:
+      "Prompts claros e diretos para comunidade, profissionais, autónomos, empresas e organizações. 100% Open Source e acessível.",
+    ctaPrimary: "Ir para o gerador",
+    ctaSecondary: "Ver exemplos",
+    examplesTitle: "Exemplos",
+    showingFor: "A mostrar prompts otimizados para:",
+    copyBtn: "Copiar prompt",
+    copiedBtn: "Copiado!",
+    communities: {
+      general: "Comunidade / Geral",
+      profesionales: "Profissionais e Autónomos",
+      empresas: "Empresas e Orgs",
+      dev: "Design e Desenvolvimento",
+      imagen: "Criadores e Imagens",
+    },
+  },
+  fr: {
+    skip: "Aller au contenu principal",
+    navHome: "Accueil",
+    navExamples: "Exemples",
+    navCommunity: "Communauté",
+    navOpenSource: "Open Source",
+    navStart: "Commencer",
+    a11yBtn: "Accessibilité",
+    a11yTitle: "Options d'accessibilité",
+    a11ySize: "Taille du texte",
+    a11yContrast: "Contraste élevé",
+    a11yFont: "Police lisible",
+    a11yMotion: "Réduire les animations",
+    a11yReset: "Réinitialiser",
+    heroTitle1: "Idées claires,",
+    heroTitle2: "sans détour",
+    heroDesc:
+      "Des prompts clairs et directs pour communautés, professionnels, indépendants, entreprises et organisations. 100% Open Source et accessible.",
+    ctaPrimary: "Ouvrir le générateur",
+    ctaSecondary: "Voir les exemples",
+    examplesTitle: "Exemples",
+    showingFor: "Prompts optimisés pour :",
+    copyBtn: "Copier le prompt",
+    copiedBtn: "Copié !",
+    communities: {
+      general: "Communauté / Général",
+      profesionales: "Professionnels et Indépendants",
+      empresas: "Entreprises et Orgs",
+      dev: "Design et Développement",
+      imagen: "Créateurs et Images",
+    },
+  },
+  ca: {
+    skip: "Salta al contingut principal",
+    navHome: "Inici",
+    navExamples: "Exemples",
+    navCommunity: "Comunitat",
+    navOpenSource: "Open Source",
+    navStart: "Començar",
+    a11yBtn: "Accessibilitat",
+    a11yTitle: "Opcions d'accessibilitat",
+    a11ySize: "Mida del text",
+    a11yContrast: "Alt contrast",
+    a11yFont: "Font llegible",
+    a11yMotion: "Reduir moviment",
+    a11yReset: "Restablir",
+    heroTitle1: "Idees clares,",
+    heroTitle2: "sense voltes",
+    heroDesc:
+      "Prompts clars i directes per a comunitat, professionals, autònoms, empreses i organitzacions. 100% Open Source i accessible.",
+    ctaPrimary: "Anar al generador",
+    ctaSecondary: "Veure exemples",
+    examplesTitle: "Exemples",
+    showingFor: "Mostrant prompts optimitzats per a:",
+    copyBtn: "Copiar prompt",
+    copiedBtn: "Copiat!",
+    communities: {
+      general: "Comunitat / General",
+      profesionales: "Professionals i Autònoms",
+      empresas: "Empreses i Orgs",
+      dev: "Disseny i Desenvolupament",
+      imagen: "Creadors i Imatges",
+    },
+  },
+};
 
 const EXAMPLES_BY_COMMUNITY = {
   general: [
@@ -111,27 +274,65 @@ REGLAS:
   ],
 };
 
+const COMMUNITY_IDS = ["general", "profesionales", "empresas", "dev", "imagen"];
+
 export default function FlashcodeLanding({ onStart }) {
+  const [lang, setLang] = useState(() => localStorage.getItem("pc_lang") || "es");
   const [activeCommunity, setActiveCommunity] = useState("general");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 36);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const [a11y, setA11y] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("pc_a11y")) || {
+        fontSize: "md",
+        highContrast: false,
+        readableFont: false,
+        reducedMotion: false,
+      };
+    } catch {
+      return {
+        fontSize: "md",
+        highContrast: false,
+        readableFont: false,
+        reducedMotion: false,
+      };
+    }
+  });
+
   const menuRef = useRef(null);
+  const a11yRef = useRef(null);
+
+  const t = UI_TEXT[lang] || UI_TEXT.es;
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setMenuOpen(false);
-      }
+    document.documentElement.lang = lang;
+    localStorage.setItem("pc_lang", lang);
+  }, [lang]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.fontSize = a11y.fontSize;
+    root.dataset.highContrast = String(a11y.highContrast);
+    root.dataset.readableFont = String(a11y.readableFont);
+    root.dataset.reducedMotion = String(a11y.reducedMotion);
+    localStorage.setItem("pc_a11y", JSON.stringify(a11y));
+  }, [a11y]);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 36);
+    const onClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+      if (a11yRef.current && !a11yRef.current.contains(e.target)) setA11yOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
   }, []);
 
   const handleSelectCommunity = (id) => {
@@ -164,31 +365,42 @@ export default function FlashcodeLanding({ onStart }) {
     }
   };
 
-  const currentCommunity = COMMUNITY_TYPES.find((c) => c.id === activeCommunity);
   const currentExamples = EXAMPLES_BY_COMMUNITY[activeCommunity] || [];
 
   return (
     <div id="inicio" className="min-h-screen bg-[#0d0718] text-slate-50">
-      {/* Barra superior */}
-      <header className={`pixel-nav sticky top-0 z-40 bg-[#0d0718]/95 backdrop-blur ${isScrolled ? "pixel-nav-scrolled" : ""}`}>
+      <a href="#generador" className="skip-link">
+        {t.skip}
+      </a>
+
+      {/* Barra superior unificada */}
+      <header
+        className={`pixel-nav sticky top-0 z-40 bg-[#0d0718]/95 backdrop-blur ${
+          isScrolled ? "pixel-nav-scrolled" : ""
+        }`}
+      >
         <nav
           aria-label="Navegación principal"
-          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4"
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3"
         >
           <a
             href="#inicio"
-            className="font-pixel flex items-center gap-2 text-sm text-white sm:text-base"
+            className="font-pixel flex items-center gap-2 text-xs text-white sm:text-sm"
           >
-            <img src={`${import.meta.env.BASE_URL}logo-pixel.svg`} alt="Logo FLASHCODE" className="pixel-art h-7 w-7" />
+            <img
+              src={`${import.meta.env.BASE_URL}logo-pixel.svg`}
+              alt="Logo FLASHCODE"
+              className="pixel-art h-7 w-7"
+            />
             <span>FLASHCODE</span>
           </a>
 
-          <div className="flex flex-wrap items-center gap-5 text-base sm:text-lg">
+          <div className="flex flex-wrap items-center gap-4 text-sm sm:text-base">
             <a href="#inicio" className="hover:text-green-400">
-              Inicio
+              {t.navHome}
             </a>
             <a href="#ejemplos" className="hover:text-green-400">
-              Ejemplos
+              {t.navExamples}
             </a>
 
             {/* Desplegable Comunidad */}
@@ -200,29 +412,29 @@ export default function FlashcodeLanding({ onStart }) {
                 onClick={() => setMenuOpen((prev) => !prev)}
                 className="flex items-center gap-1 hover:text-green-400"
               >
-                Comunidad <span aria-hidden="true">{menuOpen ? "▲" : "▼"}</span>
+                {t.navCommunity} <span aria-hidden="true">{menuOpen ? "▲" : "▼"}</span>
               </button>
 
               {menuOpen && (
                 <ul
                   role="listbox"
-                  aria-label="Tipo de comunidad"
+                  aria-label={t.navCommunity}
                   className="pixel-box absolute left-0 top-full z-50 mt-3 w-64 bg-[#180d2e] p-2"
                 >
-                  {COMMUNITY_TYPES.map((item) => {
-                    const isSelected = item.id === activeCommunity;
+                  {COMMUNITY_IDS.map((id) => {
+                    const isSelected = id === activeCommunity;
                     return (
-                      <li key={item.id} role="option" aria-selected={isSelected}>
+                      <li key={id} role="option" aria-selected={isSelected}>
                         <button
                           type="button"
-                          onClick={() => handleSelectCommunity(item.id)}
+                          onClick={() => handleSelectCommunity(id)}
                           className={`w-full px-3 py-2 text-left transition-colors ${
                             isSelected
                               ? "bg-green-500 text-black font-bold"
                               : "hover:bg-purple-700/50 text-slate-100"
                           }`}
                         >
-                          {item.label}
+                          {t.communities[id]}
                         </button>
                       </li>
                     );
@@ -237,23 +449,153 @@ export default function FlashcodeLanding({ onStart }) {
               rel="noreferrer"
               className="hover:text-green-400"
             >
-              Open Source
+              {t.navOpenSource}
             </a>
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Selector de idioma */}
+            <label htmlFor="lang-select" className="sr-only">
+              Idioma / Language
+            </label>
+            <select
+              id="lang-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              className="pixel-btn bg-[#180d2e] px-2 py-1.5 text-xs font-bold text-slate-100 sm:text-sm"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label} · {l.name}
+                </option>
+              ))}
+            </select>
+
+            {/* Botón de accesibilidad */}
+            <div ref={a11yRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={a11yOpen}
+                aria-label={t.a11yBtn}
+                onClick={() => setA11yOpen((prev) => !prev)}
+                className="pixel-btn bg-[#180d2e] px-3 py-1.5 text-xs font-bold text-yellow-300 sm:text-sm"
+              >
+                ♿
+              </button>
+
+              {a11yOpen && (
+                <div
+                  role="dialog"
+                  aria-label={t.a11yTitle}
+                  className="pixel-box absolute right-0 top-full z-50 mt-3 w-72 bg-[#180d2e] p-4 text-sm text-slate-100"
+                >
+                  <p className="font-pixel mb-3 text-[10px] text-green-400">
+                    {t.a11yTitle}
+                  </p>
+
+                  <div className="mb-3">
+                    <span className="mb-1 block text-xs text-slate-300">
+                      {t.a11ySize}
+                    </span>
+                    <div className="flex gap-2">
+                      {["md", "lg", "xl"].map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={a11y.fontSize === size}
+                          onClick={() => setA11y((s) => ({ ...s, fontSize: size }))}
+                          className={`pixel-btn flex-1 py-1 text-xs font-bold ${
+                            a11y.fontSize === size
+                              ? "bg-green-400 text-black"
+                              : "bg-[#0d0718] text-slate-200"
+                          }`}
+                        >
+                          {size === "md" ? "A" : size === "lg" ? "A+" : "A++"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={a11y.highContrast}
+                      onClick={() =>
+                        setA11y((s) => ({ ...s, highContrast: !s.highContrast }))
+                      }
+                      className={`pixel-btn px-3 py-1.5 text-left text-xs font-bold ${
+                        a11y.highContrast
+                          ? "bg-yellow-400 text-black"
+                          : "bg-[#0d0718] text-slate-100"
+                      }`}
+                    >
+                      {a11y.highContrast ? "✓ " : ""}
+                      {t.a11yContrast}
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-pressed={a11y.readableFont}
+                      onClick={() =>
+                        setA11y((s) => ({ ...s, readableFont: !s.readableFont }))
+                      }
+                      className={`pixel-btn px-3 py-1.5 text-left text-xs font-bold ${
+                        a11y.readableFont
+                          ? "bg-green-400 text-black"
+                          : "bg-[#0d0718] text-slate-100"
+                      }`}
+                    >
+                      {a11y.readableFont ? "✓ " : ""}
+                      {t.a11yFont}
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-pressed={a11y.reducedMotion}
+                      onClick={() =>
+                        setA11y((s) => ({ ...s, reducedMotion: !s.reducedMotion }))
+                      }
+                      className={`pixel-btn px-3 py-1.5 text-left text-xs font-bold ${
+                        a11y.reducedMotion
+                          ? "bg-green-400 text-black"
+                          : "bg-[#0d0718] text-slate-100"
+                      }`}
+                    >
+                      {a11y.reducedMotion ? "✓ " : ""}
+                      {t.a11yMotion}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setA11y({
+                          fontSize: "md",
+                          highContrast: false,
+                          readableFont: false,
+                          reducedMotion: false,
+                        })
+                      }
+                      className="mt-1 text-left text-xs underline text-slate-300 hover:text-white"
+                    >
+                      {t.a11yReset}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <a
               href="#generador"
               onClick={handleStart}
-              className="pixel-btn bg-green-400 px-4 py-2 text-sm font-bold text-black sm:text-base"
+              className="pixel-btn bg-green-400 px-3 py-1.5 text-xs font-bold text-black sm:text-sm"
             >
-              Comenzar
+              {t.navStart}
             </a>
             <a
               href="#generador"
               onClick={handleStart}
-              aria-label="Ir al generador de prompts"
-              className="pixel-btn bg-[#180d2e] px-3 py-2 text-sm text-green-400"
+              aria-label={t.ctaPrimary}
+              className="pixel-btn bg-[#180d2e] px-2.5 py-1.5 text-xs text-green-400 sm:text-sm"
             >
               &gt;_
             </a>
@@ -262,97 +604,91 @@ export default function FlashcodeLanding({ onStart }) {
       </header>
 
       {/* Hero */}
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <section className="grid items-center gap-10 md:grid-cols-2">
           <div>
             <h1 className="font-pixel text-2xl leading-relaxed text-white sm:text-4xl">
-              Ideas claras,
+              {t.heroTitle1}
               <br />
-              sin rodeos
+              {t.heroTitle2}
             </h1>
-            <p className="mt-5 text-xl text-slate-300">
-              Prompts claros y directos para comunidad, profesionales, autónomos,
-              empresas y organizaciones. 100% Open Source y accesible.
-            </p>
+            <p className="mt-5 text-xl text-slate-300">{t.heroDesc}</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <a
                 href="#generador"
                 onClick={handleStart}
                 className="pixel-btn bg-green-400 px-6 py-3 font-bold text-black"
               >
-                Probar gratis
+                {t.ctaPrimary}
               </a>
               <a
                 href="#ejemplos"
                 className="pixel-btn bg-[#180d2e] px-6 py-3 text-purple-200"
               >
-                Ver ejemplos
+                {t.ctaSecondary}
               </a>
             </div>
           </div>
 
           <div className="pixel-terminal p-4">
-            <div className="mb-4 flex items-center gap-2 border-b-2 border-purple-500/40 pb-2 text-sm text-slate-400">
-              <span className="h-3 w-3 bg-pink-500 inline-block" />
-              <span className="h-3 w-3 bg-purple-400 inline-block" />
-              <span className="h-3 w-3 bg-green-400 inline-block" />
-              <span className="ml-2">prompt.txt</span>
+            <div className="pixel-terminal-bar mb-3">
+              <span className="h-2.5 w-2.5 bg-pink-500 inline-block" />
+              <span className="h-2.5 w-2.5 bg-purple-400 inline-block" />
+              <span className="h-2.5 w-2.5 bg-green-400 inline-block" />
+              <span className="ml-2">prompt.sh</span>
             </div>
             <pre className="overflow-x-auto text-lg leading-snug text-green-300">
-              {`# Entrada clara
+              {`# promptclaro --ready
 ROL: Asistente directo
 REGLAS:
 - Sin relleno
 - Pregunta datos faltantes
-- Sugiere librerías`}
+- Fuentes fiables`}
+              <span className="pixel-cursor" aria-hidden="true" />
             </pre>
           </div>
         </section>
 
-        {/* Sección de Ejemplos filtrados por Comunidad */}
-        <section id="ejemplos" className="mt-20 scroll-mt-24">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="font-pixel text-lg text-green-400 sm:text-2xl">
-                Ejemplos
-              </h2>
-              <p className="mt-2 text-lg text-slate-300">
-                Mostrando prompts optimizados para:{" "}
-                <strong className="text-pink-400">
-                  {currentCommunity?.label}
-                </strong>
-              </p>
-            </div>
+        {/* Sección de Ejemplos */}
+        <section id="ejemplos" className="mt-16 scroll-mt-24">
+          <div>
+            <h2 className="font-pixel text-lg text-green-400 sm:text-2xl">
+              {t.examplesTitle}
+            </h2>
+            <p className="mt-2 text-lg text-slate-300">
+              {t.showingFor}{" "}
+              <strong className="text-pink-400">
+                {t.communities[activeCommunity]}
+              </strong>
+            </p>
           </div>
 
-          {/* Botones rápidos de comunidad (accesibles también fuera del desplegable) */}
           <div
             role="tablist"
-            aria-label="Filtrar ejemplos por tipo de comunidad"
+            aria-label={t.navCommunity}
             className="mt-6 flex flex-wrap gap-2"
           >
-            {COMMUNITY_TYPES.map((item) => {
-              const active = item.id === activeCommunity;
+            {COMMUNITY_IDS.map((id) => {
+              const active = id === activeCommunity;
               return (
                 <button
-                  key={item.id}
+                  key={id}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setActiveCommunity(item.id)}
+                  onClick={() => setActiveCommunity(id)}
                   className={`pixel-btn px-3 py-1.5 text-sm sm:text-base ${
                     active
                       ? "bg-green-400 text-black font-bold"
                       : "bg-[#180d2e] text-slate-200"
                   }`}
                 >
-                  {item.label}
+                  {t.communities[id]}
                 </button>
               );
             })}
           </div>
 
-          {/* Tarjetas de ejemplos */}
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {currentExamples.map((ex, idx) => (
               <article
@@ -363,7 +699,7 @@ REGLAS:
                   <h3 className="font-pixel text-xs text-purple-300 sm:text-sm">
                     {ex.title}
                   </h3>
-                  <pre className="mt-4 whitespace-pre-wrap text-base leading-snug text-slate-100">
+                  <pre className="mt-4 whitespace-pre-wrap text-base leading-snug text-green-300">
                     {ex.prompt}
                   </pre>
                 </div>
@@ -373,7 +709,7 @@ REGLAS:
                     onClick={() => copyPrompt(ex.prompt, idx)}
                     className="pixel-btn bg-purple-600 px-4 py-1.5 text-sm font-bold text-white"
                   >
-                    {copiedIdx === idx ? "¡Copiado!" : "Copiar prompt"}
+                    {copiedIdx === idx ? t.copiedBtn : t.copyBtn}
                   </button>
                 </div>
               </article>
