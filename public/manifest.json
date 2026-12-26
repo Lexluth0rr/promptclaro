@@ -2,25 +2,42 @@
   "name": "FLASHCODE · PromptClaro",
   "short_name": "PromptClaro",
   "description": "Convierte tus ideas en prompts precisos para IA. 100% local y gratis.",
+<<<<<<< HEAD
   "start_url": "/",
   "scope": "/",
+=======
+  "start_url": "/promptclaro/",
+  "scope": "/promptclaro/",
+>>>>>>> 8c39d31 (feat: prompts mas cortos, perfiles diseño/dev e imagenes, preguntar datos y librerias)
   "display": "standalone",
   "background_color": "#0d0718",
   "theme_color": "#0d0718",
   "lang": "es",
   "icons": [
     {
+<<<<<<< HEAD
       "src": "/icon.svg",
+=======
+      "src": "/promptclaro/icon.svg",
+>>>>>>> 8c39d31 (feat: prompts mas cortos, perfiles diseño/dev e imagenes, preguntar datos y librerias)
       "sizes": "any",
       "type": "image/svg+xml"
     },
     {
+<<<<<<< HEAD
       "src": "/icon-192.png",
+=======
+      "src": "/promptclaro/icon-192.png",
+>>>>>>> 8c39d31 (feat: prompts mas cortos, perfiles diseño/dev e imagenes, preguntar datos y librerias)
       "sizes": "192x192",
       "type": "image/png"
     },
     {
+<<<<<<< HEAD
       "src": "/icon-512.png",
+=======
+      "src": "/promptclaro/icon-512.png",
+>>>>>>> 8c39d31 (feat: prompts mas cortos, perfiles diseño/dev e imagenes, preguntar datos y librerias)
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
