@@ -388,7 +388,7 @@ export default function FlashcodeLanding({ onStart }) {
             className="font-pixel flex items-center gap-2 text-xs text-white sm:text-sm"
           >
             <img
-              src={`${import.meta.env.BASE_URL}logo-pixel.svg`}
+              src={`${import.meta.env.BASE_URL}icon.svg`}
               alt="Logo FLASHCODE"
               className="pixel-art h-7 w-7"
             />

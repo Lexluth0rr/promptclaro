@@ -23,7 +23,7 @@ export default function App() {
           <div className="mb-8 grid gap-6 border-b border-purple-500/25 pb-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex items-start gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/01-limpieza.svg`}
+                src={`${import.meta.env.BASE_URL}01-limpieza.svg`}
                 alt="Limpieza"
                 className="pixel-art h-9 w-9 shrink-0"
               />
@@ -35,7 +35,7 @@ export default function App() {
 
             <div className="flex items-start gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/02-estructuracion.svg`}
+                src={`${import.meta.env.BASE_URL}02-estructuracion.svg`}
                 alt="Estructuración"
                 className="pixel-art h-9 w-9 shrink-0"
               />
@@ -47,7 +47,7 @@ export default function App() {
 
             <div className="flex items-start gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/03-privacidad.svg`}
+                src={`${import.meta.env.BASE_URL}03-privacidad.svg`}
                 alt="Privacidad"
                 className="pixel-art h-9 w-9 shrink-0"
               />
@@ -59,7 +59,7 @@ export default function App() {
 
             <div className="flex items-start gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/04-ahorro.svg`}
+                src={`${import.meta.env.BASE_URL}04-ahorro.svg`}
                 alt="Ahorro"
                 className="pixel-art h-9 w-9 shrink-0"
               />
@@ -74,7 +74,7 @@ export default function App() {
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-purple-500/25 pb-6">
             <div className="flex items-center gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/05-paso-1.svg`}
+                src={`${import.meta.env.BASE_URL}05-paso-1.svg`}
                 alt="Paso 1"
                 className="pixel-art h-8 w-8 shrink-0"
               />
@@ -82,7 +82,7 @@ export default function App() {
             </div>
             <div className="flex items-center gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/06-paso-2.svg`}
+                src={`${import.meta.env.BASE_URL}06-paso-2.svg`}
                 alt="Paso 2"
                 className="pixel-art h-8 w-8 shrink-0"
               />
@@ -90,7 +90,7 @@ export default function App() {
             </div>
             <div className="flex items-center gap-3">
               <img
-                src={`${import.meta.env.BASE_URL}icons/07-paso-3.svg`}
+                src={`${import.meta.env.BASE_URL}07-paso-3.svg`}
                 alt="Paso 3"
                 className="pixel-art h-8 w-8 shrink-0"
               />
