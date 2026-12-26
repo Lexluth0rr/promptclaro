@@ -6,177 +6,1121 @@
   <title>PromptClaro — Convierte tu idea en un prompt preciso para IA</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#4f46e5" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <!-- Fuente Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    /* Estilos personalizados de scroll y animaciones */
+    /* =========================================================================
+       VARIABLES Y TEMA (CLARO / OSCURO) - 100% LOCAL, 0 DEPENDENCIAS EXTERNAS
+       ========================================================================= */
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-90: rgba(255, 255, 255, 0.92);
+      --bg-surface-80: rgba(255, 255, 255, 0.85);
+      --bg-surface-50: rgba(255, 255, 255, 0.65);
+      --bg-subtle: #f1f5f9;
+      --bg-input: #f8fafc;
+      --text-main: #1e293b;
+      --text-strong: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --text-faint: #94a3b8;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-light: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --indigo-text: #4338ca;
+      --blue: #3b82f6;
+      --blue-bg: #eff6ff;
+      --blue-text: #2563eb;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --emerald-text: #047857;
+      --amber-bg: #fffbeb;
+      --amber-text: #d97706;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --rose-text: #be123c;
+      --toast-bg: #0f172a;
+      --toast-check: #34d399;
+      --hero-dot: rgba(99, 102, 241, 0.14);
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 10px -2px rgba(79, 70, 229, 0.25);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-full: 9999px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+    }
+
+    html.dark {
+      --bg-body: #020617;
+      --bg-surface: #0f172a;
+      --bg-surface-90: rgba(15, 23, 42, 0.92);
+      --bg-surface-80: rgba(15, 23, 42, 0.85);
+      --bg-surface-50: rgba(15, 23, 42, 0.5);
+      --bg-subtle: #1e293b;
+      --bg-input: #020617;
+      --text-main: #f1f5f9;
+      --text-strong: #ffffff;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --text-faint: #64748b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-light: rgba(30, 27, 75, 0.65);
+      --indigo-border: #3730a3;
+      --indigo-text: #a5b4fc;
+      --blue-bg: #172554;
+      --blue-text: #60a5fa;
+      --emerald-bg: rgba(2, 44, 34, 0.55);
+      --emerald-border: #065f46;
+      --emerald-text: #6ee7b7;
+      --amber-bg: #451a03;
+      --amber-text: #fbbf24;
+      --rose-bg: rgba(76, 5, 25, 0.6);
+      --rose-border: #9f1239;
+      --rose-text: #fda4af;
+      --toast-bg: #4f46e5;
+      --toast-check: #ffffff;
+      --hero-dot: rgba(99, 102, 241, 0.2);
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    a {
+      color: inherit;
+      text-decoration: none;
     }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
+
+    button, textarea, input {
+      font-family: inherit;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
     }
-    .dark .custom-scroll::-webkit-scrollbar-thumb {
-      background: #475569;
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 80rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding-left: 1.5rem; padding-right: 1.5rem; }
+    }
+    @media (min-width: 1024px) {
+      .container { padding-left: 2rem; padding-right: 2rem; }
+    }
+
+    /* Scrollbar personalizado */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-full); }
+
+    /* Animaciones */
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-slide {
-      animation: fadeSlide 0.25s ease-out forwards;
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
-    /* Patrón sutil de fondo para la sección Hero */
-    .hero-pattern {
-      background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+    .animate-fade-slide { animation: fadeSlide 0.25s ease-out forwards; }
+
+    /* =========================================================================
+       1. CABECERA (HEADER)
+       ========================================================================= */
+    .site-header {
+      background-color: var(--bg-surface-90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
+      line-height: 1;
+      display: block;
+    }
+    .brand-title span { color: var(--indigo); }
+    html.dark .brand-title span { color: #818cf8; }
+    .brand-sub {
+      font-size: 0.6875rem;
+      color: var(--text-light);
+      display: block;
+      margin-top: 0.15rem;
+    }
+
+    .main-nav {
+      display: none;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .main-nav a:hover { color: var(--indigo-text); }
+    @media (min-width: 768px) {
+      .main-nav { display: flex; }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-badge {
+      display: none;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-full);
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
+    }
+    .status-dot {
+      width: 0.375rem;
+      height: 0.375rem;
+      border-radius: var(--radius-full);
+      background-color: #10b981;
+      animation: pulse 2s infinite;
+    }
+    @media (min-width: 1024px) {
+      .status-badge { display: inline-flex; }
+    }
+
+    .icon-btn {
+      padding: 0.625rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+    .icon-btn:hover { background-color: var(--border); }
+
+    .sun-icon { display: none; }
+    .moon-icon { display: block; }
+    html.dark .sun-icon { display: block; }
+    html.dark .moon-icon { display: none; }
+
+    .btn-header-cta {
+      display: none;
+      align-items: center;
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: var(--indigo);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease;
+    }
+    .btn-header-cta:hover { background-color: var(--indigo-hover); }
+    @media (min-width: 640px) {
+      .btn-header-cta { display: inline-flex; }
+    }
+
+    /* =========================================================================
+       2. SECCIÓN HERO
+       ========================================================================= */
+    .hero {
+      background-image: radial-gradient(var(--hero-dot) 1px, transparent 1px);
       background-size: 24px 24px;
+      border-bottom: 1px solid var(--border);
+      padding: 3.5rem 0;
+      text-align: center;
     }
-    .dark .hero-pattern {
-      background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+    @media (min-width: 640px) { .hero { padding: 5rem 0; } }
+    @media (min-width: 1024px) { .hero { padding: 6rem 0; } }
+
+    .hero-inner {
+      max-width: 64rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
     }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.875rem;
+      border-radius: var(--radius-full);
+      background-color: var(--indigo-light);
+      border: 1px solid var(--indigo-border);
+      color: var(--indigo-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .hero-title {
+      font-size: 1.875rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-strong);
+      line-height: 1.15;
+    }
+    @media (min-width: 640px) { .hero-title { font-size: 3rem; } }
+    @media (min-width: 1024px) { .hero-title { font-size: 3.75rem; } }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #4f46e5, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html.dark .gradient-text {
+      background: linear-gradient(90deg, #818cf8, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      max-width: 42rem;
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    @media (min-width: 640px) { .hero-subtitle { font-size: 1.125rem; } }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 28rem;
+      justify-content: center;
+      padding-top: 0.5rem;
+    }
+    @media (min-width: 640px) {
+      .hero-actions { flex-direction: row; width: auto; max-width: none; }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      background-color: var(--indigo);
+      color: #fff;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { background-color: var(--indigo-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease;
+    }
+    .btn-secondary:hover { background-color: var(--bg-subtle); }
+
+    .hero-metrics-wrap {
+      width: 100%;
+      max-width: 48rem;
+      padding-top: 1.5rem;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      border-radius: var(--radius-xl);
+      background-color: var(--bg-surface-80);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 640px) {
+      .hero-metrics { grid-template-columns: repeat(3, 1fr); }
+    }
+    .hero-metric-item {
+      padding: 0.75rem;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-subtle);
+    }
+    .hero-metric-val { font-size: 1.25rem; font-weight: 700; }
+    .hero-metric-val.indigo { color: var(--indigo-text); }
+    .hero-metric-val.emerald { color: var(--emerald-text); }
+    .hero-metric-val.neutral { color: var(--text-strong); }
+    .hero-metric-label { font-size: 0.75rem; font-weight: 500; color: var(--text-light); margin-top: 0.15rem; }
+
+    /* =========================================================================
+       SECCIONES COMUNES
+       ========================================================================= */
+    .section {
+      padding: 3.5rem 0;
+    }
+    @media (min-width: 640px) { .section { padding: 4rem 0; } }
+
+    .section-alt {
+      background-color: var(--bg-surface-50);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 42rem;
+      margin: 0 auto 2rem;
+    }
+    .section-kicker {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo-text);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.5rem;
+    }
+    @media (min-width: 640px) { .section-title { font-size: 1.875rem; } }
+    .section-desc {
+      font-size: 0.9375rem;
+      color: var(--text-light);
+    }
+
+    /* =========================================================================
+       3. CARACTERÍSTICAS
+       ========================================================================= */
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .features-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+    .card:hover { border-color: var(--indigo-border); }
+    .feature-icon {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+    .feature-icon.indigo { background-color: var(--indigo-light); color: var(--indigo-text); }
+    .feature-icon.blue { background-color: var(--blue-bg); color: var(--blue-text); }
+    .feature-icon.emerald { background-color: var(--emerald-bg); color: var(--emerald-text); }
+    .feature-icon.amber { background-color: var(--amber-bg); color: var(--amber-text); }
+    .card h3 { font-size: 1rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.5rem; }
+    .card p { font-size: 0.875rem; color: var(--text-light); line-height: 1.6; }
+
+    /* =========================================================================
+       4. CÓMO FUNCIONA
+       ========================================================================= */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .step-card {
+      padding: 1.5rem;
+      border-radius: var(--radius-xl);
+      background-color: var(--bg-body);
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-lg);
+      background-color: var(--indigo);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-num.emerald { background-color: var(--emerald); }
+    .step-card h3 { font-size: 1.125rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.5rem; }
+    .step-card p { font-size: 0.875rem; color: var(--text-light); line-height: 1.6; }
+
+    /* =========================================================================
+       5. DEMO INTERACTIVA
+       ========================================================================= */
+    .demo-bar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .demo-bar { flex-direction: row; align-items: center; }
+    }
+    .demo-bar h3 { font-size: 1.0625rem; font-weight: 600; color: var(--text-strong); margin-bottom: 0.25rem; }
+    .demo-bar p { font-size: 0.875rem; color: var(--text-light); }
+
+    .profile-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+    .profile-label { font-size: 0.75rem; font-weight: 500; color: var(--text-light); }
+    .segmented {
+      display: inline-flex;
+      padding: 0.25rem;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .profile-btn {
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .profile-btn:hover { color: var(--text-strong); }
+    .profile-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--indigo-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .demo-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .panel-title-wrap { display: flex; align-items: center; gap: 0.5rem; }
+    .panel-badge {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .panel-badge.indigo { background-color: var(--indigo-light); color: var(--indigo-text); }
+    .panel-badge.emerald { background-color: var(--emerald-bg); color: var(--emerald-text); }
+    .panel-title { font-size: 1rem; font-weight: 600; color: var(--text-strong); }
+
+    .btn-clear {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-light);
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--radius-md);
+      transition: all 0.15s ease;
+    }
+    .btn-clear:hover { color: var(--rose-text); background-color: var(--bg-subtle); }
+
+    .textarea {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+      padding: 1rem;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .textarea::placeholder { color: var(--text-faint); }
+    .textarea:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .input-meta {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .group-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+    .intent-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .intent-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .intent-btn:hover { background-color: var(--bg-subtle); }
+    .intent-btn.active {
+      border-color: var(--indigo-border);
+      background-color: var(--indigo-light);
+      color: var(--indigo-text);
+    }
+
+    .options-section {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      .options-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding: 0.625rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .option-card:hover { background-color: var(--bg-subtle); }
+    .option-card input {
+      margin-top: 0.15rem;
+      accent-color: var(--indigo);
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+    .option-card strong {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .option-card span.desc {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-light);
+      line-height: 1.3;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: var(--indigo);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-copy:hover { background-color: var(--indigo-hover); }
+    .btn-copy:active { transform: scale(0.98); }
+
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding-bottom: 0.625rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      border-bottom-color: var(--indigo);
+      color: var(--indigo-text);
+    }
+    .badge-count {
+      font-size: 0.6875rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .output-pre {
+      width: 100%;
+      min-height: 250px;
+      max-height: 380px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      padding: 1rem;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.625rem;
+      margin-top: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .metrics-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .metric-box {
+      padding: 0.75rem;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .metric-label { font-size: 0.6875rem; color: var(--text-light); }
+    .metric-value-lg { font-size: 1.125rem; font-weight: 700; color: var(--emerald-text); }
+    .metric-value-sm { font-size: 0.875rem; font-weight: 600; color: var(--text-main); margin-top: 0.2rem; }
+    .metric-value-sm.indigo { color: var(--indigo-text); }
+    .metric-note { font-size: 0.6875rem; color: var(--text-faint); margin-top: 0.5rem; }
+
+    .changes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 250px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    .change-box {
+      padding: 0.75rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .change-box.indigo { background-color: var(--indigo-light); border-color: var(--indigo-border); }
+    .change-box.emerald { background-color: var(--emerald-bg); border-color: var(--emerald-border); }
+    .change-box-title { font-weight: 600; margin-bottom: 0.35rem; color: var(--text-strong); }
+    .change-box.indigo .change-box-title { color: var(--indigo-text); }
+    .change-box.emerald .change-box-title { color: var(--emerald-text); }
+    .change-box ul { padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .pills-wrap { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.35rem; }
+    .pill-removed {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.375rem;
+      background-color: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+      font-size: 0.6875rem;
+      text-decoration: line-through;
+    }
+    .empty-changes {
+      color: var(--text-light);
+      font-style: italic;
+      text-align: center;
+      padding: 2rem 0;
+      font-size: 0.875rem;
+    }
+
+    /* =========================================================================
+       6. EJEMPLOS
+       ========================================================================= */
+    .examples-section {
+      padding-bottom: 4rem;
+    }
+    .examples-wrap {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .examples-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .examples-head { flex-direction: row; align-items: center; }
+    }
+    .examples-head h3 { font-size: 1.125rem; font-weight: 600; color: var(--text-strong); }
+    .examples-head p { font-size: 0.8125rem; color: var(--text-light); }
+    .ex-tab-btn {
+      padding: 0.375rem 0.875rem;
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .ex-tab-btn:hover { color: var(--text-strong); }
+    .ex-tab-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--indigo-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.875rem;
+    }
+    @media (min-width: 768px) { .examples-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .examples-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .example-card {
+      text-align: left;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--bg-body);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      height: 100%;
+      transition: all 0.15s ease;
+    }
+    .example-card:hover {
+      border-color: var(--indigo-border);
+      background-color: var(--indigo-light);
+    }
+    .example-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+    }
+    .example-title { font-size: 0.75rem; font-weight: 600; color: var(--text-strong); }
+    .example-tag {
+      font-size: 0.625rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background-color: var(--indigo-light);
+      color: var(--indigo-text);
+      border: 1px solid var(--indigo-border);
+      flex-shrink: 0;
+    }
+    .example-text {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       7. FOOTER Y TOAST
+       ========================================================================= */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      padding: 1.5rem 0;
+      margin-top: auto;
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; text-align: left; }
+    }
+    .footer-brand { display: flex; align-items: center; gap: 0.5rem; }
+    .footer-logo {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.45rem;
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .footer-links { display: flex; align-items: center; gap: 1rem; }
+    .footer-links a:hover { color: var(--indigo-text); }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-lg);
+      background-color: var(--toast-bg);
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast svg { color: var(--toast-check); }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+<body>
 
   <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR FIJA -->
-  <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Logo -->
-      <a href="#inicio" class="flex items-center gap-3 shrink-0 group">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-sm group-hover:shadow-indigo-500/30 transition-shadow">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
         <div>
-          <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none block">
-            Prompt<span class="text-indigo-600 dark:text-indigo-400">Claro</span>
-          </span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
-            100% local · Gratis
-          </span>
+          <span class="brand-title">Prompt<span>Claro</span></span>
+          <span class="brand-sub">100% local · Gratis</span>
         </div>
       </a>
 
-      <!-- Enlaces rápidos (escritorio) -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-        <a href="#caracteristicas" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Características</a>
-        <a href="#como-funciona" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Cómo funciona</a>
-        <a href="#demo" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Demo en vivo</a>
-        <a href="#ejemplos" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Ejemplos</a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#caracteristicas">Características</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#demo">Demo en vivo</a>
+        <a href="#ejemplos">Ejemplos</a>
       </nav>
 
-      <!-- Acciones derecha -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <div class="header-actions">
+        <span class="status-badge">
+          <span class="status-dot"></span>
           Motor interno activo
         </span>
-        <button id="themeToggle" type="button" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar tema"
-          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="themeToggle" type="button" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar tema" class="icon-btn">
+          <svg class="sun-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
           </svg>
-          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="moon-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
           </svg>
         </button>
-        <a href="#demo" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
-          Probar demo
-        </a>
+        <a href="#demo" class="btn-header-cta">Probar demo</a>
       </div>
     </div>
   </header>
 
-  <main class="flex-1">
-
+  <main>
     <!-- 2. SECCIÓN HERO -->
-    <section id="inicio" class="hero-pattern border-b border-slate-200 dark:border-slate-800/80 py-14 sm:py-20 lg:py-24">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-        <!-- Etiqueta superior -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold tracking-wide">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <section id="inicio" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-pill">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
           100% gratuito · Privacidad total · Sin APIs ni tokens
         </div>
 
-        <!-- Título principal -->
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+        <h1 class="hero-title">
           Convierte tus ideas en
-          <span class="bg-gradient-to-r from-indigo-600 to-blue-500 dark:from-indigo-400 dark:to-blue-400 bg-clip-text text-transparent">
-            prompts precisos
-          </span>
+          <span class="gradient-text">prompts precisos</span>
           para cualquier IA
         </h1>
 
-        <!-- Subtítulo -->
-        <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p class="hero-subtitle">
           Elimina saludos, cortesías y relleno innecesario de forma automática. Estructuramos tus peticiones en bloques claros para que la IA te entienda a la primera y no invente datos.
         </p>
 
-        <!-- Botones CTA -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <a href="#demo"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white shadow-md shadow-indigo-500/20 transition-all">
+        <div class="hero-actions">
+          <a href="#demo" class="btn-primary">
             Probar demo ahora
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
             </svg>
           </a>
-          <a href="#como-funciona"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm transition-all">
-            Ver cómo funciona
-          </a>
+          <a href="#como-funciona" class="btn-secondary">Ver cómo funciona</a>
         </div>
 
-        <!-- Barra de métricas destacadas -->
-        <div class="pt-6 max-w-3xl mx-auto">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-2 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <p class="text-xl font-bold text-indigo-600 dark:text-indigo-400">0 €</p>
-              <p class="text-xs font-medium text-slate-600 dark:text-slate-400 mt-0.5">coste de uso</p>
+        <div class="hero-metrics-wrap">
+          <div class="hero-metrics">
+            <div class="hero-metric-item">
+              <p class="hero-metric-val indigo">0 €</p>
+              <p class="hero-metric-label">coste de uso</p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <p class="text-xl font-bold text-emerald-600 dark:text-emerald-400">100%</p>
-              <p class="text-xs font-medium text-slate-600 dark:text-slate-400 mt-0.5">en tu navegador</p>
+            <div class="hero-metric-item">
+              <p class="hero-metric-val emerald">100%</p>
+              <p class="hero-metric-label">en tu navegador</p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <p class="text-xl font-bold text-slate-900 dark:text-white">0 datos</p>
-              <p class="text-xs font-medium text-slate-600 dark:text-slate-400 mt-0.5">enviados a servidores</p>
+            <div class="hero-metric-item">
+              <p class="hero-metric-val neutral">0 datos</p>
+              <p class="hero-metric-label">enviados a servidores</p>
             </div>
           </div>
         </div>
@@ -184,383 +1128,297 @@
     </section>
 
     <!-- 3. SECCIÓN DE CARACTERÍSTICAS PRINCIPALES -->
-    <section id="caracteristicas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
-        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-          Todo lo que necesitas para pedir mejor
-        </h2>
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-          Sin complicaciones técnicas ni registros. Diseñado para estudiantes, profesionales y cualquier persona que use IA a diario.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <!-- Tarjeta 1 -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors space-y-3">
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-            </svg>
-          </div>
-          <h3 class="font-semibold text-slate-900 dark:text-white">Limpieza de relleno automática</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Quita saludos, cortesías y muletillas para ir directo al grano y ahorrar lectura desde el primer segundo.
+    <section id="caracteristicas" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Todo lo que necesitas para pedir mejor</h2>
+          <p class="section-desc">
+            Sin complicaciones técnicas ni registros. Diseñado para estudiantes, profesionales y cualquier persona que use IA a diario.
           </p>
         </div>
 
-        <!-- Tarjeta 2 -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors space-y-3">
-          <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
-            </svg>
+        <div class="features-grid">
+          <div class="card">
+            <div class="feature-icon indigo">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </div>
+            <h3>Limpieza de relleno automática</h3>
+            <p>Quita saludos, cortesías y muletillas para ir directo al grano y ahorrar lectura desde el primer segundo.</p>
           </div>
-          <h3 class="font-semibold text-slate-900 dark:text-white">Estructuración en bloques</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Ordena tu idea en <strong>Rol, Objetivo, Contexto, Reglas y Formato</strong> para evitar respuestas ambiguas.
-          </p>
-        </div>
 
-        <!-- Tarjeta 3 -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors space-y-3">
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
+          <div class="card">
+            <div class="feature-icon blue">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+              </svg>
+            </div>
+            <h3>Estructuración en bloques</h3>
+            <p>Ordena tu idea en <strong>Rol, Objetivo, Contexto, Reglas y Formato</strong> para evitar respuestas ambiguas.</p>
           </div>
-          <h3 class="font-semibold text-slate-900 dark:text-white">Privacidad absoluta</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Todo se procesa en local en tu dispositivo. Tus apuntes, correos o ideas nunca salen de tu navegador.
-          </p>
-        </div>
 
-        <!-- Tarjeta 4 -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors space-y-3">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-            </svg>
+          <div class="card">
+            <div class="feature-icon emerald">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <h3>Privacidad absoluta</h3>
+            <p>Todo se procesa en local en tu dispositivo. Sin librerías externas, fuentes de terceros ni rastreo.</p>
           </div>
-          <h3 class="font-semibold text-slate-900 dark:text-white">Ahorro de tokens y claridad</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Métricas estimadas en español para que veas al instante cuánto relleno se eliminó antes de copiar.
-          </p>
+
+          <div class="card">
+            <div class="feature-icon amber">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+            </div>
+            <h3>Ahorro de tokens y claridad</h3>
+            <p>Métricas estimadas en español para que veas al instante cuánto relleno se eliminó antes de copiar.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 4. SECCIÓN "CÓMO FUNCIONA" -->
-    <section id="como-funciona" class="bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800 py-14 sm:py-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-2xl mx-auto space-y-2">
-          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Cómo funciona en 3 pasos sencillos
-          </h2>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-            No necesitas aprender ingeniería de prompts. Solo di lo que necesitas.
-          </p>
+    <section id="como-funciona" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Cómo funciona en 3 pasos sencillos</h2>
+          <p class="section-desc">No necesitas aprender ingeniería de prompts. Solo di lo que necesitas.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="relative p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-base flex items-center justify-center shadow-sm">1</span>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Escribe como hablas normalmente</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Pega tu idea en bruto, con saludos o tal como te salga. PromptClaro se encarga de limpiar el ruido.
-            </p>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Escribe como hablas normalmente</h3>
+            <p>Pega tu idea en bruto, con saludos o tal como te salga. PromptClaro se encarga de limpiar el ruido.</p>
           </div>
-          <div class="relative p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold text-base flex items-center justify-center shadow-sm">2</span>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Elige tu perfil y ajustes rápidos</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Selecciona <strong>General, Estudiantil o Profesional</strong>, indica tu intención y marca las casillas de precisión.
-            </p>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Elige tu perfil y ajustes rápidos</h3>
+            <p>Selecciona <strong>General, Estudiantil o Profesional</strong>, indica tu intención y marca las casillas de precisión.</p>
           </div>
-          <div class="relative p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-base flex items-center justify-center shadow-sm">3</span>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Copia y pega en tu IA favorita</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Obtén una instrucción clara y ordenada al instante, lista para usar en cualquier chat o asistente de IA.
-            </p>
+          <div class="step-card">
+            <span class="step-num emerald">3</span>
+            <h3>Copia y pega en tu IA favorita</h3>
+            <p>Obtén una instrucción clara y ordenada al instante, lista para usar en cualquier chat o asistente de IA.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 5. SECCIÓN DE DEMO INTERACTIVA EN VIVO -->
-    <section id="demo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-6">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-          Demo en vivo
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-          Pruébalo aquí mismo
-        </h2>
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-          Escribe tu petición o carga uno de los ejemplos de más abajo para ver el resultado al instante.
-        </p>
-      </div>
-
-      <!-- Barra superior de Perfil de Uso -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <div class="space-y-1">
-          <h3 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            Escribe como hablas normalmente. Obtén una instrucción precisa para tu IA.
-          </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400">
-            Quitamos saludos y relleno innecesario, y ordenamos tu petición para que la IA entienda mejor a la primera y no invente datos.
-          </p>
+    <section id="demo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Demo en vivo</span>
+          <h2 class="section-title">Pruébalo aquí mismo</h2>
+          <p class="section-desc">Escribe tu petición o carga uno de los ejemplos de más abajo para ver el resultado al instante.</p>
         </div>
-        <!-- Selector de perfil/uso -->
-        <div class="flex flex-col gap-1.5 shrink-0">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Perfil de uso</span>
-          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Perfil de uso">
-            <button type="button" data-profile="general" aria-pressed="true" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
-              General
-            </button>
-            <button type="button" data-profile="estudiantil" aria-pressed="false" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-              Estudiantil
-            </button>
-            <button type="button" data-profile="profesional" aria-pressed="false" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-              Profesional
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <!-- Panel dividido principal: Entrada / Salida -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-
-        <!-- COLUMNA IZQUIERDA: Entrada y controles sencillos -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">1</span>
-              <h3 class="font-semibold text-slate-900 dark:text-white">Tu petición en lenguaje natural</h3>
-            </div>
-            <button id="clearBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-              Limpiar
-            </button>
-          </div>
-
-          <!-- Textarea de entrada -->
+        <div class="demo-bar">
           <div>
-            <label for="inputText" class="sr-only">Escribe lo que quieres pedirle a la IA</label>
-            <textarea id="inputText" rows="6"
-              placeholder="Ejemplo: Hola, ¿me podrías ayudar por favor a resumir este texto de mi clase de historia porque mañana tengo un examen y no entiendo bien qué fue lo más importante? Gracias..."
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow custom-scroll resize-y"></textarea>
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span id="inputStats">0 palabras · ~0 tokens estimados</span>
-              <span class="text-slate-400 dark:text-slate-500">Se actualiza automáticamente</span>
-            </div>
+            <h3>Escribe como hablas normalmente. Obtén una instrucción precisa para tu IA.</h3>
+            <p>Quitamos saludos y relleno innecesario, y ordenamos tu petición para que la IA entienda mejor a la primera y no invente datos.</p>
           </div>
-
-          <!-- Selector rápido de intención -->
-          <div class="space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">¿Qué necesitas que haga la IA?</p>
-            <div class="flex flex-wrap gap-2" id="intentGroup" role="group" aria-label="Intención de la petición">
-              <button type="button" data-intent="resumir" aria-pressed="true" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 transition-all">
-                Resumir
-              </button>
-              <button type="button" data-intent="explicar" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
-                Explicar paso a paso
-              </button>
-              <button type="button" data-intent="redactar" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
-                Redactar correo / texto
-              </button>
-              <button type="button" data-intent="analizar" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
-                Analizar / Comparar
-              </button>
-              <button type="button" data-intent="ideas" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
-                Sacar ideas
-              </button>
-            </div>
-          </div>
-
-          <!-- Casillas de precisión sencillas -->
-          <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ajustes rápidos de precisión</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors">
-                <input id="optNoHallucinate" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-                <span class="text-xs leading-snug">
-                  <strong class="block text-slate-800 dark:text-slate-100 font-medium">Evitar inventar datos</strong>
-                  <span class="text-slate-500 dark:text-slate-400">Pide a la IA admitir si no sabe algo.</span>
-                </span>
-              </label>
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors">
-                <input id="optDirect" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-                <span class="text-xs leading-snug">
-                  <strong class="block text-slate-800 dark:text-slate-100 font-medium">Ir al grano (sin rodeos)</strong>
-                  <span class="text-slate-500 dark:text-slate-400">Ahorra lectura y respuesta innecesaria.</span>
-                </span>
-              </label>
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors">
-                <input id="optSteps" type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-                <span class="text-xs leading-snug">
-                  <strong class="block text-slate-800 dark:text-slate-100 font-medium">Pedir pasos claros</strong>
-                  <span class="text-slate-500 dark:text-slate-400">Divide la respuesta en orden lógico.</span>
-                </span>
-              </label>
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors">
-                <input id="optTableList" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-                <span class="text-xs leading-snug">
-                  <strong class="block text-slate-800 dark:text-slate-100 font-medium">Usar tabla o lista</strong>
-                  <span class="text-slate-500 dark:text-slate-400">Más fácil de leer de un vistazo.</span>
-                </span>
-              </label>
+          <div class="profile-wrap">
+            <span class="profile-label">Perfil de uso</span>
+            <div class="segmented" role="group" aria-label="Perfil de uso">
+              <button type="button" data-profile="general" aria-pressed="true" class="profile-btn active">General</button>
+              <button type="button" data-profile="estudiantil" aria-pressed="false" class="profile-btn">Estudiantil</button>
+              <button type="button" data-profile="profesional" aria-pressed="false" class="profile-btn">Profesional</button>
             </div>
           </div>
         </div>
 
-        <!-- COLUMNA DERECHA: Prompt optimizado + Qué mejoró -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">2</span>
-              <h3 class="font-semibold text-slate-900 dark:text-white">Prompt optimizado</h3>
-            </div>
-            <button id="copyBtn" type="button"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white shadow-sm transition-all">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-              </svg>
-              <span id="copyBtnText">Copiar prompt</span>
-            </button>
-          </div>
-
-          <!-- Pestañas de salida: Prompt listo / Qué mejoró -->
-          <div class="flex border-b border-slate-200 dark:border-slate-800 gap-4">
-            <button type="button" id="tabPrompt" class="pb-2.5 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 transition-colors">
-              Prompt listo para copiar
-            </button>
-            <button type="button" id="tabChanges" class="pb-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors flex items-center gap-1.5">
-              Qué mejoró
-              <span id="changesBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
-            </button>
-          </div>
-
-          <!-- Vista del Prompt generado -->
-          <div id="viewPrompt" class="space-y-3">
-            <div class="relative">
-              <pre id="outputText" aria-live="polite"
-                class="w-full min-h-[250px] max-h-[380px] overflow-y-auto custom-scroll whitespace-pre-wrap break-words rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed text-slate-800 dark:text-slate-100 font-sans">Escribe una petición a la izquierda o elige uno de los ejemplos de abajo para ver tu prompt optimizado aquí.</pre>
+        <div class="demo-grid">
+          <!-- COLUMNA IZQUIERDA -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="panel-badge indigo">1</span>
+                <h3 class="panel-title">Tu petición en lenguaje natural</h3>
+              </div>
+              <button id="clearBtn" type="button" class="btn-clear">Limpiar</button>
             </div>
 
-            <!-- Métricas de eficiencia -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Relleno eliminado</p>
-                <p id="metricReduction" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0%</p>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Prompt final (estimado)</p>
-                <p id="metricTokens" class="text-sm font-semibold text-slate-800 dark:text-slate-100 mt-1">0 palabras · ~0 tokens</p>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Estado de claridad</p>
-                <p id="metricStatus" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">Esperando texto</p>
+            <div>
+              <label for="inputText" class="sr-only">Escribe lo que quieres pedirle a la IA</label>
+              <textarea id="inputText" rows="6" class="textarea custom-scroll"
+                placeholder="Ejemplo: Hola, ¿me podrías ayudar por favor a resumir este texto de mi clase de historia porque mañana tengo un examen y no entiendo bien qué fue lo más importante? Gracias..."></textarea>
+              <div class="input-meta">
+                <span id="inputStats">0 palabras · ~0 tokens estimados</span>
+                <span>Se actualiza automáticamente</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500">
-              * Nota: El conteo de tokens es una estimación aproximada en español (1 token ≈ 0,75 palabras o ~4 caracteres).
-            </p>
+
+            <div>
+              <p class="group-label">¿Qué necesitas que haga la IA?</p>
+              <div class="intent-group" id="intentGroup" role="group" aria-label="Intención de la petición">
+                <button type="button" data-intent="resumir" aria-pressed="true" class="intent-btn active">Resumir</button>
+                <button type="button" data-intent="explicar" aria-pressed="false" class="intent-btn">Explicar paso a paso</button>
+                <button type="button" data-intent="redactar" aria-pressed="false" class="intent-btn">Redactar correo / texto</button>
+                <button type="button" data-intent="analizar" aria-pressed="false" class="intent-btn">Analizar / Comparar</button>
+                <button type="button" data-intent="ideas" aria-pressed="false" class="intent-btn">Sacar ideas</button>
+              </div>
+            </div>
+
+            <div class="options-section">
+              <p class="group-label">Ajustes rápidos de precisión</p>
+              <div class="options-grid">
+                <label class="option-card">
+                  <input id="optNoHallucinate" type="checkbox" checked />
+                  <span>
+                    <strong>Evitar inventar datos</strong>
+                    <span class="desc">Pide a la IA admitir si no sabe algo.</span>
+                  </span>
+                </label>
+                <label class="option-card">
+                  <input id="optDirect" type="checkbox" checked />
+                  <span>
+                    <strong>Ir al grano (sin rodeos)</strong>
+                    <span class="desc">Ahorra lectura y respuesta innecesaria.</span>
+                  </span>
+                </label>
+                <label class="option-card">
+                  <input id="optSteps" type="checkbox" />
+                  <span>
+                    <strong>Pedir pasos claros</strong>
+                    <span class="desc">Divide la respuesta en orden lógico.</span>
+                  </span>
+                </label>
+                <label class="option-card">
+                  <input id="optTableList" type="checkbox" checked />
+                  <span>
+                    <strong>Usar tabla o lista</strong>
+                    <span class="desc">Más fácil de leer de un vistazo.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
           </div>
 
-          <!-- Vista de "Qué mejoró" -->
-          <div id="viewChanges" class="hidden space-y-3 min-h-[250px] max-h-[380px] overflow-y-auto custom-scroll pr-1">
-            <div id="changesContent" class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
-              <p class="text-slate-500 dark:text-slate-400 italic py-6 text-center">
-                Cuando escribas algo o elijas un ejemplo, aquí te explicaremos de forma sencilla qué palabras se limpiaron y qué reglas se añadieron.
+          <!-- COLUMNA DERECHA -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <span class="panel-badge emerald">2</span>
+                <h3 class="panel-title">Prompt optimizado</h3>
+              </div>
+              <button id="copyBtn" type="button" class="btn-copy">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span id="copyBtnText">Copiar prompt</span>
+              </button>
+            </div>
+
+            <div class="tabs">
+              <button type="button" id="tabPrompt" class="tab-btn active">Prompt listo para copiar</button>
+              <button type="button" id="tabChanges" class="tab-btn">
+                Qué mejoró
+                <span id="changesBadge" class="badge-count">0</span>
+              </button>
+            </div>
+
+            <div id="viewPrompt">
+              <pre id="outputText" aria-live="polite" class="output-pre custom-scroll">Escribe una petición a la izquierda o elige uno de los ejemplos de abajo para ver tu prompt optimizado aquí.</pre>
+
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <p class="metric-label">Relleno eliminado</p>
+                  <p id="metricReduction" class="metric-value-lg">0%</p>
+                </div>
+                <div class="metric-box">
+                  <p class="metric-label">Prompt final (estimado)</p>
+                  <p id="metricTokens" class="metric-value-sm">0 palabras · ~0 tokens</p>
+                </div>
+                <div class="metric-box">
+                  <p class="metric-label">Estado de claridad</p>
+                  <p id="metricStatus" class="metric-value-sm indigo">Esperando texto</p>
+                </div>
+              </div>
+              <p class="metric-note">
+                * Nota: El conteo de tokens es una estimación aproximada en español (1 token ≈ 0,75 palabras o ~4 caracteres).
               </p>
             </div>
+
+            <div id="viewChanges" class="hidden">
+              <div id="changesContent" class="changes-list custom-scroll">
+                <p class="empty-changes">
+                  Cuando escribas algo o elijas un ejemplo, aquí te explicaremos de forma sencilla qué palabras se limpiaron y qué reglas se añadieron.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. SECCIÓN DE EJEMPLOS LISTOS PARA PROBAR -->
-    <section id="ejemplos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Ejemplos listos para probar</h3>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Haz clic en cualquier tarjeta para cargarlo en la demo y ver cómo se transforma al instante.</p>
+    <!-- 6. SECCIÓN DE EJEMPLOS -->
+    <section id="ejemplos" class="examples-section">
+      <div class="container">
+        <div class="examples-wrap">
+          <div class="examples-head">
+            <div>
+              <h3>Ejemplos listos para probar</h3>
+              <p>Haz clic en cualquier tarjeta para cargarlo en la demo y ver cómo se transforma al instante.</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Categoría de ejemplos">
+              <button type="button" id="exTabPro" class="ex-tab-btn active">Uso Profesional</button>
+              <button type="button" id="exTabStu" class="ex-tab-btn">Uso Estudiantil</button>
+            </div>
           </div>
-          <!-- Pestañas Profesional / Estudiantil -->
-          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
-            <button type="button" id="exTabPro" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition-all">
-              Uso Profesional
-            </button>
-            <button type="button" id="exTabStu" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
-              Uso Estudiantil
-            </button>
-          </div>
-        </div>
-
-        <!-- Grid de ejemplos -->
-        <div id="examplesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <!-- Se rellena dinámicamente con JavaScript -->
+          <div id="examplesGrid" class="examples-grid"></div>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- 7. PIE DE PÁGINA -->
-  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
-      <div class="flex items-center gap-2">
-        <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shrink-0">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
-        <span><strong>PromptClaro</strong> — Optimización de instrucciones en tu propio navegador. Tu texto nunca sale de tu dispositivo.</span>
+        <span><strong>PromptClaro</strong> — 100% local, sin dependencias externas. Tu texto nunca sale de tu dispositivo.</span>
       </div>
-      <div class="flex items-center gap-4">
-        <a href="#inicio" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Volver arriba</a>
-        <a href="#demo" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Demo en vivo</a>
+      <div class="footer-links">
+        <a href="#inicio">Volver arriba</a>
+        <a href="#demo">Demo en vivo</a>
       </div>
     </div>
   </footer>
 
   <!-- Aviso flotante (Toast) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-sm font-medium shadow-lg animate-fade-slide">
-    <svg class="w-4 h-4 text-emerald-400 dark:text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+  <div id="toast" class="toast hidden animate-fade-slide" role="status" aria-live="polite">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
     </svg>
     <span id="toastMsg">Prompt copiado al portapapeles</span>
   </div>
 
   <script>
-    // =========================================================================
-    // ESTADO GLOBAL DE LA APLICACIÓN
-    // =========================================================================
     const state = {
-      profile: 'general',       // 'general' | 'estudiantil' | 'profesional'
-      intent: 'resumir',        // 'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'
-      exampleTab: 'profesional' // 'profesional' | 'estudiantil'
+      profile: 'general',
+      intent: 'resumir',
+      exampleTab: 'profesional'
     };
 
-    // =========================================================================
-    // FRASES DE CORTESÍA Y RELLENO COMUNES EN ESPAÑOL (LIMPIEZA LOCAL)
-    // =========================================================================
     const FILLER_PHRASES = [
-      // Saludos iniciales
       /^\s*(hola|buenos días|buenas tardes|buenas noches|qué tal|hey|saludos)[,!.\s]*/gi,
-      // Peticiones indirectas / exceso de cortesía
       /\b(por favor|porfa|si no es mucha molestia|si eres tan amable|si puedes|te lo agradecería mucho|muchas gracias de antemano|gracias de antemano|mil gracias|muchas gracias|gracias)\b[,!.\s]*/gi,
       /\b(me podrías ayudar a|podrías ayudarme a|me puedes ayudar a|quisiera que me ayudaras a|necesito que por favor me ayudes a|¿me podrías|¿podrías|me gustaría que|necesitaría que)\b/gi,
       /\b(disculpa la molestia|perdona que te moleste|perdón por molestar)\b[,!.\s]*/gi,
-      // Muletillas de relleno
       /\b(bueno|básicamente|en realidad|la verdad es que|o sea|digamos que|como que|un poco|simplemente|solamente quería saber si)\b\s*/gi,
       /\b(para ver si|a ver si puedes|si es posible|cuando puedas)\b[,!.\s]*/gi
     ];
 
-    // =========================================================================
-    // DEFINICIONES DE PERFILES E INTENCIONES
-    // =========================================================================
     const PROFILE_ROLES = {
       general: 'Eres un asistente claro, práctico y directo que explica las cosas en un español sencillo y fácil de entender.',
       estudiantil: 'Eres un tutor académico paciente y claro. Adaptas las explicaciones para estudiar mejor, usando ejemplos fáciles de recordar.',
@@ -630,9 +1488,6 @@
       ]
     };
 
-    // =========================================================================
-    // REFERENCIAS AL DOM
-    // =========================================================================
     const inputText = document.getElementById('inputText');
     const outputText = document.getElementById('outputText');
     const inputStats = document.getElementById('inputStats');
@@ -664,9 +1519,6 @@
     const toast = document.getElementById('toast');
     const toastMsg = document.getElementById('toastMsg');
 
-    // =========================================================================
-    // FUNCIONES AUXILIARES (CONTEO REALISTA Y TOAST)
-    // =========================================================================
     function countWords(text) {
       const cleaned = text.trim();
       if (!cleaned) return 0;
@@ -685,17 +1537,12 @@
     function showToast(message) {
       toastMsg.textContent = message;
       toast.classList.remove('hidden');
-      toast.classList.add('flex');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
-        toast.classList.remove('flex');
       }, 2400);
     }
 
-    // =========================================================================
-    // MOTOR LOCAL DE LIMPIEZA Y ESTRUCTURACIÓN (0 API / 0 TOKENS)
-    // =========================================================================
     function cleanNaturalText(raw) {
       let cleaned = raw.trim();
       const removedItems = [];
@@ -741,18 +1588,16 @@
         metricStatus.textContent = 'Esperando texto';
         changesBadge.textContent = '0';
         changesContent.innerHTML = `
-          <p class="text-slate-500 dark:text-slate-400 italic py-6 text-center">
+          <p class="empty-changes">
             Cuando escribas algo o elijas un ejemplo, aquí te explicaremos de forma sencilla qué palabras se limpiaron y qué reglas se añadieron.
           </p>`;
         return;
       }
 
-      // 1. Limpieza de cortesías y muletillas
       const { cleaned, removedItems } = cleanNaturalText(raw);
       const cleanedWords = countWords(cleaned);
       const reductionPct = rawWords > 0 ? Math.max(0, Math.round(((rawWords - cleanedWords) / rawWords) * 100)) : 0;
 
-      // 2. Construcción de reglas según casillas activas
       const rules = [];
       const addedImprovements = [];
 
@@ -773,7 +1618,6 @@
         rules.push('- Responde con claridad y precisión en español.');
       }
 
-      // 3. Formato de salida
       let formatText = 'Responde con párrafos cortos y claros, usando negritas solo para destacar lo más importante.';
       if (optTableList.checked) {
         if (state.intent === 'analizar') {
@@ -785,7 +1629,6 @@
         }
       }
 
-      // 4. Ensamblar prompt final
       const promptBlocks = [
         `ROL:\n${PROFILE_ROLES[state.profile]}`,
         `OBJETIVO:\n${INTENT_LABELS[state.intent]}`,
@@ -797,7 +1640,6 @@
       const finalPrompt = promptBlocks.join('\n\n');
       outputText.textContent = finalPrompt;
 
-      // 5. Actualizar métricas
       const finalWords = countWords(finalPrompt);
       const finalTokens = estimateTokens(finalPrompt);
 
@@ -812,42 +1654,39 @@
         metricStatus.textContent = 'Estructurado y listo';
       }
 
-      // 6. Actualizar explicación en la pestaña "Qué mejoró"
       const totalChanges = removedItems.length + addedImprovements.length + 1;
       changesBadge.textContent = totalChanges;
 
       let changesHTML = `
-        <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900">
-          <p class="font-semibold text-indigo-800 dark:text-indigo-300 text-xs mb-1">1. Se ordenó tu petición en bloques claros</p>
-          <p class="text-xs text-slate-600 dark:text-slate-300">Separar <strong>Rol, Objetivo, Contexto, Reglas y Formato</strong> evita que la IA mezcle instrucciones o responda algo distinto a lo que pediste.</p>
+        <div class="change-box indigo">
+          <p class="change-box-title">1. Se ordenó tu petición en bloques claros</p>
+          <p>Separar <strong>Rol, Objetivo, Contexto, Reglas y Formato</strong> evita que la IA mezcle instrucciones o responda algo distinto a lo que pediste.</p>
         </div>
       `;
 
       if (removedItems.length > 0) {
-        const pills = removedItems
-          .map(item => `<span class="inline-block px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] line-through">${item}</span>`)
-          .join(' ');
+        const pills = removedItems.map(item => `<span class="pill-removed">${item}</span>`).join(' ');
         changesHTML += `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-            <p class="font-semibold text-slate-800 dark:text-slate-100 text-xs mb-2">2. Palabras de relleno y cortesías quitadas (${removedItems.length})</p>
-            <div class="flex flex-wrap gap-1.5">${pills}</div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Las IAs no necesitan saludos ni cortesías para trabajar mejor; quitarlos ahorra lectura y hace la orden más directa.</p>
+          <div class="change-box">
+            <p class="change-box-title">2. Palabras de relleno y cortesías quitadas (${removedItems.length})</p>
+            <div class="pills-wrap">${pills}</div>
+            <p style="margin-top:0.5rem;">Las IAs no necesitan saludos ni cortesías para trabajar mejor; quitarlos ahorra lectura y hace la orden más directa.</p>
           </div>
         `;
       } else {
         changesHTML += `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-            <p class="font-semibold text-slate-800 dark:text-slate-100 text-xs mb-1">2. Tu texto ya iba bastante al grano</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">No encontramos saludos ni muletillas innecesarias que quitar.</p>
+          <div class="change-box">
+            <p class="change-box-title">2. Tu texto ya iba bastante al grano</p>
+            <p>No encontramos saludos ni muletillas innecesarias que quitar.</p>
           </div>
         `;
       }
 
       if (addedImprovements.length > 0) {
         changesHTML += `
-          <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900">
-            <p class="font-semibold text-emerald-800 dark:text-emerald-300 text-xs mb-1.5">3. Mejoras de precisión activadas</p>
-            <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-300 list-disc list-inside">
+          <div class="change-box emerald">
+            <p class="change-box-title">3. Mejoras de precisión activadas</p>
+            <ul>
               ${addedImprovements.map(item => `<li>${item}</li>`).join('')}
             </ul>
           </div>
@@ -857,19 +1696,15 @@
       changesContent.innerHTML = changesHTML;
     }
 
-    // =========================================================================
-    // RENDERIZADO DE EJEMPLOS (PROFESIONAL / ESTUDIANTIL)
-    // =========================================================================
     function renderExamples() {
       const list = EXAMPLES[state.exampleTab];
       examplesGrid.innerHTML = list.map((ex, idx) => `
-        <button type="button" data-idx="${idx}"
-          class="example-card text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all flex flex-col gap-2 h-full">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="text-xs font-semibold text-slate-900 dark:text-white">${ex.title}</span>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-300 shrink-0">${ex.tag}</span>
+        <button type="button" data-idx="${idx}" class="example-card">
+          <div class="example-card-top">
+            <span class="example-title">${ex.title}</span>
+            <span class="example-tag">${ex.tag}</span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3">${ex.text}</p>
+          <p class="example-text">${ex.text}</p>
         </button>
       `).join('');
 
@@ -886,17 +1721,12 @@
       });
     }
 
-    // =========================================================================
-    // CONTROLES DE INTERFAZ Y ACCESIBILIDAD
-    // =========================================================================
     function setProfile(profile) {
       state.profile = profile;
       document.querySelectorAll('.profile-btn').forEach(btn => {
         const isActive = btn.dataset.profile === profile;
         btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        btn.className = isActive
-          ? 'profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-          : 'profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        btn.classList.toggle('active', isActive);
       });
     }
 
@@ -905,9 +1735,7 @@
       document.querySelectorAll('.intent-btn').forEach(btn => {
         const isActive = btn.dataset.intent === intent;
         btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        btn.className = isActive
-          ? 'intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 transition-all'
-          : 'intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all';
+        btn.classList.toggle('active', isActive);
       });
     }
 
@@ -983,32 +1811,28 @@
     tabPrompt.addEventListener('click', () => {
       viewPrompt.classList.remove('hidden');
       viewChanges.classList.add('hidden');
-      tabPrompt.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-      tabPrompt.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
-      tabChanges.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-      tabChanges.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+      tabPrompt.classList.add('active');
+      tabChanges.classList.remove('active');
     });
 
     tabChanges.addEventListener('click', () => {
       viewChanges.classList.remove('hidden');
       viewPrompt.classList.add('hidden');
-      tabChanges.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-      tabChanges.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
-      tabPrompt.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-      tabPrompt.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+      tabChanges.classList.add('active');
+      tabPrompt.classList.remove('active');
     });
 
     exTabPro.addEventListener('click', () => {
       state.exampleTab = 'profesional';
-      exTabPro.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition-all';
-      exTabStu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+      exTabPro.classList.add('active');
+      exTabStu.classList.remove('active');
       renderExamples();
     });
 
     exTabStu.addEventListener('click', () => {
       state.exampleTab = 'estudiantil';
-      exTabStu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition-all';
-      exTabPro.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+      exTabStu.classList.add('active');
+      exTabPro.classList.remove('active');
       renderExamples();
     });
 
@@ -1016,10 +1840,8 @@
       document.documentElement.classList.toggle('dark');
     });
 
-    // Inicialización
     renderExamples();
 
-    // Registro del Service Worker para funcionamiento offline (PWA)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
