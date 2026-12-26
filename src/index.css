@@ -86,3 +86,28 @@ select:focus-visible {
   outline: 3px dashed var(--px-green);
   outline-offset: 3px;
 }
+
+/* === BARRA DINÁMICA PIXEL ART === */
+@keyframes pixelSlideDown {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.pixel-nav {
+  animation: pixelSlideDown 220ms steps(4) both;
+  transition: padding 140ms steps(3), box-shadow 140ms steps(3), background-color 140ms steps(3);
+  border-bottom: 4px solid var(--px-border);
+}
+
+.pixel-nav-scrolled {
+  background-color: rgba(13, 7, 24, 0.98);
+  box-shadow: 0 6px 0 #000000;
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
+}

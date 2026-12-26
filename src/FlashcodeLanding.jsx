@@ -115,6 +115,13 @@ export default function FlashcodeLanding({ onStart }) {
   const [activeCommunity, setActiveCommunity] = useState("general");
   const [menuOpen, setMenuOpen] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 36);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -163,7 +170,7 @@ export default function FlashcodeLanding({ onStart }) {
   return (
     <div id="inicio" className="min-h-screen bg-[#0d0718] text-slate-50">
       {/* Barra superior */}
-      <header className="sticky top-0 z-40 border-b-4 border-purple-500 bg-[#0d0718]/95 backdrop-blur">
+      <header className={`pixel-nav sticky top-0 z-40 bg-[#0d0718]/95 backdrop-blur ${isScrolled ? "pixel-nav-scrolled" : ""}`}>
         <nav
           aria-label="Navegación principal"
           className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4"

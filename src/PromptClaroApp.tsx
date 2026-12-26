@@ -50,7 +50,7 @@ const I18N = {
     brandSub: '100% local · Gratis',
     navFeatures: 'Características',
     navHow: 'Cómo funciona',
-    navDemo: 'Demo en vivo',
+    navDemo: '',
     navExamples: 'Ejemplos',
     statusBadge: 'Motor interno activo',
     headerCta: 'Probar demo',
@@ -105,7 +105,7 @@ const I18N = {
     step3Title: 'Copia y pega en tu IA favorita',
     step3Desc:
       'Obtén una instrucción clara y ordenada al instante, lista para usar en cualquier chat o asistente de IA.',
-    demoKicker: 'Demo en vivo',
+    demoKicker: '',
     demoTitle: 'Pruébalo aquí mismo',
     demoDesc:
       'Escribe tu petición o carga uno de los ejemplos de más abajo para ver el resultado al instante.',
@@ -1063,7 +1063,7 @@ export default function PromptClaroApp() {
 
       <a
         href="#demo"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:font-semibold focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-400"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:pixel-box focus:bg-indigo-600 focus:text-white focus:font-semibold focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-400"
       >
         {t('skipLink')}
       </a>
@@ -1076,8 +1076,8 @@ export default function PromptClaroApp() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <a href="#inicio" className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl p-1">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+          <a href="#inicio" className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pixel-box p-1">
+            <div className="w-9 h-9 pixel-box bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
               <Zap className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="leading-tight">
@@ -1109,8 +1109,8 @@ export default function PromptClaroApp() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+            <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-none text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="w-2 h-2 rounded-none bg-emerald-500 animate-pulse" aria-hidden="true" />
               {t('statusBadge')}
             </span>
 
@@ -1120,7 +1120,7 @@ export default function PromptClaroApp() {
                 value={lang}
                 onChange={(e) => setLang(e.target.value as 'es' | 'en')}
                 aria-label="Language / Idioma"
-                className="pl-7 pr-2.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-all"
+                className="pl-7 pr-2.5 py-2 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-all"
               >
                 <option value="es">ES</option>
                 <option value="en">EN</option>
@@ -1132,7 +1132,7 @@ export default function PromptClaroApp() {
               onClick={() => setA11yOpen(true)}
               aria-label={t('a11yBtnLabel')}
               title={t('a11yTitle')}
-              className="p-2 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="p-2 pixel-box border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <Accessibility className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -1141,14 +1141,14 @@ export default function PromptClaroApp() {
               type="button"
               onClick={() => setDarkMode((d) => !d)}
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-amber-300 hover:border-indigo-400 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="p-2 pixel-box border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-amber-300 hover:border-indigo-400 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-indigo-600" />}
             </button>
 
             <a
               href="#demo"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-500/25 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 pixel-box text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-500/25 hover:-translate-y-0.5 active:translate-y-0 transition-all"
             >
               {t('headerCta')}
             </a>
@@ -1170,7 +1170,7 @@ export default function PromptClaroApp() {
           >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white">
+                <div className="p-2 pixel-box bg-gradient-to-br from-indigo-500 to-cyan-500 text-white">
                   <Accessibility className="w-5 h-5" />
                 </div>
                 <h2 id="a11y-drawer-title" className="text-lg font-bold">
@@ -1181,7 +1181,7 @@ export default function PromptClaroApp() {
                 type="button"
                 onClick={() => setA11yOpen(false)}
                 aria-label="Close accessibility panel"
-                className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-2 pixel-box hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1192,7 +1192,7 @@ export default function PromptClaroApp() {
                 type="button"
                 onClick={() => setA11y((s) => ({ ...s, highContrast: !s.highContrast }))}
                 aria-pressed={a11y.highContrast}
-                className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${
+                className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
                   a11y.highContrast
                     ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60'
                     : 'border-slate-200 dark:border-slate-800 hover:border-indigo-400'
@@ -1203,7 +1203,7 @@ export default function PromptClaroApp() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm">{t('a11yHighContrast')}</span>
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                      className={`text-xs px-2 py-0.5 rounded-none font-bold ${
                         a11y.highContrast
                           ? 'bg-indigo-600 text-white'
                           : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -1218,7 +1218,7 @@ export default function PromptClaroApp() {
                 </div>
               </button>
 
-              <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="p-4 pixel-box border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex items-center gap-2 font-bold text-sm">
                   <Type className="w-4 h-4 text-violet-500" />
                   {t('a11yFontSize')}
@@ -1234,7 +1234,7 @@ export default function PromptClaroApp() {
                       type="button"
                       onClick={() => setA11y((s) => ({ ...s, fontSize: sz.key }))}
                       aria-pressed={a11y.fontSize === sz.key}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
+                      className={`py-2 px-2 pixel-box text-xs font-bold border transition-all ${
                         a11y.fontSize === sz.key
                           ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-md'
                           : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'
@@ -1250,7 +1250,7 @@ export default function PromptClaroApp() {
                 type="button"
                 onClick={() => setA11y((s) => ({ ...s, dyslexia: !s.dyslexia }))}
                 aria-pressed={a11y.dyslexia}
-                className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${
+                className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
                   a11y.dyslexia
                     ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50'
                     : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400'
@@ -1261,7 +1261,7 @@ export default function PromptClaroApp() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm">{t('a11yDyslexia')}</span>
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                      className={`text-xs px-2 py-0.5 rounded-none font-bold ${
                         a11y.dyslexia
                           ? 'bg-emerald-600 text-white'
                           : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -1280,7 +1280,7 @@ export default function PromptClaroApp() {
                 type="button"
                 onClick={() => setA11y((s) => ({ ...s, reduceMotion: !s.reduceMotion }))}
                 aria-pressed={a11y.reduceMotion}
-                className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${
+                className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
                   a11y.reduceMotion
                     ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40'
                     : 'border-slate-200 dark:border-slate-800 hover:border-amber-400'
@@ -1291,7 +1291,7 @@ export default function PromptClaroApp() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm">{t('a11yReduceMotion')}</span>
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                      className={`text-xs px-2 py-0.5 rounded-none font-bold ${
                         a11y.reduceMotion
                           ? 'bg-amber-600 text-white'
                           : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -1312,7 +1312,7 @@ export default function PromptClaroApp() {
               onClick={() =>
                 setA11y({ highContrast: false, fontSize: 'normal', dyslexia: false, reduceMotion: false })
               }
-              className="mt-auto w-full py-3 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="mt-auto w-full py-3 pixel-box border border-slate-200 dark:border-slate-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
               {t('a11yReset')}
@@ -1332,13 +1332,13 @@ export default function PromptClaroApp() {
         >
           {!a11y.highContrast && (
             <>
-              <div className="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-none blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-500/20 rounded-none blur-3xl pointer-events-none" />
             </>
           )}
 
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center gap-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-cyan-300 text-xs font-bold tracking-wide">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-none bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-cyan-300 text-xs font-bold tracking-wide">
               <ShieldCheck className="w-4 h-4 text-emerald-500" aria-hidden="true" />
               {t('heroPill')}
             </div>
@@ -1358,7 +1358,7 @@ export default function PromptClaroApp() {
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2 w-full sm:w-auto">
               <a
                 href="#demo"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 active:scale-95 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 pixel-box text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 active:scale-95 transition-all"
               >
                 <Sparkles className="w-4 h-4" />
                 {t('heroCtaPrimary')}
@@ -1366,26 +1366,26 @@ export default function PromptClaroApp() {
               </a>
               <a
                 href="#como-funciona"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-bold border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:border-indigo-400 hover:-translate-y-0.5 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 pixel-box text-sm font-bold border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:border-indigo-400 hover:-translate-y-0.5 transition-all"
               >
                 {t('heroCtaSecondary')}
               </a>
             </div>
 
             <div className="w-full max-w-3xl pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-indigo-200/70 dark:border-indigo-500/20 shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-4 pixel-box bg-white/80 dark:bg-slate-900/75 border border-indigo-200/70 dark:border-indigo-500/20 shadow-sm hover:-translate-y-1 transition-transform">
                 <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0 €</p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
                   {t('metricCost')}
                 </p>
               </div>
-              <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-emerald-200/70 dark:border-emerald-500/20 shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-4 pixel-box bg-white/80 dark:bg-slate-900/75 border border-emerald-200/70 dark:border-emerald-500/20 shadow-sm hover:-translate-y-1 transition-transform">
                 <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">100%</p>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
                   {t('metricBrowser')}
                 </p>
               </div>
-              <div className="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-cyan-200/70 dark:border-cyan-500/20 shadow-sm hover:-translate-y-1 transition-transform">
+              <div className="p-4 pixel-box bg-white/80 dark:bg-slate-900/75 border border-cyan-200/70 dark:border-cyan-500/20 shadow-sm hover:-translate-y-1 transition-transform">
                 <p className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400">
                   {t('metricDataVal')}
                 </p>
@@ -1415,9 +1415,9 @@ export default function PromptClaroApp() {
               return (
                 <article
                   key={idx}
-                  className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-xl transition-all"
+                  className="p-6 pixel-box bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-xl transition-all"
                 >
-                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-md mb-4`}>
+                  <div className={`w-11 h-11 pixel-box bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-md mb-4`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="font-bold text-base mb-2">{feat.title}</h3>
@@ -1445,9 +1445,9 @@ export default function PromptClaroApp() {
               ].map((st) => (
                 <article
                   key={st.num}
-                  className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-all"
+                  className="p-6 pixel-box bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-all"
                 >
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-md mb-4`}>
+                  <div className={`w-10 h-10 pixel-box bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-md mb-4`}>
                     {st.num}
                   </div>
                   <h3 className="font-bold text-lg mb-2">{st.title}</h3>
@@ -1467,7 +1467,7 @@ export default function PromptClaroApp() {
             <p className="text-slate-500 dark:text-slate-400 mt-2">{t('demoDesc')}</p>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 pixel-box bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
             <div>
               <h3 className="font-bold text-base">{t('demoBarTitle')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400">{t('demoBarDesc')}</p>
@@ -1477,7 +1477,7 @@ export default function PromptClaroApp() {
                 {t('profileLabel')}
               </span>
               <div
-                className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 role="group"
                 aria-label={t('profileLabel')}
               >
@@ -1490,7 +1490,7 @@ export default function PromptClaroApp() {
                       setProfile(p.key);
                       triggerFlash();
                     }}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all active:scale-95 ${
+                    className={`px-3.5 py-2 pixel-box text-xs font-bold transition-all active:scale-95 ${
                       profile === p.key
                         ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
                         : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white'
@@ -1507,7 +1507,7 @@ export default function PromptClaroApp() {
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center">
+                  <span className="w-7 h-7 pixel-box bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center">
                     1
                   </span>
                   <h3 className="font-bold text-base">{t('panel1Title')}</h3>
@@ -1515,7 +1515,7 @@ export default function PromptClaroApp() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="text-xs font-bold px-3 py-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                  className="text-xs font-bold px-3 py-1.5 pixel-box text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                 >
                   {t('clearBtn')}
                 </button>
@@ -1535,7 +1535,7 @@ export default function PromptClaroApp() {
                     triggerFlash();
                   }}
                   placeholder={t('placeholder')}
-                  className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
+                  className="w-full pixel-box border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
                 />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>
@@ -1550,7 +1550,7 @@ export default function PromptClaroApp() {
               </div>
 
               {detectedVars.length > 0 && (
-                <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
+                <div className="p-4 pixel-box bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
                     {t('varsTitle')}
                   </p>
@@ -1572,7 +1572,7 @@ export default function PromptClaroApp() {
                             triggerFlash();
                           }}
                           placeholder={`${name}...`}
-                          className="w-full px-3 py-2 rounded-xl border border-indigo-300 dark:border-indigo-500/40 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="w-full px-3 py-2 pixel-box border border-indigo-300 dark:border-indigo-500/40 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       </div>
                     ))}
@@ -1594,7 +1594,7 @@ export default function PromptClaroApp() {
                         setIntent(item.key);
                         triggerFlash();
                       }}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
+                      className={`px-3.5 py-2 pixel-box text-xs font-bold border transition-all active:scale-95 ${
                         intent === item.key
                           ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white border-transparent shadow-md shadow-cyan-500/20'
                           : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-indigo-400'
@@ -1623,7 +1623,7 @@ export default function PromptClaroApp() {
                   ].map((opt) => (
                     <label
                       key={opt.key}
-                      className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-2.5 p-3 pixel-box border cursor-pointer transition-all ${
                         opts[opt.key]
                           ? 'border-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500/50'
                           : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -1653,7 +1653,7 @@ export default function PromptClaroApp() {
             <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">
+                  <span className="w-7 h-7 pixel-box bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">
                     2
                   </span>
                   <h3 className="font-bold text-base">{t('panel2Title')}</h3>
@@ -1662,7 +1662,7 @@ export default function PromptClaroApp() {
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-cyan-400 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-cyan-400 transition-all active:scale-95"
                   >
                     <Bookmark className="w-3.5 h-3.5" />
                     {t('saveBtn')}
@@ -1670,7 +1670,7 @@ export default function PromptClaroApp() {
                   <button
                     type="button"
                     onClick={handleDownloadMd}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-cyan-400 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-cyan-400 transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     {t('downloadBtn')}
@@ -1678,7 +1678,7 @@ export default function PromptClaroApp() {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold text-white shadow-md transition-all active:scale-95 ${
+                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 pixel-box text-xs font-bold text-white shadow-md transition-all active:scale-95 ${
                       copied
                         ? 'bg-emerald-600 shadow-emerald-500/30'
                         : 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25'
@@ -1710,7 +1710,7 @@ export default function PromptClaroApp() {
                   >
                     {tab.label}
                     {tab.badge !== null && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="text-[11px] px-2 py-0.5 rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {tab.badge}
                       </span>
                     )}
@@ -1722,7 +1722,7 @@ export default function PromptClaroApp() {
                 <div role="tabpanel" className="space-y-4">
                   <pre
                     aria-live="polite"
-                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed font-sans ${
+                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed font-sans ${
                       outputFlash ? 'animate-output-flash' : ''
                     }`}
                   >
@@ -1730,7 +1730,7 @@ export default function PromptClaroApp() {
                   </pre>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30">
+                    <div className="p-3.5 pixel-box bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30">
                       <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                         {t('mReduction')}
                       </p>
@@ -1738,7 +1738,7 @@ export default function PromptClaroApp() {
                         {result.reductionPct}%
                       </p>
                     </div>
-                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <div className="p-3.5 pixel-box bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                       <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         {t('mFinal')}
                       </p>
@@ -1747,7 +1747,7 @@ export default function PromptClaroApp() {
                         {result.finalTokens} tokens
                       </p>
                     </div>
-                    <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30">
+                    <div className="p-3.5 pixel-box bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30">
                       <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                         {t('mStatus')}
                       </p>
@@ -1769,7 +1769,7 @@ export default function PromptClaroApp() {
                     </div>
                   ) : (
                     <>
-                      <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 text-xs">
+                      <div className="p-4 pixel-box bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 text-xs">
                         <p className="font-bold text-indigo-700 dark:text-indigo-300 mb-1">
                           {t('ch1Title')}
                         </p>
@@ -1777,7 +1777,7 @@ export default function PromptClaroApp() {
                       </div>
 
                       {result.removedItems.length > 0 ? (
-                        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
                           <p className="font-bold mb-2">
                             {t('ch2Title')} ({result.removedItems.length})
                           </p>
@@ -1794,14 +1794,14 @@ export default function PromptClaroApp() {
                           <p className="text-slate-500 dark:text-slate-400">{t('ch2Desc')}</p>
                         </div>
                       ) : (
-                        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
                           <p className="font-bold mb-1">{t('ch2CleanTitle')}</p>
                           <p className="text-slate-500 dark:text-slate-400">{t('ch2CleanDesc')}</p>
                         </div>
                       )}
 
                       {result.addedImprovements.length > 0 && (
-                        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-xs">
+                        <div className="p-4 pixel-box bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-xs">
                           <p className="font-bold text-emerald-700 dark:text-emerald-300 mb-2">
                             {t('ch3Title')}
                           </p>
@@ -1827,7 +1827,7 @@ export default function PromptClaroApp() {
                       <button
                         type="button"
                         onClick={handleExportJson}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-all"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {t('exportBtn')}
@@ -1835,7 +1835,7 @@ export default function PromptClaroApp() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition-all"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         {t('importBtn')}
@@ -1860,11 +1860,11 @@ export default function PromptClaroApp() {
                       savedPrompts.map((item, idx) => (
                         <div
                           key={item.id || idx}
-                          className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col gap-2"
+                          className="p-4 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col gap-2"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span className="font-bold text-xs">{item.title}</span>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-cyan-400 shrink-0">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-cyan-400 shrink-0">
                               {item.profile} · {item.intent}
                             </span>
                           </div>
@@ -1880,7 +1880,7 @@ export default function PromptClaroApp() {
                                 triggerFlash();
                                 showToast(t('toastLoaded'));
                               }}
-                              className="px-3 py-1 rounded-lg text-xs font-bold border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
+                              className="px-3 py-1 pixel-box text-xs font-bold border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
                             >
                               {t('loadBtn')}
                             </button>
@@ -1890,7 +1890,7 @@ export default function PromptClaroApp() {
                                 setSavedPrompts((prev) => prev.filter((_, i) => i !== idx));
                                 showToast(t('toastDeleted'));
                               }}
-                              className="px-3 py-1 rounded-lg text-xs font-bold border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+                              className="px-3 py-1 pixel-box text-xs font-bold border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
                             >
                               {t('deleteBtn')}
                             </button>
@@ -1912,11 +1912,11 @@ export default function PromptClaroApp() {
                 <h3 className="text-xl font-extrabold">{t('exTitle')}</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t('exDesc')}</p>
               </div>
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start">
+              <div className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start">
                 <button
                   type="button"
                   onClick={() => setExampleTab('profesional')}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
                     exampleTab === 'profesional'
                       ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
                       : 'text-slate-600 dark:text-slate-300'
@@ -1927,7 +1927,7 @@ export default function PromptClaroApp() {
                 <button
                   type="button"
                   onClick={() => setExampleTab('estudiantil')}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
                     exampleTab === 'estudiantil'
                       ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md'
                       : 'text-slate-600 dark:text-slate-300'
@@ -1944,11 +1944,11 @@ export default function PromptClaroApp() {
                   key={idx}
                   type="button"
                   onClick={() => handleLoadExample(ex)}
-                  className="text-left p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col gap-2.5"
+                  className="text-left p-5 pixel-box border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col gap-2.5"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="font-bold text-sm leading-snug">{ex.title}</span>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-cyan-300 border border-indigo-500/20 shrink-0">
+                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-cyan-300 border border-indigo-500/20 shrink-0">
                       {ex.tag}
                     </span>
                   </div>
@@ -1965,7 +1965,7 @@ export default function PromptClaroApp() {
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center">
+            <div className="w-6 h-6 pixel-box bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center">
               <Zap className="w-3.5 h-3.5" />
             </div>
             <span>{t('footerText')}</span>
@@ -1986,7 +1986,7 @@ export default function PromptClaroApp() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white text-sm font-semibold shadow-2xl border border-white/10"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 pixel-box bg-slate-900 dark:bg-indigo-600 text-white text-sm font-semibold shadow-2xl border border-white/10"
         >
           <Check className="w-4 h-4 text-emerald-400 dark:text-white shrink-0" />
           <span>{toast}</span>
