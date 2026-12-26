@@ -1,41 +1,27 @@
-import { useState } from "react";
 import FlashcodeLanding from "./FlashcodeLanding";
 import PromptClaroApp from "./PromptClaroApp";
 
 export default function App() {
-  const [view, setView] = useState<"flashcode" | "app">("flashcode");
-
-  const openAppAndScrollToDemo = () => {
-    setView("app");
-    requestAnimationFrame(() => {
-      document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
-    });
+  const scrollToGenerator = () => {
+    const el = document.getElementById("generador");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
-  if (view === "flashcode") {
-    return (
-      <FlashcodeLanding
-        onStartClick={openAppAndScrollToDemo}
-        onTryFreeClick={openAppAndScrollToDemo}
-        onDemoClick={openAppAndScrollToDemo}
-        onTerminalClick={openAppAndScrollToDemo}
-      />
-    );
-  }
-
   return (
-    <div>
-      <div className="sticky top-0 z-50 flex items-center justify-between px-4 py-2 bg-[#160c28] text-[#f6f4fb] border-b border-white/15 text-xs">
-        <span className="font-semibold tracking-wide">FLASHCODE · PromptClaro</span>
-        <button
-          type="button"
-          onClick={() => setView("flashcode")}
-          className="px-3 py-1 rounded-md bg-[#18d88a] text-[#071b13] font-semibold hover:opacity-90"
-        >
-          Volver a FLASHCODE
-        </button>
-      </div>
-      <PromptClaroApp />
+    <div className="min-h-screen bg-[#0d0718] text-slate-50">
+      <FlashcodeLanding onStart={scrollToGenerator} />
+
+      <section
+        id="generador"
+        aria-label="Generador de prompts PromptClaro"
+        className="scroll-mt-24 border-t-4 border-purple-500 bg-[#0d0718] px-4 py-12"
+      >
+        <div className="mx-auto max-w-6xl">
+          <PromptClaroApp />
+        </div>
+      </section>
     </div>
   );
 }
