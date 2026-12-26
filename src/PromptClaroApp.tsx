@@ -1,32 +1,15 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
-  Zap,
-  ShieldCheck,
-  Sparkles,
   Copy,
   Check,
   Trash2,
   Bookmark,
   Download,
   Upload,
-  Sun,
-  Moon,
-  Accessibility,
-  X,
-  ArrowDown,
   FileText,
-  Layers,
-  BarChart3,
-  Lock,
   Wand2,
   AlertCircle,
-  Eye,
-  Type,
-  Minimize2,
-  Volume2,
-  Globe,
-  RotateCcw,
-  ChevronUp,
+  Terminal,
 } from 'lucide-react';
 
 // =========================================================================
@@ -34,257 +17,133 @@ import {
 // =========================================================================
 const STORAGE_KEY = 'promptclaro_saved_v1';
 const LANG_KEY = 'promptclaro_lang';
-const THEME_KEY = 'promptclaro_theme';
-const A11Y_KEY = 'promptclaro_a11y_v1';
 
-const VALID_PROFILES = new Set(['general', 'estudiantil', 'profesional', 'dev', 'imagen']);
+const VALID_PROFILES = new Set(['general', 'estudiantil', 'profesional']);
 const VALID_INTENTS = new Set(['resumir', 'explicar', 'redactar', 'analizar', 'ideas']);
 
+type Lang = 'es' | 'en' | 'pt' | 'fr' | 'ca';
+type Profile = 'general' | 'estudiantil' | 'profesional';
+type Intent = 'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas';
+
+interface SavedPrompt {
+  id: number;
+  title: string;
+  raw: string;
+  profile: Profile;
+  intent: Intent;
+  date: string;
+}
+
 // =========================================================================
-// I18N DICTIONARY (ES / EN)
+// I18N DICTIONARY (ES / EN / PT / FR / CA)
 // =========================================================================
-const I18N = {
+const I18N: Record<Lang, any> = {
   es: {
-    pageTitle: 'PromptClaro — Convierte tu idea en un prompt preciso para IA',
-    skipLink: 'Saltar al contenido',
-    brandSub: '100% local · Gratis',
-    navFeatures: 'Características',
-    navHow: 'Cómo funciona',
-    navDemo: '',
-    navExamples: 'Ejemplos',
-    statusBadge: 'Motor interno activo',
-    headerCta: '',
-    a11yTitle: 'Opciones de Accesibilidad',
-    a11yBtnLabel: 'Abrir panel de accesibilidad',
-    a11yHighContrast: 'Alto contraste',
-    a11yHighContrastDesc: 'Aumenta bordes y contraste de texto para mayor legibilidad.',
-    a11yFontSize: 'Tamaño de fuente',
-    a11ySizeNormal: 'Normal',
-    a11ySizeLarge: 'Grande',
-    a11ySizeXL: 'Extra Grande',
-    a11yDyslexia: 'Modo lectura / Dislexia',
-    a11yDyslexiaDesc: 'Aumenta el espaciado entre letras, palabras y líneas.',
-    a11yReduceMotion: 'Reducir animaciones',
-    a11yReduceMotionDesc: 'Desactiva movimientos de fondo, pulsos y transiciones.',
-    a11yReset: 'Restablecer accesibilidad',
-    heroPill: '100% gratuito · Privacidad total · Sin APIs ni tokens',
-    heroTitleStart: ' ',
-    heroTitleGradient: 'prompts precisos',
-    heroTitleEnd: ' para cualquier IA',
-    heroSubtitle:
-      'Elimina saludos, cortesías y relleno innecesario de forma automática. Estructuramos tus peticiones en bloques claros para que la IA te entienda a la primera y no invente datos.',
-    heroCtaPrimary: ' ahora',
-    heroCtaSecondary: 'Ver cómo funciona',
-    metricCost: 'coste de uso',
-    metricBrowser: 'en tu navegador',
-    metricDataVal: '0 datos',
-    metricDataLabel: 'enviados a servidores',
-    featuresTitle: 'Todo lo que necesitas para pedir mejor',
-    featuresDesc:
-      'Sin complicaciones técnicas ni registros. Diseñado para estudiantes, profesionales y cualquier persona que use IA a diario.',
-    feat1Title: 'Limpieza de relleno automática',
-    feat1Desc:
-      'Quita saludos, cortesías y muletillas para ir directo al grano y ahorrar lectura desde el primer segundo.',
-    feat2Title: 'Estructuración en bloques',
-    feat2Desc:
-      'Ordena tu idea en Rol, Objetivo, Contexto, Reglas y Formato para evitar respuestas ambiguas.',
-    feat3Title: 'Privacidad absoluta',
-    feat3Desc:
-      'Todo se procesa en local en tu dispositivo. Sin librerías externas, fuentes de terceros ni rastreo.',
-    feat4Title: 'Ahorro de tokens y claridad',
-    feat4Desc:
-      'Métricas estimadas para que veas al instante cuánto relleno se eliminó antes de copiar.',
-    howTitle: 'Cómo funciona en 3 pasos sencillos',
-    howDesc: 'No necesitas aprender ingeniería de prompts. Solo di lo que necesitas.',
-    step1Title: 'Escribe como hablas normalmente',
-    step1Desc:
-      'Pega tu idea en bruto, con saludos o tal como te salga. PromptClaro se encarga de limpiar el ruido.',
-    step2Title: 'Elige tu perfil y ajustes rápidos',
-    step2Desc:
-      'Selecciona General, Estudiantil o Profesional, indica tu intención y marca las casillas de precisión.',
-    step3Title: 'Copia y pega en tu IA favorita',
-    step3Desc:
-      'Obtén una instrucción clara y ordenada al instante, lista para usar en cualquier chat o asistente de IA.',
-    demoKicker: '',
-    demoTitle: 'Pruébalo aquí mismo',
-    demoDesc:
-      'Escribe tu petición o carga uno de los ejemplos de más abajo para ver el resultado al instante.',
-    demoBarTitle: 'Escribe como hablas normalmente. Obtén una instrucción precisa para tu IA.',
-    demoBarDesc:
-      'Quitamos saludos y relleno innecesario, y ordenamos tu petición para que la IA entienda mejor a la primera y no invente datos.',
-    profileLabel: 'Perfil de uso',
+    demoKicker: 'Generador local · 100% en tu navegador',
+    demoTitle: 'Crea tu prompt claro',
+    demoDesc: 'Escribe tu petición en bruto o carga un ejemplo para ver el resultado al instante en la terminal.',
+    profileLabel: 'Perfil',
     profGeneral: 'General',
     profStudent: 'Estudiantil',
     profPro: 'Profesional',
-    profDev: 'Diseño / Dev',
-    profImg: 'Imágenes',
-    profDev: 'Diseño / Dev',
-    profImg: 'Imágenes',
-    panel1Title: 'Tu petición en lenguaje natural',
+    panel1Title: 'Tu petición',
     clearBtn: 'Limpiar',
     inputAria: 'Escribe lo que quieres pedirle a la IA',
-    placeholder:
-      'Ejemplo: Hola, ¿me podrías ayudar por favor a resumir estos apuntes de [tema] porque mañana tengo un examen? Gracias...',
-    autoUpdate: 'Se actualiza automáticamente',
-    varsTitle: 'Variables detectadas (rellena los huecos)',
-    intentLabel: '¿Qué necesitas que haga la IA?',
+    placeholder: 'Ej: Hola, ¿me podrías ayudar por favor a resumir estos apuntes de [tema] para mi examen de mañana? Gracias...',
+    autoUpdate: 'Actualización automática',
+    varsTitle: 'Variables detectadas',
+    intentLabel: '¿Qué necesitas?',
     intSummarize: 'Resumir',
     intExplain: 'Explicar paso a paso',
-    intDraft: 'Redactar correo / texto',
+    intDraft: 'Redactar',
     intAnalyze: 'Analizar / Comparar',
-    intIdeas: 'Sacar ideas',
-    optsLabel: 'Ajustes rápidos de precisión',
-    opt1Title: 'Evitar inventar datos',
-    opt1Desc: 'Pide a la IA admitir si no sabe algo.',
-    opt2Title: 'Ir al grano (sin rodeos)',
-    opt2Desc: 'Ahorra lectura y respuesta innecesaria.',
-    opt3Title: 'Pedir pasos claros',
+    intIdeas: 'Ideas',
+    optsLabel: 'Reglas de precisión',
+    opt1Title: 'Anti-alucinación',
+    opt1Desc: 'Admite si no sabe algo; separa hechos y supuestos.',
+    opt2Title: 'Cero relleno',
+    opt2Desc: 'Sin saludos, intros largas ni despedidas.',
+    opt3Title: 'Pasos claros',
     opt3Desc: 'Divide la respuesta en orden lógico.',
-    opt4Title: 'Usar tabla o lista',
+    opt4Title: 'Tabla o lista',
     opt4Desc: 'Más fácil de leer de un vistazo.',
-    opt5Title: 'Preguntar datos faltantes',
-    opt5Desc: 'Impide que la IA asuma o invente contexto.',
-    opt6Title: 'Sugerir librerías / stack',
-    opt6Desc: 'Pide recomendaciones de herramientas antes de ejecutar.',
-    optEasyTitle: 'Lenguaje súper fácil',
-    optEasyDesc: 'Sin tecnicismos; claro para cualquier persona.',
-    optExTitle: 'Con ejemplo práctico',
-    optExDesc: 'Añade un caso real corto para entenderlo al instante.',
-    optActTitle: 'Solo lo accionable',
-    optActDesc: 'Qué hacer ahora mismo, sin teoría de relleno.',
-    optShortTitle: 'Ultra corto',
-    optShortDesc: 'Máximo 5 viñetas o un párrafo breve.',
-    optSourcesTitle: 'Usar fuentes fiables',
-    optSourcesDesc: 'Prioriza datos verificables; prohíbe citas inventadas.',
-    ruleSources: '- Usa solo fuentes fiables y verificables. Si no puedes comprobar una fuente o fecha, indícalo claramente.',
-    impSources: 'Exigencia de fuentes fiables y verificables.',
-    optVerifyTitle: 'Verificar antes de responder',
-    optVerifyDesc: 'Reduce errores lógicos y de cálculo.',
-    ruleVerify: '- Verifica tu lógica, pasos o cálculos antes de dar la respuesta final.',
-    impVerify: 'Verificación previa para evitar fallos.',
-    optFactsTitle: 'Separar hechos de supuestos',
-    optFactsDesc: 'Marca claramente lo que sea estimación o hipótesis.',
-    ruleFacts: '- Separa hechos comprobados de estimaciones; etiqueta cualquier suposición como [SUPUESTO].',
-    impFacts: 'Separación entre hechos y supuestos.',
-    optSycTitle: 'No darme la razón siempre',
-    optSycDesc: 'Pide que te corrija si tu idea o dato tiene un fallo.',
-    ruleSyc: '- No seas complaciente: si mi premisa tiene un error, corrígeme de forma directa y objetiva.',
-    impSyc: 'Filtro anti-adulación para mayor precisión.',
-    ruleEasyLang: '- Usa palabras sencillas y claras; si usas un término técnico, explícalo en 1 línea.',
-    impEasyLang: 'Lenguaje sencillo y accesible.',
-    ruleExamples: '- Incluye 1 ejemplo práctico y corto.',
-    impExamples: 'Ejemplo práctico incluido.',
-    ruleActionable: '- Prioriza acciones concretas que pueda aplicar hoy.',
-    impActionable: 'Enfoque 100% accionable.',
-    ruleShortAnswer: '- Límite estricto: máximo 5 viñetas o 1 párrafo corto.',
-    impShortAnswer: 'Límite de longitud ultra corto.',
-    ruleAskMissing: '- No des por hecho ningún dato: si falta información clave para acertar, pregúntamela antes de ejecutar.',
-    impAskMissing: 'Regla anti-suposiciones: obliga a preguntar datos faltantes.',
-    ruleSuggestLibs: '- Pregunta y sugiere las librerías, frameworks o herramientas más adecuadas (con pros breves) antes de construir.',
-    impSuggestLibs: 'Sugerencia previa de librerías y stack.',
-    opt5Title: 'Preguntar datos faltantes',
-    opt5Desc: 'Impide que la IA asuma o invente contexto.',
-    opt6Title: 'Sugerir librerías / stack',
-    opt6Desc: 'Pide recomendaciones de herramientas antes de ejecutar.',
-    ruleAskMissing: '- No asumas nada: si falta un dato clave, pregúntamelo antes de responder.',
-    impAskMissing: 'Regla anti-suposiciones: obliga a preguntar datos faltantes.',
-    ruleSuggestLibs: '- Pregunta y sugiere las librerías, frameworks o herramientas más adecuadas (con pros breves) antes de construir.',
-    impSuggestLibs: 'Sugerencia previa de librerías y stack.',
-    panel2Title: 'Prompt optimizado',
+    panel2Title: 'Salida optimizada',
     saveBtn: 'Guardar',
-    downloadBtn: 'Descargar .md',
+    downloadBtn: '.md',
     copyBtn: 'Copiar prompt',
     copiedBtn: '¡Copiado!',
     loadBtn: 'Cargar',
     deleteBtn: 'Borrar',
-    tabPrompt: 'Prompt listo para copiar',
-    tabChanges: 'Qué mejoró',
+    tabPrompt: 'Terminal',
+    tabChanges: 'Mejoras',
     tabSaved: 'Guardados',
-    savedHint: 'Solo en este navegador (localStorage)',
+    savedHint: 'Guardado local en este navegador',
     exportBtn: 'Exportar JSON',
     importBtn: 'Importar JSON',
-    mReduction: 'Relleno eliminado',
-    mFinal: 'Prompt final (estimado)',
-    mStatus: 'Estado de claridad',
-    metricNote:
-      '* Nota: El conteo de tokens es una estimación aproximada (1 token ≈ 0,75 palabras o ~4 caracteres).',
-    exTitle: 'Ejemplos listos para probar',
-    exDesc:
-      'Haz clic en cualquier tarjeta para cargarlo en la demo y ver cómo se transforma al instante.',
-    exTabPro: 'Uso Profesional',
-    exTabStu: 'Uso Estudiantil',
-    footerText:
-      'PromptClaro — 100% local, sin dependencias externas. Tu texto nunca sale de tu dispositivo.',
-    backTop: 'Volver arriba',
+    mReduction: 'Relleno quitado',
+    mFinal: 'Tamaño final',
+    mStatus: 'Estado',
+    metricNote: '* Estimación aproximada (1 token ≈ 0,75 palabras).',
+    exTitle: 'Ejemplos rápidos',
+    exDesc: 'Pulsa cualquiera para probarlo ahora mismo.',
+    exTabPro: 'Profesional',
+    exTabStu: 'Estudiantil',
     wordSing: 'palabra',
     wordPlur: 'palabras',
-    estTokens: 'tokens estimados',
-    emptyOutput:
-      'Escribe una petición a la izquierda o elige uno de los ejemplos de abajo para ver tu prompt optimizado aquí.',
-    emptyChanges:
-      'Cuando escribas algo o elijas un ejemplo, aquí te explicaremos qué palabras se limpiaron y qué reglas se añadieron.',
-    emptySaved: 'Aún no tienes prompts guardados. Pulsa "Guardar" para crear tu biblioteca local.',
-    statusWaiting: 'Esperando texto',
-    statusBrief: 'Muy breve (añade más detalle)',
-    statusClean: '¡Muy limpio y claro!',
-    statusReady: 'Estructurado y listo',
-    toastLoaded: 'Ejemplo cargado y optimizado',
-    toastCopied: 'Prompt copiado al portapapeles',
-    toastWriteFirst: 'Primero escribe una petición o elige un ejemplo',
-    toastCopyFail: 'No se pudo copiar automáticamente',
-    toastSaved: 'Prompt guardado en local',
-    toastDownloaded: 'Prompt descargado como .md',
-    toastDeleted: 'Prompt eliminado',
-    toastExported: 'Biblioteca exportada en JSON',
-    toastEmptyExport: 'No hay prompts guardados para exportar',
-    toastInvalidJson: 'Archivo JSON no válido o sin prompts válidos',
+    estTokens: 'tokens est.',
+    emptyOutput: '// Escribe una petición a la izquierda o pulsa un ejemplo abajo para generar tu prompt aquí.',
+    emptyChanges: 'Escribe algo o carga un ejemplo para ver qué palabras de relleno se eliminaron y qué reglas se añadieron.',
+    emptySaved: 'Aún no tienes prompts guardados. Pulsa "Guardar" para crear tu biblioteca.',
+    statusWaiting: 'Esperando',
+    statusBrief: 'Muy breve',
+    statusClean: 'Muy limpio',
+    statusReady: 'Listo',
+    toastLoaded: 'Ejemplo cargado',
+    toastCopied: '¡Prompt copiado!',
+    toastWriteFirst: 'Escribe una petición primero',
+    toastCopyFail: 'No se pudo copiar',
+    toastSaved: 'Guardado en local',
+    toastDownloaded: 'Descargado como .md',
+    toastDeleted: 'Eliminado',
+    toastExported: 'Exportado en JSON',
+    toastEmptyExport: 'No hay prompts para exportar',
+    toastInvalidJson: 'JSON no válido',
     toastCleared: 'Campo limpiado',
     blockRole: 'ROL',
     blockGoal: 'OBJETIVO',
     blockContext: 'CONTEXTO / PETICIÓN',
     blockRules: 'REGLAS',
     blockFormat: 'FORMATO DE SALIDA',
-    ruleNoHall: '- Prohibido inventar o alucinar datos, cifras, nombres o enlaces. Si no lo sabes con certeza, responde "No lo sé".',
-    impNoHall: 'Regla para evitar datos inventados (reduce errores y respuestas falsas).',
-    ruleDirect: '- Cero relleno: sin saludos, introducciones ni despedidas. Ve directo al resultado.',
-    impDirect: 'Orden de ir al grano (ahorra tokens y tiempo de lectura).',
-    ruleSteps: '- Responde en pasos numerados cortos.',
-    impSteps: 'Estructura paso a paso para facilitar la comprensión.',
+    ruleNoHall: '- No inventes datos, cifras ni fuentes. Separa claramente los hechos confirmados de los supuestos. Si falta información, dilo.',
+    impNoHall: 'Regla anti-alucinación y separación de hechos/supuestos.',
+    ruleDirect: '- Cero relleno: omite saludos, introducciones largas y despedidas.',
+    impDirect: 'Regla de cero relleno (ahorra tokens y lectura).',
+    ruleSteps: '- Explica la respuesta en pasos claros y numerados.',
+    impSteps: 'Estructura paso a paso.',
     ruleFallback: '- Responde con claridad y precisión en español.',
-    fmtDefault: 'Párrafos cortos, solo lo esencial.',
-    fmtTable: 'Presenta una tabla comparativa breve y una conclusión final en 2 o 3 puntos.',
-    impTable: 'Formato de tabla comparativa para ver las diferencias de un vistazo.',
-    fmtList: 'Lista corta con viñetas (o tabla breve si comparas).',
-    impList: 'Formato en lista/tabla para leer más rápido.',
-    ch1Title: '1. Se ordenó tu petición en bloques claros',
-    ch1Desc:
-      'Separar Rol, Objetivo, Contexto, Reglas y Formato evita que la IA mezcle instrucciones o responda algo distinto a lo que pediste.',
-    ch2Title: '2. Palabras de relleno y cortesías quitadas',
-    ch2Desc:
-      'Las IAs no necesitan saludos ni cortesías para trabajar mejor; quitarlos ahorra lectura y hace la orden más directa.',
-    ch2CleanTitle: '2. Tu texto ya iba bastante al grano',
-    ch2CleanDesc: 'No encontramos saludos ni muletillas innecesarias que quitar.',
-    ch3Title: '3. Mejoras de precisión activadas',
+    fmtDefault: 'Párrafos cortos y claros, usando negritas solo para lo esencial.',
+    fmtTable: 'Presenta una tabla comparativa breve y una conclusión en 2-3 puntos.',
+    impTable: 'Formato de tabla comparativa.',
+    fmtList: 'Lista con viñetas claras y directas.',
+    impList: 'Formato de lista escaneable.',
+    ch1Title: '1. Estructura en bloques claros',
+    ch1Desc: 'Separar Rol, Objetivo, Contexto, Reglas y Formato evita respuestas ambiguas.',
+    ch2Title: '2. Relleno eliminado',
+    ch2Desc: 'Las IAs no necesitan cortesías para rendir mejor.',
+    ch2CleanTitle: '2. Texto ya directo',
+    ch2CleanDesc: 'No encontramos saludos ni muletillas innecesarias.',
+    ch3Title: '3. Reglas activadas',
     roles: {
-      general: 'Asistente directo y práctico.',
-      estudiantil: 'Tutor claro que explica con ejemplos breves.',
-      profesional: 'Consultor ejecutivo enfocado en resultados.',
-      dev: 'Arquitecto de software y diseñador UI/UX senior.',
-      imagen: 'Director de arte y especialista en prompts para generación de imágenes.',
+      general: 'Eres un asistente claro, práctico y directo que explica en español sencillo.',
+      estudiantil: 'Eres un tutor académico claro. Adaptas explicaciones para estudiar mejor con ejemplos concretos.',
+      profesional: 'Eres un consultor profesional orientado a resultados. Redactas con precisión y tono laboral.',
     },
     intents: {
-      codigo: 'Crear, depurar u optimizar el código indicado.',
-      imagen: 'Generar un prompt visual listo para crear imágenes.',
-      plan: 'Armar un plan de acción práctico y ordenado por prioridad.',
-      revisar: 'Revisar el texto o idea, detectar fallos y mejorarlo.',
-      checklist: 'Convertir esto en una lista de verificación (checklist) rápida.',
-      resumir: 'Resumir y extraer las ideas principales sin perder información importante.',
-      explicar: 'Explicar el tema de forma clara, comprensible y ordenada paso a paso.',
-      redactar:
-        'Redactar un texto o correo claro, natural y bien estructurado listo para enviar o usar.',
-      analizar:
-        'Analizar la información, comparar puntos clave y destacar ventajas, riesgos o conclusiones.',
-      ideas: 'Proponer ideas prácticas, concretas y fáciles de aplicar.',
+      resumir: 'Resumir y extraer las ideas principales sin perder datos clave.',
+      explicar: 'Explicar el tema de forma clara y ordenada paso a paso.',
+      redactar: 'Redactar un texto o correo claro, natural y listo para enviar.',
+      analizar: 'Analizar, comparar puntos clave y destacar ventajas, riesgos o conclusiones.',
+      ideas: 'Proponer ideas prácticas, concretas y aplicables.',
     },
     fillerPhrases: [
       /^\s*(hola|buenos días|buenas tardes|buenas noches|qué tal|hey|saludos)[,!.\s]*/gi,
@@ -297,28 +156,28 @@ const I18N = {
     examples: {
       profesional: [
         {
-          title: 'Correo delicado a cliente',
+          title: 'Correo a cliente',
           tag: 'Redacción',
           intent: 'redactar',
-          text: 'Hola buenas tardes, ¿me podrías ayudar por favor a escribir un correo para [cliente] porque se va a retrasar la entrega unos [días] por un problema con el proveedor? Gracias de antemano.',
+          text: 'Hola buenas tardes, ¿me podrías ayudar por favor a escribir un correo para [cliente] porque se va a retrasar la entrega [días] por un problema con el proveedor? Gracias de antemano.',
         },
         {
-          title: 'Acta de reunión rápida',
+          title: 'Acta de reunión',
           tag: 'Resumen',
           intent: 'resumir',
-          text: 'Hola, por favor necesito que resumas estas notas de una reunión de trabajo en puntos clave, acuerdos tomados y responsables antes del viernes: [pega tus notas aquí].',
+          text: 'Hola, por favor resume estas notas de reunión en puntos clave, acuerdos y responsables antes del viernes: [notas].',
         },
         {
-          title: 'Comparar dos propuestas',
+          title: 'Comparar presupuestos',
           tag: 'Análisis',
           intent: 'analizar',
-          text: '¿Podrías ayudarme a comparar dos presupuestos para renovar la web? Uno es más barato pero tarda dos meses, el otro es más caro pero incluye soporte y entrega en 3 semanas. Gracias.',
+          text: '¿Podrías ayudarme a comparar dos presupuestos web? Uno barato en 2 meses, otro más caro con soporte en 3 semanas. Gracias.',
         },
         {
-          title: 'Ideas para captar clientes',
+          title: 'Captar clientes',
           tag: 'Ideas',
           intent: 'ideas',
-          text: 'Buenos días, necesito ideas para conseguir más clientes para mi pequeño negocio de [sector] sin gastar mucho dinero en publicidad. ¿Me das algunas sugerencias?',
+          text: 'Buenos días, necesito ideas para conseguir clientes para mi negocio de [sector] sin gastar mucho en publicidad.',
         },
       ],
       estudiantil: [
@@ -326,217 +185,135 @@ const I18N = {
           title: 'Resumen de apuntes',
           tag: 'Resumen',
           intent: 'resumir',
-          text: 'Hola! Porfa me podrías resumir estos apuntes para mi examen de mañana porque es muchísimo texto y solo quiero lo importante: [pega tus apuntes aquí].',
+          text: 'Hola! Porfa resúmeme estos apuntes para mi examen de mañana porque solo quiero lo importante: [apuntes].',
         },
         {
-          title: 'Entender un tema difícil',
+          title: 'Tema difícil',
           tag: 'Explicación',
           intent: 'explicar',
-          text: 'Buenas, disculpa la molestia pero es que no entiendo nada de qué es [tema] y cómo funciona. ¿Me lo podrías explicar fácil como si nunca lo hubiera visto en clase?',
+          text: 'Buenas, disculpa la molestia, no entiendo qué es [tema]. ¿Me lo explicas fácil como desde cero?',
         },
         {
-          title: 'Preparar preguntas de examen',
+          title: 'Test de examen',
           tag: 'Práctica',
           intent: 'ideas',
-          text: 'Hola, quiero practicar para un examen de [asignatura]. ¿Me podrías hacer 5 preguntas tipo test con sus respuestas explicadas al final? Muchas gracias.',
+          text: 'Hola, quiero practicar para un examen de [asignatura]. Hazme 5 preguntas tipo test con respuestas explicadas. Gracias.',
         },
         {
-          title: 'Revisar redacción o trabajo',
+          title: 'Revisar redacción',
           tag: 'Análisis',
           intent: 'analizar',
-          text: '¿Me puedes ayudar a revisar si este párrafo se entiende bien, tiene faltas o suena muy repetitivo? Dime cómo mejorarlo sin cambiar mi idea: [pega tu texto aquí].',
+          text: '¿Me ayudas a revisar si este párrafo se entiende bien o es repetitivo sin cambiar mi idea?: [texto].',
         },
       ],
     },
   },
   en: {
-    pageTitle: 'PromptClaro — Turn your idea into a precise AI prompt',
-    skipLink: 'Skip to content',
-    brandSub: '100% local · Free',
-    navFeatures: 'Features',
-    navHow: 'How it works',
-    navDemo: 'Live demo',
-    navExamples: 'Examples',
-    statusBadge: 'Local engine active',
-    headerCta: 'Try demo',
-    a11yTitle: 'Accessibility Options',
-    a11yBtnLabel: 'Open accessibility panel',
-    a11yHighContrast: 'High Contrast',
-    a11yHighContrastDesc: 'Boosts borders and text contrast for maximum legibility.',
-    a11yFontSize: 'Font Size',
-    a11ySizeNormal: 'Normal',
-    a11ySizeLarge: 'Large',
-    a11ySizeXL: 'Extra Large',
-    a11yDyslexia: 'Dyslexia-Friendly Mode',
-    a11yDyslexiaDesc: 'Increases letter, word, and line spacing for easier reading.',
-    a11yReduceMotion: 'Reduce Motion',
-    a11yReduceMotionDesc: 'Disables background drift, pulses, and heavy transitions.',
-    a11yReset: 'Reset accessibility',
-    heroPill: '100% free · Total privacy · No APIs or tokens',
-    heroTitleStart: 'Turn your ideas into ',
-    heroTitleGradient: 'precise prompts',
-    heroTitleEnd: ' for any AI',
-    heroSubtitle:
-      'Automatically removes greetings, filler, and fluff. We structure your requests into clear blocks so the AI understands you the first time without making things up.',
-    heroCtaPrimary: 'Try demo now',
-    heroCtaSecondary: 'See how it works',
-    metricCost: 'usage cost',
-    metricBrowser: 'in your browser',
-    metricDataVal: '0 data',
-    metricDataLabel: 'sent to servers',
-    featuresTitle: 'Everything you need to prompt better',
-    featuresDesc:
-      'No technical hassle or sign-ups. Built for students, professionals, and anyone using AI daily.',
-    feat1Title: 'Automatic fluff removal',
-    feat1Desc:
-      'Strips greetings, politeness, and filler words so you get straight to the point immediately.',
-    feat2Title: 'Block-based structure',
-    feat2Desc:
-      'Organizes your idea into Role, Goal, Context, Rules, and Output Format to prevent vague answers.',
-    feat3Title: 'Total privacy',
-    feat3Desc:
-      'Everything runs locally on your device. No external libraries, third-party fonts, or tracking.',
-    feat4Title: 'Token savings & clarity',
-    feat4Desc:
-      'Estimated metrics so you can instantly see how much filler was removed before copying.',
-    howTitle: 'How it works in 3 simple steps',
-    howDesc: 'You don’t need to learn prompt engineering. Just say what you need.',
-    step1Title: 'Write as you normally speak',
-    step1Desc:
-      'Paste your raw idea with greetings or filler. PromptClaro cleans up the noise automatically.',
-    step2Title: 'Pick your profile & quick tweaks',
-    step2Desc:
-      'Choose General, Student, or Professional, pick your goal, and toggle precision rules.',
-    step3Title: 'Copy and paste into any AI',
-    step3Desc:
-      'Get a clean, structured instruction instantly, ready to use in any chat or AI assistant.',
-    demoKicker: 'Live demo',
-    demoTitle: 'Try it right here',
-    demoDesc:
-      'Type your request or load one of the examples below to see the transformation instantly.',
-    demoBarTitle: 'Write as you normally speak. Get a precise AI instruction.',
-    demoBarDesc:
-      'We remove greetings and filler, and organize your prompt so the AI gets it right the first time.',
-    profileLabel: 'Usage profile',
+    demoKicker: 'Local engine · 100% in your browser',
+    demoTitle: 'Build your clear prompt',
+    demoDesc: 'Type your raw request or load an example to see the result instantly inside the terminal.',
+    profileLabel: 'Profile',
     profGeneral: 'General',
     profStudent: 'Student',
     profPro: 'Professional',
-    panel1Title: 'Your request in plain language',
+    panel1Title: 'Your request',
     clearBtn: 'Clear',
     inputAria: 'Write what you want to ask the AI',
-    placeholder:
-      'Example: Hi, could you please help me summarize these notes about [topic] for my exam tomorrow? Thanks...',
-    autoUpdate: 'Updates automatically',
-    varsTitle: 'Detected variables (fill in the blanks)',
-    intentLabel: 'What do you need the AI to do?',
+    placeholder: 'Ex: Hi, could you please help me summarize these notes about [topic] for my exam tomorrow? Thanks...',
+    autoUpdate: 'Auto-updating',
+    varsTitle: 'Detected variables',
+    intentLabel: 'What do you need?',
     intSummarize: 'Summarize',
-    intExplain: 'Explain step by step',
-    intDraft: 'Draft email / text',
+    intExplain: 'Step by step',
+    intDraft: 'Draft',
     intAnalyze: 'Analyze / Compare',
-    intIdeas: 'Brainstorm ideas',
-    optsLabel: 'Quick precision settings',
-    opt1Title: 'Avoid making up facts',
-    opt1Desc: 'Tells the AI to admit when it doesn’t know.',
-    opt2Title: 'Get straight to the point',
-    opt2Desc: 'Saves reading time and unnecessary fluff.',
-    opt3Title: 'Ask for clear steps',
-    opt3Desc: 'Breaks the answer into logical steps.',
-    opt4Title: 'Use a table or list',
+    intIdeas: 'Ideas',
+    optsLabel: 'Precision rules',
+    opt1Title: 'Anti-hallucination',
+    opt1Desc: 'Admits unknowns; separates facts & assumptions.',
+    opt2Title: 'Zero fluff',
+    opt2Desc: 'No greetings, long intros, or sign-offs.',
+    opt3Title: 'Clear steps',
+    opt3Desc: 'Breaks answer into logical order.',
+    opt4Title: 'Table or list',
     opt4Desc: 'Easier to scan at a glance.',
-    panel2Title: 'Optimized prompt',
+    panel2Title: 'Optimized output',
     saveBtn: 'Save',
-    downloadBtn: 'Download .md',
+    downloadBtn: '.md',
     copyBtn: 'Copy prompt',
     copiedBtn: 'Copied!',
     loadBtn: 'Load',
     deleteBtn: 'Delete',
-    tabPrompt: 'Ready-to-copy prompt',
-    tabChanges: 'What improved',
+    tabPrompt: 'Terminal',
+    tabChanges: 'Changes',
     tabSaved: 'Saved',
-    savedHint: 'Stored only in this browser (localStorage)',
+    savedHint: 'Stored locally in this browser',
     exportBtn: 'Export JSON',
     importBtn: 'Import JSON',
     mReduction: 'Fluff removed',
-    mFinal: 'Final prompt (est.)',
-    mStatus: 'Clarity status',
-    metricNote:
-      '* Note: Token count is an approximate estimate (1 token ≈ 0.75 words or ~4 characters).',
-    exTitle: 'Ready-to-try examples',
-    exDesc:
-      'Click any card to load it into the demo and see how it transforms instantly.',
+    mFinal: 'Final size',
+    mStatus: 'Status',
+    metricNote: '* Approximate estimate (1 token ≈ 0.75 words).',
+    exTitle: 'Quick examples',
+    exDesc: 'Click any card to test it right now.',
     exTabPro: 'Professional',
     exTabStu: 'Student',
-    footerText:
-      'PromptClaro — 100% local, zero external dependencies. Your text never leaves your device.',
-    backTop: 'Back to top',
     wordSing: 'word',
     wordPlur: 'words',
-    estTokens: 'estimated tokens',
-    emptyOutput:
-      'Type a request on the left or pick one of the examples below to see your optimized prompt here.',
-    emptyChanges:
-      'Once you type something or pick an example, we will show which words were removed and which rules were added.',
-    emptySaved: 'No saved prompts yet. Click "Save" to build your local library.',
-    statusWaiting: 'Waiting for text',
-    statusBrief: 'Very brief (add more detail)',
-    statusClean: 'Very clean and clear!',
-    statusReady: 'Structured and ready',
-    toastLoaded: 'Example loaded and optimized',
-    toastCopied: 'Optimized prompt copied to clipboard',
-    toastWriteFirst: 'Type a request or pick an example first',
-    toastCopyFail: 'Could not copy automatically',
-    toastSaved: 'Prompt saved locally',
-    toastDownloaded: 'Prompt downloaded as .md',
-    toastDeleted: 'Prompt deleted',
-    toastExported: 'Library exported as JSON',
-    toastEmptyExport: 'No saved prompts to export',
-    toastInvalidJson: 'Invalid JSON file or no valid prompts found',
-    toastCleared: 'Input cleared',
+    estTokens: 'est. tokens',
+    emptyOutput: '// Type a request on the left or click an example below to generate your prompt here.',
+    emptyChanges: 'Type something or pick an example to see removed filler and enabled rules.',
+    emptySaved: 'No saved prompts yet. Click "Save" to build your library.',
+    statusWaiting: 'Waiting',
+    statusBrief: 'Very brief',
+    statusClean: 'Very clean',
+    statusReady: 'Ready',
+    toastLoaded: 'Example loaded',
+    toastCopied: 'Prompt copied!',
+    toastWriteFirst: 'Type a request first',
+    toastCopyFail: 'Copy failed',
+    toastSaved: 'Saved locally',
+    toastDownloaded: 'Downloaded as .md',
+    toastDeleted: 'Deleted',
+    toastExported: 'Exported as JSON',
+    toastEmptyExport: 'No prompts to export',
+    toastInvalidJson: 'Invalid JSON file',
+    toastCleared: 'Cleared',
     blockRole: 'ROLE',
     blockGoal: 'GOAL',
     blockContext: 'CONTEXT / REQUEST',
     blockRules: 'RULES',
     blockFormat: 'OUTPUT FORMAT',
-    ruleNoHall:
-      '- Do not invent facts, numbers, or sources. If information is missing to answer well, state it clearly.',
-    impNoHall: 'Anti-hallucination rule added (reduces made-up facts and errors).',
-    ruleDirect: '- Get straight to the point: omit greetings, long intros, and sign-offs.',
-    impDirect: 'Directness rule added (saves tokens and reading time).',
-    ruleSteps: '- Explain the reasoning or solution in clear, numbered steps.',
-    impSteps: 'Step-by-step structure for easier understanding.',
+    ruleNoHall: '- Do not invent facts, numbers, or sources. Separate confirmed facts from assumptions. If info is missing, state it.',
+    impNoHall: 'Anti-hallucination and fact/assumption separation rule.',
+    ruleDirect: '- Zero fluff: omit greetings, long intros, and sign-offs.',
+    impDirect: 'Zero-fluff rule (saves tokens and reading time).',
+    ruleSteps: '- Explain the answer in clear, numbered steps.',
+    impSteps: 'Step-by-step structure.',
     ruleFallback: '- Respond clearly and accurately in English.',
-    fmtDefault:
-      'Respond in short, clear paragraphs, using bold only to highlight the most important points.',
-    fmtTable:
-      'Present a brief comparison table and a final conclusion in 2 or 3 bullet points.',
-    impTable: 'Comparison table format to spot differences at a glance.',
-    fmtList: 'Use a clear, direct bulleted list (or a table if comparing multiple items).',
-    impList: 'List/table format for faster reading.',
-    ch1Title: '1. Structured into clear blocks',
-    ch1Desc:
-      'Separating Role, Goal, Context, Rules, and Output Format prevents the AI from mixing instructions or going off track.',
-    ch2Title: '2. Filler words and politeness removed',
-    ch2Desc:
-      'AIs do not need greetings or filler to perform better; removing them makes the instruction more direct.',
-    ch2CleanTitle: '2. Your text was already concise',
-    ch2CleanDesc: 'We did not find unnecessary greetings or filler words to remove.',
-    ch3Title: '3. Precision rules enabled',
+    fmtDefault: 'Short, clear paragraphs using bold only for essentials.',
+    fmtTable: 'Present a brief comparison table and a 2-3 bullet conclusion.',
+    impTable: 'Comparison table format.',
+    fmtList: 'Clear, direct bulleted list.',
+    impList: 'Scannable list format.',
+    ch1Title: '1. Structured in clear blocks',
+    ch1Desc: 'Separating Role, Goal, Context, Rules, and Format avoids vague answers.',
+    ch2Title: '2. Filler removed',
+    ch2Desc: 'AIs do not need politeness to perform better.',
+    ch2CleanTitle: '2. Already concise',
+    ch2CleanDesc: 'No unnecessary greetings or filler found.',
+    ch3Title: '3. Active rules',
     roles: {
-      general:
-        'You are a clear, practical, and direct assistant who explains things in plain, easy-to-understand English.',
-      estudiantil:
-        'You are a patient and clear academic tutor. You adapt explanations for better studying using easy-to-remember examples.',
-      profesional:
-        'You are a results-oriented professional consultant. You write clearly, precisely, and with an appropriate business tone.',
+      general: 'You are a clear, practical, and direct assistant explaining in plain English.',
+      estudiantil: 'You are a clear academic tutor. Adapt explanations for studying with concrete examples.',
+      profesional: 'You are a results-oriented professional consultant. Write precisely in a business tone.',
     },
     intents: {
-      resumir: 'Summarize and extract the main ideas without losing important information.',
-      explicar: 'Explain the topic clearly, comprehensibly, and step by step.',
-      redactar:
-        'Draft a clear, natural, well-structured text or email ready to send or use.',
-      analizar:
-        'Analyze the information, compare key points, and highlight pros, risks, or conclusions.',
-      ideas: 'Suggest practical, concrete, and easy-to-apply ideas.',
+      resumir: 'Summarize and extract main ideas without losing key details.',
+      explicar: 'Explain the topic clearly step by step.',
+      redactar: 'Draft a clear, natural text or email ready to send.',
+      analizar: 'Analyze, compare key points, and highlight pros, risks, or conclusions.',
+      ideas: 'Propose practical, concrete, actionable ideas.',
     },
     fillerPhrases: [
       /^\s*(hi|hello|hey|good morning|good afternoon|good evening|greetings)[,!.\s]*/gi,
@@ -548,55 +325,436 @@ const I18N = {
     examples: {
       profesional: [
         {
-          title: 'Sensitive client email',
-          tag: 'Drafting',
+          title: 'Client email',
+          tag: 'Draft',
           intent: 'redactar',
-          text: 'Hi good afternoon, could you please help me write an email to [client] because their order will be delayed by [days] due to a supplier issue? Thanks in advance.',
+          text: 'Hi, could you please help me write an email to [client] because delivery is delayed by [days] due to a supplier issue? Thanks in advance.',
         },
         {
-          title: 'Quick meeting notes',
+          title: 'Meeting summary',
           tag: 'Summary',
           intent: 'resumir',
-          text: 'Hello, please summarize these work meeting notes into key points, decisions made, and owners before Friday: [paste your notes here].',
+          text: 'Hello, please summarize these meeting notes into key points, decisions, and owners before Friday: [notes].',
         },
         {
-          title: 'Compare two proposals',
+          title: 'Compare quotes',
           tag: 'Analysis',
           intent: 'analizar',
-          text: 'Could you help me compare two quotes to redesign my website? One is cheaper but takes two months, the other is pricier but includes support and ships in 3 weeks. Thanks.',
+          text: 'Could you help me compare two website quotes? One cheap in 2 months, one pricier with support in 3 weeks. Thanks.',
         },
         {
-          title: 'Low-cost marketing ideas',
+          title: 'Get clients',
           tag: 'Ideas',
           intent: 'ideas',
-          text: 'Good morning, I need ideas to get more clients for my small [industry] business without spending much on ads. Can you give me some suggestions?',
+          text: 'Good morning, I need ideas to get clients for my [industry] business with low ad budget.',
         },
       ],
       estudiantil: [
         {
-          title: 'Summarize class notes',
+          title: 'Class notes',
           tag: 'Summary',
           intent: 'resumir',
-          text: 'Hi! Could you please summarize these notes for my exam tomorrow because it is way too much text: [paste your notes here].',
+          text: 'Hi! Please summarize these notes for my exam tomorrow: [notes].',
         },
         {
-          title: 'Understand a hard topic',
-          tag: 'Explanation',
+          title: 'Hard topic',
+          tag: 'Explain',
           intent: 'explicar',
-          text: 'Hey, sorry to bother you but I do not understand what [topic] is. Could you explain it simply as if I had never seen it in class?',
+          text: 'Hey, sorry to bother you, I do not understand [topic]. Explain it simply from scratch?',
         },
         {
-          title: 'Exam practice quiz',
+          title: 'Practice quiz',
           tag: 'Practice',
           intent: 'ideas',
-          text: 'Hi, I want to practice for a [subject] exam. Could you make 5 multiple-choice questions with explained answers at the end? Thank you.',
+          text: 'Hi, make 5 multiple-choice questions with explained answers for my [subject] exam. Thank you.',
         },
         {
-          title: 'Review my essay paragraph',
+          title: 'Review paragraph',
           tag: 'Analysis',
           intent: 'analizar',
-          text: 'Can you help me check if this paragraph is clear, has errors, or sounds repetitive? Tell me how to improve it without changing my idea: [paste your text here].',
+          text: 'Can you review if this paragraph is clear or repetitive without changing my idea?: [text].',
         },
+      ],
+    },
+  },
+  pt: {
+    demoKicker: 'Motor local · 100% no seu navegador',
+    demoTitle: 'Crie seu prompt claro',
+    demoDesc: 'Escreva seu pedido ou carregue um exemplo para ver o resultado no terminal.',
+    profileLabel: 'Perfil',
+    profGeneral: 'Geral',
+    profStudent: 'Estudante',
+    profPro: 'Profissional',
+    panel1Title: 'Seu pedido',
+    clearBtn: 'Limpar',
+    inputAria: 'Escreva o que deseja pedir à IA',
+    placeholder: 'Ex: Olá, poderia me ajudar por favor a resumir estas notas sobre [tema]? Obrigado...',
+    autoUpdate: 'Atualização automática',
+    varsTitle: 'Variáveis detectadas',
+    intentLabel: 'O que você precisa?',
+    intSummarize: 'Resumir',
+    intExplain: 'Passo a passo',
+    intDraft: 'Redigir',
+    intAnalyze: 'Analisar / Comparar',
+    intIdeas: 'Ideias',
+    optsLabel: 'Regras de precisão',
+    opt1Title: 'Anti-alucinação',
+    opt1Desc: 'Admite se não souber; separa fatos e suposições.',
+    opt2Title: 'Zero enrolação',
+    opt2Desc: 'Sem saudações ou despedidas.',
+    opt3Title: 'Passos claros',
+    opt3Desc: 'Divide a resposta em ordem lógica.',
+    opt4Title: 'Tabela ou lista',
+    opt4Desc: 'Mais fácil de ler.',
+    panel2Title: 'Saída otimizada',
+    saveBtn: 'Salvar',
+    downloadBtn: '.md',
+    copyBtn: 'Copiar prompt',
+    copiedBtn: 'Copiado!',
+    loadBtn: 'Carregar',
+    deleteBtn: 'Apagar',
+    tabPrompt: 'Terminal',
+    tabChanges: 'Melhorias',
+    tabSaved: 'Salvos',
+    savedHint: 'Salvo apenas neste navegador',
+    exportBtn: 'Exportar JSON',
+    importBtn: 'Importar JSON',
+    mReduction: 'Excesso removido',
+    mFinal: 'Tamanho final',
+    mStatus: 'Status',
+    metricNote: '* Estimativa aproximada (1 token ≈ 0,75 palavras).',
+    exTitle: 'Exemplos rápidos',
+    exDesc: 'Clique para testar agora.',
+    exTabPro: 'Profissional',
+    exTabStu: 'Estudante',
+    wordSing: 'palavra',
+    wordPlur: 'palavras',
+    estTokens: 'tokens est.',
+    emptyOutput: '// Escreva um pedido à esquerda ou clique em um exemplo abaixo.',
+    emptyChanges: 'Escreva algo para ver o excesso removido e as regras ativadas.',
+    emptySaved: 'Nenhum prompt salvo ainda.',
+    statusWaiting: 'Aguardando',
+    statusBrief: 'Muito breve',
+    statusClean: 'Muito limpo',
+    statusReady: 'Pronto',
+    toastLoaded: 'Exemplo carregado',
+    toastCopied: 'Prompt copiado!',
+    toastWriteFirst: 'Escreva um pedido primeiro',
+    toastCopyFail: 'Falha ao copiar',
+    toastSaved: 'Salvo localmente',
+    toastDownloaded: 'Baixado como .md',
+    toastDeleted: 'Apagado',
+    toastExported: 'Exportado em JSON',
+    toastEmptyExport: 'Nada para exportar',
+    toastInvalidJson: 'JSON inválido',
+    toastCleared: 'Limpo',
+    blockRole: 'PAPEL',
+    blockGoal: 'OBJETIVO',
+    blockContext: 'CONTEXTO / PEDIDO',
+    blockRules: 'REGRAS',
+    blockFormat: 'FORMATO DE SAÍDA',
+    ruleNoHall: '- Não invente dados ou fontes. Separe fatos de suposições. Se faltar informação, diga.',
+    impNoHall: 'Regra anti-alucinação e separação de fatos/suposições.',
+    ruleDirect: '- Zero enrolação: omita saudações e despedidas.',
+    impDirect: 'Regra direta (economiza tokens).',
+    ruleSteps: '- Explique em passos claros e numerados.',
+    impSteps: 'Estrutura passo a passo.',
+    ruleFallback: '- Responda com clareza em português.',
+    fmtDefault: 'Parágrafos curtos e diretos.',
+    fmtTable: 'Tabela comparativa breve e conclusão em 2-3 pontos.',
+    impTable: 'Formato de tabela.',
+    fmtList: 'Lista com marcadores diretos.',
+    impList: 'Formato de lista.',
+    ch1Title: '1. Estrutura em blocos',
+    ch1Desc: 'Separar Papel, Objetivo, Contexto, Regras e Formato evita respostas vagas.',
+    ch2Title: '2. Excesso removido',
+    ch2Desc: 'IAs não precisam de saudações para render melhor.',
+    ch2CleanTitle: '2. Texto já direto',
+    ch2CleanDesc: 'Nenhuma saudação desnecessária encontrada.',
+    ch3Title: '3. Regras ativadas',
+    roles: {
+      general: 'Você é um assistente claro, prático e direto.',
+      estudiantil: 'Você é um tutor acadêmico claro com exemplos práticos.',
+      profesional: 'Você é um consultor profissional objetivo.',
+    },
+    intents: {
+      resumir: 'Resumir e extrair ideias principais.',
+      explicar: 'Explicar passo a passo de forma simples.',
+      redactar: 'Redigir texto claro pronto para envio.',
+      analizar: 'Analisar e comparar pontos-chave.',
+      ideas: 'Propor ideias práticas e aplicáveis.',
+    },
+    fillerPhrases: [
+      /^\s*(olá|oi|bom dia|boa tarde|boa noite)[,!.\s]*/gi,
+      /\b(por favor|obrigado|obrigada|muito obrigado|desde já agradeço)\b[,!.\s]*/gi,
+      /\b(poderia me ajudar a|pode me ajudar a|eu gostaria que)\b/gi,
+    ],
+    examples: {
+      profesional: [
+        { title: 'E-mail a cliente', tag: 'Redação', intent: 'redactar', text: 'Olá, poderia me ajudar a escrever um e-mail para [cliente] sobre atraso de [dias]? Obrigado.' },
+        { title: 'Ata de reunião', tag: 'Resumo', intent: 'resumir', text: 'Por favor resuma estas notas em pontos-chave e responsáveis: [notas].' },
+        { title: 'Comparar propostas', tag: 'Análise', intent: 'analizar', text: 'Compare dois orçamentos de site: um barato em 2 meses e outro com suporte em 3 semanas.' },
+        { title: 'Captar clientes', tag: 'Ideias', intent: 'ideas', text: 'Preciso de ideias para conseguir clientes em [setor] com pouco orçamento.' },
+      ],
+      estudiantil: [
+        { title: 'Resumo de notas', tag: 'Resumo', intent: 'resumir', text: 'Oi! Resuma estas notas para minha prova de amanhã: [notas].' },
+        { title: 'Tema difícil', tag: 'Explicar', intent: 'explicar', text: 'Explique [tema] de forma simples desde o zero.' },
+        { title: 'Simulado', tag: 'Prática', intent: 'ideas', text: 'Crie 5 perguntas de múltipla escolha sobre [matéria] com gabarito explicado.' },
+        { title: 'Revisar texto', tag: 'Análise', intent: 'analizar', text: 'Revise se este parágrafo está claro sem mudar minha ideia: [texto].' },
+      ],
+    },
+  },
+  fr: {
+    demoKicker: 'Moteur local · 100% dans votre navigateur',
+    demoTitle: 'Créez votre prompt clair',
+    demoDesc: 'Saisissez votre demande ou chargez un exemple pour voir le résultat dans le terminal.',
+    profileLabel: 'Profil',
+    profGeneral: 'Général',
+    profStudent: 'Étudiant',
+    profPro: 'Professionnel',
+    panel1Title: 'Votre demande',
+    clearBtn: 'Effacer',
+    inputAria: 'Écrivez ce que vous voulez demander à l’IA',
+    placeholder: 'Ex: Bonjour, pourriez-vous m’aider à résumer ces notes sur [sujet] ? Merci...',
+    autoUpdate: 'Mise à jour auto',
+    varsTitle: 'Variables détectées',
+    intentLabel: 'Que voulez-vous ?',
+    intSummarize: 'Résumer',
+    intExplain: 'Étape par étape',
+    intDraft: 'Rédiger',
+    intAnalyze: 'Analyser / Comparer',
+    intIdeas: 'Idées',
+    optsLabel: 'Règles de précision',
+    opt1Title: 'Anti-hallucination',
+    opt1Desc: 'Admet si inconnu ; sépare faits et hypothèses.',
+    opt2Title: 'Zéro blabla',
+    opt2Desc: 'Sans salutations ni formules inutiles.',
+    opt3Title: 'Étapes claires',
+    opt3Desc: 'Réponse structurée et logique.',
+    opt4Title: 'Tableau ou liste',
+    opt4Desc: 'Lecture rapide.',
+    panel2Title: 'Sortie optimisée',
+    saveBtn: 'Enregistrer',
+    downloadBtn: '.md',
+    copyBtn: 'Copier le prompt',
+    copiedBtn: 'Copié !',
+    loadBtn: 'Charger',
+    deleteBtn: 'Supprimer',
+    tabPrompt: 'Terminal',
+    tabChanges: 'Améliorations',
+    tabSaved: 'Enregistrés',
+    savedHint: 'Stocké localement dans ce navigateur',
+    exportBtn: 'Exporter JSON',
+    importBtn: 'Importer JSON',
+    mReduction: 'Superflu retiré',
+    mFinal: 'Taille finale',
+    mStatus: 'Statut',
+    metricNote: '* Estimation approximative (1 token ≈ 0,75 mot).',
+    exTitle: 'Exemples rapides',
+    exDesc: 'Cliquez pour tester maintenant.',
+    exTabPro: 'Professionnel',
+    exTabStu: 'Étudiant',
+    wordSing: 'mot',
+    wordPlur: 'mots',
+    estTokens: 'tokens est.',
+    emptyOutput: '// Écrivez une demande à gauche ou cliquez sur un exemple ci-dessous.',
+    emptyChanges: 'Écrivez un texte pour voir les mots retirés et les règles activées.',
+    emptySaved: 'Aucun prompt enregistré.',
+    statusWaiting: 'En attente',
+    statusBrief: 'Très bref',
+    statusClean: 'Très clair',
+    statusReady: 'Prêt',
+    toastLoaded: 'Exemple chargé',
+    toastCopied: 'Prompt copié !',
+    toastWriteFirst: 'Écrivez une demande d’abord',
+    toastCopyFail: 'Échec de copie',
+    toastSaved: 'Enregistré localement',
+    toastDownloaded: 'Téléchargé en .md',
+    toastDeleted: 'Supprimé',
+    toastExported: 'Exporté en JSON',
+    toastEmptyExport: 'Rien à exporter',
+    toastInvalidJson: 'JSON invalide',
+    toastCleared: 'Effacé',
+    blockRole: 'RÔLE',
+    blockGoal: 'OBJECTIF',
+    blockContext: 'CONTEXTE / DEMANDE',
+    blockRules: 'RÈGLES',
+    blockFormat: 'FORMAT DE SORTIE',
+    ruleNoHall: '- N’inventez pas de faits ni de sources. Séparez les faits des hypothèses.',
+    impNoHall: 'Règle anti-hallucination.',
+    ruleDirect: '- Zéro blabla : omettez salutations et conclusions longues.',
+    impDirect: 'Règle directe (économie de tokens).',
+    ruleSteps: '- Expliquez en étapes claires et numérotées.',
+    impSteps: 'Structure étape par étape.',
+    ruleFallback: '- Répondez clairement en français.',
+    fmtDefault: 'Paragraphes courts et clairs.',
+    fmtTable: 'Tableau comparatif bref et conclusion en 2-3 points.',
+    impTable: 'Format tableau.',
+    fmtList: 'Liste à puces concise.',
+    impList: 'Format liste.',
+    ch1Title: '1. Structure en blocs',
+    ch1Desc: 'Séparer Rôle, Objectif, Contexte, Règles et Format évite le flou.',
+    ch2Title: '2. Superflu retiré',
+    ch2Desc: 'L’IA n’a pas besoin de politesses.',
+    ch2CleanTitle: '2. Texte déjà direct',
+    ch2CleanDesc: 'Aucune formule inutile trouvée.',
+    ch3Title: '3. Règles activées',
+    roles: {
+      general: 'Tu es un assistant clair, pratique et direct.',
+      estudiantil: 'Tu es un tuteur pédagogique clair avec des exemples simples.',
+      profesional: 'Tu es un consultant professionnel orienté résultats.',
+    },
+    intents: {
+      resumir: 'Résumer les idées clés.',
+      explicar: 'Expliquer étape par étape.',
+      redactar: 'Rédiger un texte clair prêt à l’envoi.',
+      analizar: 'Analyser et comparer les points clés.',
+      ideas: 'Proposer des idées concrètes.',
+    },
+    fillerPhrases: [
+      /^\s*(bonjour|bonsoir|salut|coucou)[,!.\s]*/gi,
+      /\b(s'il vous plaît|s'il te plaît|merci d'avance|merci beaucoup|merci)\b[,!.\s]*/gi,
+      /\b(pourriez-vous m'aider à|peux-tu m'aider à|j'aimerais que)\b/gi,
+    ],
+    examples: {
+      profesional: [
+        { title: 'E-mail client', tag: 'Rédaction', intent: 'redactar', text: 'Bonjour, aidez-moi à écrire un e-mail à [client] pour un retard de [jours]. Merci.' },
+        { title: 'Compte-rendu', tag: 'Résumé', intent: 'resumir', text: 'Résumez ces notes de réunion en points clés et responsables : [notes].' },
+        { title: 'Comparer devis', tag: 'Analyse', intent: 'analizar', text: 'Comparez deux devis web : un abordable en 2 mois, un autre avec support en 3 semaines.' },
+        { title: 'Trouver clients', tag: 'Idées', intent: 'ideas', text: 'Idées pour trouver des clients en [secteur] avec un petit budget.' },
+      ],
+      estudiantil: [
+        { title: 'Résumé de cours', tag: 'Résumé', intent: 'resumir', text: 'Salut ! Résume ces notes pour mon examen de demain : [notes].' },
+        { title: 'Sujet complexe', tag: 'Expliquer', intent: 'explicar', text: 'Explique [sujet] simplement depuis le début.' },
+        { title: 'Quiz examen', tag: 'Pratique', intent: 'ideas', text: 'Crée 5 QCM avec corrections expliquées sur [matière].' },
+        { title: 'Corriger texte', tag: 'Analyse', intent: 'analizar', text: 'Vérifie si ce paragraphe est clair sans changer mon idée : [texte].' },
+      ],
+    },
+  },
+  ca: {
+    demoKicker: 'Motor local · 100% al teu navegador',
+    demoTitle: 'Crea el teu prompt clar',
+    demoDesc: 'Escriu la teva petició o carrega un exemple per veure el resultat al terminal.',
+    profileLabel: 'Perfil',
+    profGeneral: 'General',
+    profStudent: 'Estudiant',
+    profPro: 'Professional',
+    panel1Title: 'La teva petició',
+    clearBtn: 'Netejar',
+    inputAria: 'Escriu el que vols demanar a la IA',
+    placeholder: 'Ex: Hola, em podries ajudar si us plau a resumir aquests apunts de [tema]? Gràcies...',
+    autoUpdate: 'Actualització automàtica',
+    varsTitle: 'Variables detectades',
+    intentLabel: 'Què necessites?',
+    intSummarize: 'Resumir',
+    intExplain: 'Pas a pas',
+    intDraft: 'Redactar',
+    intAnalyze: 'Analitzar / Comparar',
+    intIdeas: 'Idees',
+    optsLabel: 'Regles de precisió',
+    opt1Title: 'Anti-al·lucinació',
+    opt1Desc: 'Admet si no sap algo; separa fets i supòsits.',
+    opt2Title: 'Zero farciment',
+    opt2Desc: 'Sense salutacions ni comiats.',
+    opt3Title: 'Passos clars',
+    opt3Desc: 'Resposta ordenada i lògica.',
+    opt4Title: 'Taula o llista',
+    opt4Desc: 'Lectura ràpida.',
+    panel2Title: 'Sortida optimitzada',
+    saveBtn: 'Desar',
+    downloadBtn: '.md',
+    copyBtn: 'Copiar prompt',
+    copiedBtn: 'Copiat!',
+    loadBtn: 'Carregar',
+    deleteBtn: 'Esborrar',
+    tabPrompt: 'Terminal',
+    tabChanges: 'Millores',
+    tabSaved: 'Desats',
+    savedHint: 'Desat només en aquest navegador',
+    exportBtn: 'Exportar JSON',
+    importBtn: 'Importar JSON',
+    mReduction: 'Farciment tret',
+    mFinal: 'Mida final',
+    mStatus: 'Estat',
+    metricNote: '* Estimació aproximada (1 token ≈ 0,75 paraules).',
+    exTitle: 'Exemples ràpids',
+    exDesc: 'Prem per provar-ho ara mateix.',
+    exTabPro: 'Professional',
+    exTabStu: 'Estudiant',
+    wordSing: 'paraula',
+    wordPlur: 'paraules',
+    estTokens: 'tokens est.',
+    emptyOutput: '// Escriu una petició a l’esquerra o prem un exemple a sota.',
+    emptyChanges: 'Escriu alguna cosa per veure què s’ha netejat i quines regles s’han activat.',
+    emptySaved: 'Encara no tens prompts desats.',
+    statusWaiting: 'Esperant',
+    statusBrief: 'Molt breu',
+    statusClean: 'Molt net',
+    statusReady: 'Llest',
+    toastLoaded: 'Exemple carregat',
+    toastCopied: 'Prompt copiat!',
+    toastWriteFirst: 'Escriu una petició primer',
+    toastCopyFail: 'No s’ha pogut copiar',
+    toastSaved: 'Desat en local',
+    toastDownloaded: 'Descarregat com .md',
+    toastDeleted: 'Esborrat',
+    toastExported: 'Exportat en JSON',
+    toastEmptyExport: 'Res per exportar',
+    toastInvalidJson: 'JSON no vàlid',
+    toastCleared: 'Netejat',
+    blockRole: 'ROL',
+    blockGoal: 'OBJECTIU',
+    blockContext: 'CONTEXT / PETICIÓ',
+    blockRules: 'REGLES',
+    blockFormat: 'FORMAT DE SORTIDA',
+    ruleNoHall: '- No inventis dades ni fonts. Separa fets de supòsits. Si falta informació, digues-ho.',
+    impNoHall: 'Regla anti-al·lucinació.',
+    ruleDirect: '- Zero farciment: omet salutacions i comiats.',
+    impDirect: 'Regla directa (estalvia tokens).',
+    ruleSteps: '- Explica en passos clars i numerats.',
+    impSteps: 'Estructura pas a pas.',
+    ruleFallback: '- Respon amb claredat en català.',
+    fmtDefault: 'Paràgrafs curts i clars.',
+    fmtTable: 'Taula comparativa breu i conclusió en 2-3 punts.',
+    impTable: 'Format de taula.',
+    fmtList: 'Llista amb vinyetes directes.',
+    impList: 'Format de llista.',
+    ch1Title: '1. Estructura en blocs',
+    ch1Desc: 'Separar Rol, Objectiu, Context, Regles i Format evita ambigüitats.',
+    ch2Title: '2. Farciment eliminat',
+    ch2Desc: 'Les IAs no necessiten salutacions.',
+    ch2CleanTitle: '2. Text ja directe',
+    ch2CleanDesc: 'No s’han trobat salutacions innecessàries.',
+    ch3Title: '3. Regles activades',
+    roles: {
+      general: 'Ets un assistent clar, pràctic i directe.',
+      estudiantil: 'Ets un tutor acadèmic clar amb exemples concrets.',
+      profesional: 'Ets un consultor professional orientat a resultats.',
+    },
+    intents: {
+      resumir: 'Resumir idees principals.',
+      explicar: 'Explicar pas a pas.',
+      redactar: 'Redactar un text clar llest per enviar.',
+      analizar: 'Analitzar i comparar punts clau.',
+      ideas: 'Proposar idees pràctiques.',
+    },
+    fillerPhrases: [
+      /^\s*(hola|bon dia|bona tarda|bona nit)[,!.\s]*/gi,
+      /\b(si us plau|gràcies|moltes gràcies|gràcies per avançat)\b[,!.\s]*/gi,
+      /\b(em podries ajudar a|em pots ajudar a|m'agradaria que)\b/gi,
+    ],
+    examples: {
+      profesional: [
+        { title: 'Correu a client', tag: 'Redacció', intent: 'redactar', text: 'Hola, escriu un correu a [client] per un retard de [dies]. Gràcies.' },
+        { title: 'Acta de reunió', tag: 'Resum', intent: 'resumir', text: 'Resumeix aquestes notes en punts clau i responsables: [notes].' },
+        { title: 'Comparar pressupostos', tag: 'Anàlisi', intent: 'analizar', text: 'Compara dos pressupostos web: un barat en 2 mesos i un amb suport en 3 setmanes.' },
+        { title: 'Captar clients', tag: 'Idees', intent: 'ideas', text: 'Idees per aconseguir clients en [sector] amb poc pressupost.' },
+      ],
+      estudiantil: [
+        { title: 'Resum d’apunts', tag: 'Resum', intent: 'resumir', text: 'Hola! Resumeix aquests apunts per a l’examen de demà: [apunts].' },
+        { title: 'Tema difícil', tag: 'Explicar', intent: 'explicar', text: 'Explica [tema] senzill des de zero.' },
+        { title: 'Test d’examen', tag: 'Pràctica', intent: 'ideas', text: 'Fes 5 preguntes tipus test amb respostes explicades sobre [assignatura].' },
+        { title: 'Revisar text', tag: 'Anàlisi', intent: 'analizar', text: 'Revisa si aquest paràgraf s’entén bé sense canviar la idea: [text].' },
       ],
     },
   },
@@ -647,36 +805,17 @@ const safeStorage = {
 };
 
 // =========================================================================
-// MAIN APP COMPONENT
+// MAIN GENERATOR COMPONENT
 // =========================================================================
 export default function PromptClaroApp() {
-  const [lang, setLang] = useState<'es' | 'en'>(() => {
-    const saved = safeStorage.get(LANG_KEY);
-    if (saved === 'es' || saved === 'en') return saved;
-    return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en')
-      ? 'en'
-      : 'es';
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = safeStorage.get(LANG_KEY) as Lang | null;
+    if (saved && saved in I18N) return saved;
+    return 'es';
   });
 
-  const [darkMode, setDarkMode] = useState(() => safeStorage.get(THEME_KEY) === 'dark');
-
-  const [a11yOpen, setA11yOpen] = useState(false);
-  const [a11y, setA11y] = useState(() => {
-    try {
-      const parsed = JSON.parse(safeStorage.get(A11Y_KEY, '{}') || '{}');
-      return {
-        highContrast: !!parsed.highContrast,
-        fontSize: parsed.fontSize || 'normal',
-        dyslexia: !!parsed.dyslexia,
-        reduceMotion: !!parsed.reduceMotion,
-      };
-    } catch {
-      return { highContrast: false, fontSize: 'normal', dyslexia: false, reduceMotion: false };
-    }
-  });
-
-  const [profile, setProfile] = useState<'general' | 'estudiantil' | 'profesional' | 'dev' | 'imagen'>('general');
-  const [intent, setIntent] = useState<'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'>('resumir');
+  const [profile, setProfile] = useState<Profile>('general');
+  const [intent, setIntent] = useState<Intent>('resumir');
   const [inputText, setInputText] = useState('');
   const [vars, setVars] = useState<Record<string, string>>({});
   const [opts, setOpts] = useState({
@@ -684,26 +823,14 @@ export default function PromptClaroApp() {
     direct: true,
     steps: false,
     tableList: true,
-    askMissing: true,
-    suggestLibs: true,
-    easyLang: true,
-    examples: false,
-    actionable: true,
-    shortAnswer: false,
-    reliableSources: true,
-    verifyFirst: true,
-    separateFacts: true,
-    noSycophancy: true,
   });
 
   const [activeTab, setActiveTab] = useState<'prompt' | 'changes' | 'saved'>('prompt');
   const [exampleTab, setExampleTab] = useState<'profesional' | 'estudiantil'>('profesional');
   const [copied, setCopied] = useState(false);
-  const [outputFlash, setOutputFlash] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [srAnnouncement, setSrAnnouncement] = useState('');
 
-  const [savedPrompts, setSavedPrompts] = useState<any[]>(() => {
+  const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>(() => {
     try {
       const parsed = JSON.parse(safeStorage.get(STORAGE_KEY, '[]') || '[]');
       return Array.isArray(parsed) ? parsed : [];
@@ -715,71 +842,39 @@ export default function PromptClaroApp() {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const t = useCallback((key: string): string => {
-    const dict = I18N[lang] as Record<string, any>;
-    const fallback = I18N.es as Record<string, any>;
-    return dict?.[key] ?? fallback[key] ?? key;
+  const t = useCallback(
+    (key: string): string => I18N[lang]?.[key] ?? I18N.es[key] ?? key,
+    [lang]
+  );
+
+  // Sincroniza si el selector de idioma de FlashcodeLanding actualiza <html lang>
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const docLang = document.documentElement.lang?.slice(0, 2) as Lang;
+      if (docLang && docLang in I18N && docLang !== lang) {
+        setLang(docLang);
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    return () => observer.disconnect();
   }, [lang]);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.title = I18N[lang].pageTitle;
-    safeStorage.set(LANG_KEY, lang);
-  }, [lang]);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    safeStorage.set(THEME_KEY, darkMode ? 'dark' : 'light');
-  }, [darkMode]);
-
-  useEffect(() => {
-    safeStorage.set(A11Y_KEY, JSON.stringify(a11y));
-  }, [a11y]);
 
   useEffect(() => {
     safeStorage.set(STORAGE_KEY, JSON.stringify(savedPrompts));
   }, [savedPrompts]);
 
-  // Limpieza de timers al desmontar
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     };
   }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
-    setSrAnnouncement(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2400);
   }, []);
-
-  const triggerFlash = useCallback(() => {
-    if (a11y.reduceMotion) return;
-    setOutputFlash(false);
-    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-    requestAnimationFrame(() => {
-      setOutputFlash(true);
-      flashTimerRef.current = setTimeout(() => setOutputFlash(false), 550);
-    });
-  }, [a11y.reduceMotion]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && a11yOpen) {
-        setA11yOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [a11yOpen]);
 
   const detectedVars = useMemo(() => {
     const matches = inputText.match(/\[([^\[\]]+)\]/g) || [];
@@ -808,7 +903,7 @@ export default function PromptClaroApp() {
     let cleaned = inputText.trim();
     const removedSet = new Set<string>();
 
-    for (const regex of I18N[lang].fillerPhrases) {
+    for (const regex of I18N[lang].fillerPhrases as RegExp[]) {
       regex.lastIndex = 0;
       const matches = cleaned.match(regex);
       if (matches) {
@@ -854,54 +949,6 @@ export default function PromptClaroApp() {
       rules.push(t('ruleSteps'));
       addedImprovements.push(t('impSteps'));
     }
-    if (opts.askMissing) {
-      rules.push(t('ruleAskMissing'));
-      addedImprovements.push(t('impAskMissing'));
-    }
-    if (opts.suggestLibs) {
-      rules.push(t('ruleSuggestLibs'));
-      addedImprovements.push(t('impSuggestLibs'));
-    }
-    if (opts.easyLang) {
-      rules.push(t('ruleEasyLang'));
-      addedImprovements.push(t('impEasyLang'));
-    }
-    if (opts.examples) {
-      rules.push(t('ruleExamples'));
-      addedImprovements.push(t('impExamples'));
-    }
-    if (opts.actionable) {
-      rules.push(t('ruleActionable'));
-      addedImprovements.push(t('impActionable'));
-    }
-    if (opts.shortAnswer) {
-      rules.push(t('ruleShortAnswer'));
-      addedImprovements.push(t('impShortAnswer'));
-    }
-    if (opts.reliableSources) {
-      rules.push(t('ruleSources'));
-      addedImprovements.push(t('impSources'));
-    }
-    if (opts.verifyFirst) {
-      rules.push(t('ruleVerify'));
-      addedImprovements.push(t('impVerify'));
-    }
-    if (opts.separateFacts) {
-      rules.push(t('ruleFacts'));
-      addedImprovements.push(t('impFacts'));
-    }
-    if (opts.noSycophancy) {
-      rules.push(t('ruleSyc'));
-      addedImprovements.push(t('impSyc'));
-    }
-    if (opts.askMissing) {
-      rules.push(t('ruleAskMissing'));
-      addedImprovements.push(t('impAskMissing'));
-    }
-    if (opts.suggestLibs && (profile === 'dev' || profile === 'imagen' || opts.suggestLibs)) {
-      rules.push(t('ruleSuggestLibs'));
-      addedImprovements.push(t('impSuggestLibs'));
-    }
     if (!rules.length) rules.push(t('ruleFallback'));
 
     let formatText = t('fmtDefault');
@@ -916,21 +963,17 @@ export default function PromptClaroApp() {
     }
 
     const finalPrompt = [
-      `${t('blockRole')}: ${I18N[lang].roles[profile]}`,
-      `${t('blockGoal')}: ${I18N[lang].intents[intent]}`,
-      `${t('blockContext')}: ${cleaned || inputText.trim()}`,
+      `${t('blockRole')}:\n${I18N[lang].roles[profile]}`,
+      `${t('blockGoal')}:\n${I18N[lang].intents[intent]}`,
+      `${t('blockContext')}:\n${cleaned || inputText.trim()}`,
       `${t('blockRules')}:\n${rules.join('\n')}`,
-      `${t('blockFormat')}: ${formatText}`,
-    ].join('\n');
+      `${t('blockFormat')}:\n${formatText}`,
+    ].join('\n\n');
 
     const finalWords = countWords(finalPrompt);
     const finalTokens = estimateTokens(finalPrompt);
     const status =
-      cleanedWords < 6
-        ? t('statusBrief')
-        : reductionPct >= 15
-        ? t('statusClean')
-        : t('statusReady');
+      cleanedWords < 6 ? t('statusBrief') : reductionPct >= 15 ? t('statusClean') : t('statusReady');
 
     return {
       rawWords,
@@ -976,7 +1019,7 @@ export default function PromptClaroApp() {
   const handleSave = () => {
     const raw = inputText.trim();
     if (!raw) return showToast(t('toastWriteFirst'));
-    const newItem = {
+    const newItem: SavedPrompt = {
       id: Date.now(),
       title: raw.slice(0, 44) + (raw.length > 44 ? '...' : ''),
       raw,
@@ -1004,7 +1047,6 @@ export default function PromptClaroApp() {
     showToast(t('toastExported'));
   };
 
-  // Validación estricta al importar JSON
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1012,39 +1054,21 @@ export default function PromptClaroApp() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        if (!Array.isArray(parsed)) {
-          showToast(t('toastInvalidJson'));
-          return;
-        }
-        const validItems = parsed
-          .filter(
-            (item: any) =>
-              item &&
-              typeof item === 'object' &&
-              typeof item.raw === 'string' &&
-              item.raw.trim().length > 0
-          )
-          .map((item: any, idx: number) => {
-            const raw = item.raw.trim();
-            const safeProfile = VALID_PROFILES.has(item.profile) ? item.profile : 'general';
-            const safeIntent = VALID_INTENTS.has(item.intent) ? item.intent : 'resumir';
-            return {
-              id: typeof item.id === 'number' ? item.id : Date.now() + idx,
-              title:
-                typeof item.title === 'string' && item.title.trim()
-                  ? item.title.trim().slice(0, 60)
-                  : raw.slice(0, 44) + (raw.length > 44 ? '...' : ''),
-              raw,
-              profile: safeProfile,
-              intent: safeIntent,
-              date: typeof item.date === 'string' ? item.date : new Date().toLocaleDateString(),
-            };
-          });
-
-        if (!validItems.length) {
-          showToast(t('toastInvalidJson'));
-          return;
-        }
+        if (!Array.isArray(parsed)) return showToast(t('toastInvalidJson'));
+        const validItems: SavedPrompt[] = parsed
+          .filter((item: any) => item && typeof item.raw === 'string' && item.raw.trim())
+          .map((item: any, idx: number) => ({
+            id: typeof item.id === 'number' ? item.id : Date.now() + idx,
+            title:
+              typeof item.title === 'string' && item.title.trim()
+                ? item.title.trim().slice(0, 60)
+                : item.raw.trim().slice(0, 44),
+            raw: item.raw.trim(),
+            profile: VALID_PROFILES.has(item.profile) ? item.profile : 'general',
+            intent: VALID_INTENTS.has(item.intent) ? item.intent : 'resumir',
+            date: typeof item.date === 'string' ? item.date : new Date().toLocaleDateString(),
+          }));
+        if (!validItems.length) return showToast(t('toastInvalidJson'));
         setSavedPrompts((prev) => [...validItems, ...prev].slice(0, 100));
         showToast(`+${validItems.length} prompts`);
       } catch {
@@ -1056,15 +1080,14 @@ export default function PromptClaroApp() {
     reader.readAsText(file);
   };
 
-  const handleLoadExample = (ex: any) => {
+  const handleLoadExample = (ex: { intent: Intent; text: string }) => {
     setProfile(exampleTab);
     setIntent(ex.intent);
     setInputText(ex.text);
     setVars({});
     setActiveTab('prompt');
-    triggerFlash();
     showToast(t('toastLoaded'));
-    document.getElementById('demo')?.scrollIntoView({ behavior: a11y.reduceMotion ? 'auto' : 'smooth' });
+    document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleClear = () => {
@@ -1074,877 +1097,502 @@ export default function PromptClaroApp() {
     inputRef.current?.focus();
   };
 
-  const fontSizeClass =
-    a11y.fontSize === 'xl' ? 'text-[19px]' : a11y.fontSize === 'large' ? 'text-[17px]' : 'text-[16px]';
-  const dyslexiaClass = a11y.dyslexia ? 'tracking-wide leading-relaxed [word-spacing:0.14em]' : '';
-  const motionClass = a11y.reduceMotion ? 'reduce-motion' : '';
-  const contrastClass = a11y.highContrast ? 'high-contrast' : '';
-
-  const profiles: Array<{ key: 'general' | 'estudiantil' | 'profesional' | 'dev' | 'imagen'; label: string }> = [
+  const profiles: Array<{ key: Profile; label: string }> = [
     { key: 'general', label: t('profGeneral') },
     { key: 'estudiantil', label: t('profStudent') },
     { key: 'profesional', label: t('profPro') },
-    { key: 'dev', label: t('profDev') },
-    { key: 'imagen', label: t('profImg') },
   ];
 
-  const intents: Array<{ key: 'resumir' | 'explicar' | 'redactar' | 'analizar' | 'ideas'; label: string }> = [
+  const intents: Array<{ key: Intent; label: string }> = [
     { key: 'resumir', label: t('intSummarize') },
     { key: 'explicar', label: t('intExplain') },
     { key: 'redactar', label: t('intDraft') },
     { key: 'analizar', label: t('intAnalyze') },
     { key: 'ideas', label: t('intIdeas') },
-    { key: 'codigo' as const, label: 'Crear / corregir código' },
-    { key: 'imagen' as const, label: 'Prompt de imagen' },
-    { key: 'plan' as const, label: 'Plan de acción' },
-    { key: 'revisar' as const, label: 'Revisar y mejorar' },
-    { key: 'checklist' as const, label: 'Hacer checklist' },
   ];
 
   return (
-    <div
-      className={`min-h-screen flex flex-col transition-colors duration-300 ${fontSizeClass} ${dyslexiaClass} ${motionClass} ${contrastClass} ${
-        a11y.highContrast
-          ? 'bg-white text-black dark:bg-black dark:text-white'
-          : 'bg-slate-50 text-slate-900 dark:bg-[#050814] dark:text-slate-100'
-      }`}
-    >
+    <div id="demo" className="w-full text-[#E6E6F0]">
+      {/* Encabezado ligero del generador */}
+      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#A855F7]/30 pb-5 md:flex-row md:items-end">
+        <div>
+          <span className="font-mono text-xs uppercase tracking-widest text-[#00D9A0]">
+            {t('demoKicker')}
+          </span>
+          <h2 className="mt-1 font-pixel text-lg text-[#E6E6F0] sm:text-xl">{t('demoTitle')}</h2>
+          <p className="mt-1 text-sm text-[#B8C0D0]">{t('demoDesc')}</p>
+        </div>
 
-      
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="pixel-terminal p-4 flex items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/05-paso-1.svg`} alt="Paso 1" className="pixel-art h-9 w-9 shrink-0" />
-            <span className="text-base text-slate-100">Escribe tu idea normal</span>
+        <div className="shrink-0">
+          <span className="mb-1.5 block text-xs uppercase tracking-wide text-[#B8C0D0]">
+            {t('profileLabel')}
+          </span>
+          <div
+            className="inline-flex border border-[#A855F7]/40 bg-[#121628] p-1"
+            role="group"
+            aria-label={t('profileLabel')}
+          >
+            {profiles.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                aria-pressed={profile === p.key}
+                onClick={() => setProfile(p.key)}
+                className={`px-3 py-1.5 text-xs font-bold transition-colors ${
+                  profile === p.key
+                    ? 'bg-[#A855F7] text-white'
+                    : 'text-[#B8C0D0] hover:text-white'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
-          <div className="pixel-terminal p-4 flex items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/06-paso-2.svg`} alt="Paso 2" className="pixel-art h-9 w-9 shrink-0" />
-            <span className="text-base text-slate-100">Ajusta reglas y perfil</span>
-          </div>
-          <div className="pixel-terminal p-4 flex items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}icons/07-paso-3.svg`} alt="Paso 3" className="pixel-art h-9 w-9 shrink-0" />
-            <span className="text-base text-slate-100">Copia y pega en tu IA</span>
-          </div>
-
-      <style>{`
-        @keyframes meshDrift {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        @keyframes outputPulse {
-          0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.55); border-color: #06b6d4; }
-          100% { box-shadow: 0 0 0 12px rgba(6, 182, 212, 0); }
-        }
-        .animate-mesh {
-          background-size: 200% 200%;
-          animation: meshDrift 14s ease infinite;
-        }
-        .animate-output-flash {
-          animation: outputPulse 0.55s ease-out;
-        }
-        .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
-          animation-duration: 0.001ms !important;
-          animation-iteration-count: 1 !important;
-          transition-duration: 0.001ms !important;
-        }
-        .high-contrast button,
-        .high-contrast input,
-        .high-contrast textarea,
-        .high-contrast select {
-          border-width: 2px !important;
-        }
-      `}</style>
-
-      <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {srAnnouncement}
+        </div>
       </div>
 
-      <a
-        href="#demo"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:pixel-box focus:bg-purple-600 focus:text-white focus:font-semibold focus:shadow-none focus:outline-none focus:ring-2 focus:ring-cyan-400"
-      >
-        {t('skipLink')}
-      </a>
-
-      {/* Header eliminado para unificar con la barra principal de FLASHCODE */}
-
-      {a11yOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#0d0718]/60 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="a11y-drawer-title"
-          onClick={() => setA11yOpen(false)}
-        >
-          <div
-            className="w-full max-w-sm bg-white dark:bg-[#0d0718] h-full shadow-none border-l border-slate-200 dark:border-slate-800 p-6 flex flex-col gap-6 overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 pixel-box bg-[#0d0718] text-white">
-                  <Accessibility className="w-5 h-5" />
-                </div>
-                <h2 id="a11y-drawer-title" className="text-lg font-bold">
-                  {t('a11yTitle')}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setA11yOpen(false)}
-                aria-label="Close accessibility panel"
-                className="p-2 pixel-box hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <button
-                type="button"
-                onClick={() => setA11y((s) => ({ ...s, highContrast: !s.highContrast }))}
-                aria-pressed={a11y.highContrast}
-                className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
-                  a11y.highContrast
-                    ? 'border-indigo-600 bg-indigo-50 dark:bg-[#0d0718]/60'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-indigo-400'
-                }`}
-              >
-                <Eye className="w-5 h-5 mt-0.5 text-indigo-600 dark:text-purple-400 shrink-0" />
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm">{t('a11yHighContrast')}</span>
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-none font-bold ${
-                        a11y.highContrast
-                          ? 'bg-purple-600 text-white'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {a11y.highContrast ? 'ON' : 'OFF'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {t('a11yHighContrastDesc')}
-                  </p>
-                </div>
-              </button>
-
-              <div className="p-4 pixel-box border-0 dark:border-slate-800 space-y-3">
-                <div className="flex items-center gap-2 font-bold text-sm">
-                  <Type className="w-4 h-4 text-violet-500" />
-                  {t('a11yFontSize')}
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { key: 'normal', label: t('a11ySizeNormal') },
-                    { key: 'large', label: t('a11ySizeLarge') },
-                    { key: 'xl', label: t('a11ySizeXL') },
-                  ].map((sz) => (
-                    <button
-                      key={sz.key}
-                      type="button"
-                      onClick={() => setA11y((s) => ({ ...s, fontSize: sz.key }))}
-                      aria-pressed={a11y.fontSize === sz.key}
-                      className={`py-2 px-2 pixel-box text-xs font-bold border transition-all ${
-                        a11y.fontSize === sz.key
-                          ? 'bg-[#0d0718] text-white border-transparent shadow-none'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'
-                      }`}
-                    >
-                      {sz.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setA11y((s) => ({ ...s, dyslexia: !s.dyslexia }))}
-                aria-pressed={a11y.dyslexia}
-                className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
-                  a11y.dyslexia
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-emerald-400'
-                }`}
-              >
-                <Volume2 className="w-5 h-5 mt-0.5 text-emerald-500 shrink-0" />
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm">{t('a11yDyslexia')}</span>
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-none font-bold ${
-                        a11y.dyslexia
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {a11y.dyslexia ? 'ON' : 'OFF'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {t('a11yDyslexiaDesc')}
-                  </p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setA11y((s) => ({ ...s, reduceMotion: !s.reduceMotion }))}
-                aria-pressed={a11y.reduceMotion}
-                className={`w-full text-left p-4 pixel-box border-2 transition-all flex items-start gap-3 ${
-                  a11y.reduceMotion
-                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-amber-400'
-                }`}
-              >
-                <Minimize2 className="w-5 h-5 mt-0.5 text-amber-500 shrink-0" />
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm">{t('a11yReduceMotion')}</span>
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-none font-bold ${
-                        a11y.reduceMotion
-                          ? 'bg-amber-600 text-white'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {a11y.reduceMotion ? 'ON' : 'OFF'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {t('a11yReduceMotionDesc')}
-                  </p>
-                </div>
-              </button>
-            </div>
-
+      {/* Dos paneles: Entrada + Terminal */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        {/* Panel 1: Entrada */}
+        <div className="space-y-5 border border-[#A855F7]/40 bg-[#121628] p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-[#A855F7]/20 pb-3">
+            <h3 className="flex items-center gap-2 font-pixel text-xs text-[#00A6FF]">
+              <span>[1]</span> {t('panel1Title')}
+            </h3>
             <button
               type="button"
-              onClick={() =>
-                setA11y({ highContrast: false, fontSize: 'normal', dyslexia: false, reduceMotion: false })
-              }
-              className="mt-auto w-full py-3 pixel-box border-0 dark:border-slate-700 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              onClick={handleClear}
+              className="inline-flex items-center gap-1 border border-transparent px-2 py-1 text-xs text-[#B8C0D0] transition-colors hover:border-[#FF8B18]/60 hover:text-[#FF8B18]"
             >
-              <RotateCcw className="w-4 h-4" />
-              {t('a11yReset')}
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('clearBtn')}
+            </button>
+          </div>
+
+          <div>
+            <label htmlFor="prompt-input" className="sr-only">
+              {t('inputAria')}
+            </label>
+            <textarea
+              ref={inputRef}
+              id="prompt-input"
+              rows={6}
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder={t('placeholder')}
+              className="w-full resize-y border border-[#A855F7]/40 bg-[#0B0B1A] p-3.5 font-mono text-sm leading-relaxed text-[#E6E6F0] placeholder-[#6B7280] focus:border-[#00D9A0] focus:outline-none"
+            />
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#B8C0D0]">
+              <span>
+                {result.rawWords} {result.rawWords === 1 ? t('wordSing') : t('wordPlur')} · ~
+                {result.rawTokens} {t('estTokens')}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[#00D9A0]">
+                <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('autoUpdate')}
+              </span>
+            </div>
+          </div>
+
+          {detectedVars.length > 0 && (
+            <div className="space-y-3 border border-[#00A6FF]/40 bg-[#0B0B1A] p-3.5">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#00A6FF]">
+                {t('varsTitle')}
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {detectedVars.map((name) => (
+                  <div key={name}>
+                    <label
+                      htmlFor={`var-${name}`}
+                      className="mb-1 block font-mono text-xs text-[#00D9A0]"
+                    >
+                      [{name}]
+                    </label>
+                    <input
+                      id={`var-${name}`}
+                      type="text"
+                      value={vars[name] || ''}
+                      onChange={(e) =>
+                        setVars((prev) => ({ ...prev, [name]: e.target.value }))
+                      }
+                      placeholder={`${name}...`}
+                      className="w-full border border-[#A855F7]/40 bg-[#121628] px-2.5 py-1.5 font-mono text-xs text-[#E6E6F0] focus:border-[#00D9A0] focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-[#B8C0D0]">
+              {t('intentLabel')}
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('intentLabel')}>
+              {intents.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={intent === item.key}
+                  onClick={() => setIntent(item.key)}
+                  className={`border px-3 py-1.5 text-xs font-bold transition-colors ${
+                    intent === item.key
+                      ? 'border-[#00A6FF] bg-[#00A6FF] text-[#0B0B1A]'
+                      : 'border-[#A855F7]/40 bg-[#0B0B1A] text-[#B8C0D0] hover:border-[#00A6FF] hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-[#A855F7]/20 pt-4">
+            <p className="mb-2.5 font-mono text-xs uppercase tracking-wider text-[#B8C0D0]">
+              {t('optsLabel')}
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {[
+                { key: 'noHallucinate' as const, title: t('opt1Title'), desc: t('opt1Desc') },
+                { key: 'direct' as const, title: t('opt2Title'), desc: t('opt2Desc') },
+                { key: 'steps' as const, title: t('opt3Title'), desc: t('opt3Desc') },
+                { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
+              ].map((opt) => (
+                <label
+                  key={opt.key}
+                  className={`flex cursor-pointer items-start gap-2.5 border p-2.5 transition-colors ${
+                    opts[opt.key]
+                      ? 'border-[#00D9A0] bg-[#00D9A0]/10'
+                      : 'border-[#A855F7]/30 bg-[#0B0B1A] hover:border-[#A855F7]/70'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={opts[opt.key]}
+                    onChange={(e) =>
+                      setOpts((prev) => ({ ...prev, [opt.key]: e.target.checked }))
+                    }
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#00D9A0]"
+                  />
+                  <span>
+                    <strong className="block text-xs text-[#E6E6F0]">{opt.title}</strong>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-[#B8C0D0]">
+                      {opt.desc}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Panel 2: Salida en Terminal limpia */}
+        <div className="space-y-4 border border-[#A855F7]/40 bg-[#121628] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#A855F7]/20 pb-3">
+            <h3 className="flex items-center gap-2 font-pixel text-xs text-[#00D9A0]">
+              <Terminal className="h-4 w-4" aria-hidden="true" />
+              {t('panel2Title')}
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSave}
+                className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1.5 text-xs text-[#E6E6F0] transition-colors hover:border-[#00A6FF]"
+              >
+                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('saveBtn')}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadMd}
+                className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1.5 text-xs text-[#E6E6F0] transition-colors hover:border-[#00A6FF]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('downloadBtn')}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className={`inline-flex items-center gap-1.5 border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  copied
+                    ? 'border-[#00D9A0] bg-[#00D9A0] text-[#0B0B1A]'
+                    : 'border-[#A855F7] bg-[#A855F7] text-white hover:bg-[#9333EA]'
+                }`}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? t('copiedBtn') : t('copyBtn')}
+              </button>
+            </div>
+          </div>
+
+          {/* Pestañas */}
+          <div className="flex flex-wrap gap-4 border-b border-[#A855F7]/30" role="tablist">
+            {[
+              { key: 'prompt' as const, label: t('tabPrompt'), badge: null },
+              { key: 'changes' as const, label: t('tabChanges'), badge: result.badgeCount },
+              { key: 'saved' as const, label: t('tabSaved'), badge: savedPrompts.length },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-bold uppercase tracking-wide transition-colors ${
+                  activeTab === tab.key
+                    ? 'border-[#00D9A0] text-[#00D9A0]'
+                    : 'border-transparent text-[#B8C0D0] hover:text-white'
+                }`}
+              >
+                {tab.label}
+                {tab.badge !== null && (
+                  <span className="border border-[#A855F7]/40 bg-[#0B0B1A] px-1.5 py-0.5 font-mono text-[10px] text-[#E6E6F0]">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'prompt' && (
+            <div role="tabpanel" className="space-y-4">
+              {/* Terminal limpia */}
+              <div className="border border-[#00D9A0]/50 bg-[#0B0B1A]">
+                <div className="flex items-center justify-between border-b border-[#00D9A0]/30 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#00D9A0]">
+                  <span>promptclaro@output:~$</span>
+                  <span className="text-[#B8C0D0]">{profile} · {intent}</span>
+                </div>
+                <pre
+                  aria-live="polite"
+                  className="max-h-[340px] min-h-[240px] overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-sm leading-relaxed text-[#E6E6F0]"
+                >
+                  {result.finalPrompt || t('emptyOutput')}
+                </pre>
+              </div>
+
+              {/* Métricas ligeras */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="border border-[#00D9A0]/40 bg-[#0B0B1A] p-3">
+                  <p className="font-mono text-[10px] uppercase text-[#B8C0D0]">{t('mReduction')}</p>
+                  <p className="mt-1 font-pixel text-sm text-[#00D9A0]">{result.reductionPct}%</p>
+                </div>
+                <div className="border border-[#00A6FF]/40 bg-[#0B0B1A] p-3">
+                  <p className="font-mono text-[10px] uppercase text-[#B8C0D0]">{t('mFinal')}</p>
+                  <p className="mt-1 font-mono text-xs font-bold text-[#00A6FF]">
+                    ~{result.finalTokens} tok
+                  </p>
+                </div>
+                <div className="border border-[#FF8B18]/40 bg-[#0B0B1A] p-3">
+                  <p className="font-mono text-[10px] uppercase text-[#B8C0D0]">{t('mStatus')}</p>
+                  <p className="mt-1 font-mono text-xs font-bold text-[#FF8B18]">{result.status}</p>
+                </div>
+              </div>
+              <p className="font-mono text-[11px] text-[#B8C0D0]">{t('metricNote')}</p>
+            </div>
+          )}
+
+          {activeTab === 'changes' && (
+            <div role="tabpanel" className="max-h-[360px] min-h-[240px] space-y-3 overflow-y-auto">
+              {!inputText.trim() ? (
+                <div className="py-12 text-center font-mono text-sm text-[#B8C0D0]">
+                  <AlertCircle className="mx-auto mb-2 h-7 w-7 opacity-50" aria-hidden="true" />
+                  {t('emptyChanges')}
+                </div>
+              ) : (
+                <>
+                  <div className="border border-[#00A6FF]/40 bg-[#0B0B1A] p-3.5 text-xs">
+                    <p className="mb-1 font-bold text-[#00A6FF]">{t('ch1Title')}</p>
+                    <p className="text-[#B8C0D0]">{t('ch1Desc')}</p>
+                  </div>
+
+                  {result.removedItems.length > 0 ? (
+                    <div className="border border-[#FF8B18]/40 bg-[#0B0B1A] p-3.5 text-xs">
+                      <p className="mb-2 font-bold text-[#FF8B18]">
+                        {t('ch2Title')} ({result.removedItems.length})
+                      </p>
+                      <div className="mb-2 flex flex-wrap gap-1.5">
+                        {result.removedItems.map((item, idx) => (
+                          <span
+                            key={idx}
+                            className="border border-[#FF8B18]/50 bg-[#FF8B18]/10 px-2 py-0.5 font-mono text-[#FF8B18] line-through"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="text-[#B8C0D0]">{t('ch2Desc')}</p>
+                    </div>
+                  ) : (
+                    <div className="border border-[#A855F7]/30 bg-[#0B0B1A] p-3.5 text-xs">
+                      <p className="mb-1 font-bold text-[#E6E6F0]">{t('ch2CleanTitle')}</p>
+                      <p className="text-[#B8C0D0]">{t('ch2CleanDesc')}</p>
+                    </div>
+                  )}
+
+                  {result.addedImprovements.length > 0 && (
+                    <div className="border border-[#00D9A0]/40 bg-[#0B0B1A] p-3.5 text-xs">
+                      <p className="mb-2 font-bold text-[#00D9A0]">{t('ch3Title')}</p>
+                      <ul className="list-disc space-y-1 pl-4 text-[#E6E6F0]">
+                        {result.addedImprovements.map((imp, idx) => (
+                          <li key={idx}>{imp}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'saved' && (
+            <div role="tabpanel" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs text-[#B8C0D0]">{t('savedHint')}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs text-[#E6E6F0] hover:border-[#00A6FF]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('exportBtn')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs text-[#E6E6F0] hover:border-[#00A6FF]"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('importBtn')}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleImportJson}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="max-h-[300px] min-h-[200px] space-y-2 overflow-y-auto">
+                {!savedPrompts.length ? (
+                  <div className="py-12 text-center font-mono text-sm text-[#B8C0D0]">
+                    <FileText className="mx-auto mb-2 h-7 w-7 opacity-50" aria-hidden="true" />
+                    {t('emptySaved')}
+                  </div>
+                ) : (
+                  savedPrompts.map((item, idx) => (
+                    <div
+                      key={item.id || idx}
+                      className="flex flex-col gap-1.5 border border-[#A855F7]/30 bg-[#0B0B1A] p-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-bold text-[#E6E6F0]">{item.title}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-[#00A6FF]">
+                          {item.profile} · {item.intent}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#B8C0D0]">{item.date}</span>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfile(item.profile);
+                            setIntent(item.intent);
+                            setInputText(item.raw);
+                            setActiveTab('prompt');
+                            showToast(t('toastLoaded'));
+                          }}
+                          className="border border-[#00D9A0]/50 px-2.5 py-1 text-xs text-[#00D9A0] hover:bg-[#00D9A0] hover:text-[#0B0B1A]"
+                        >
+                          {t('loadBtn')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSavedPrompts((prev) => prev.filter((_, i) => i !== idx));
+                            showToast(t('toastDeleted'));
+                          }}
+                          className="border border-[#FF8B18]/50 px-2.5 py-1 text-xs text-[#FF8B18] hover:bg-[#FF8B18] hover:text-[#0B0B1A]"
+                        >
+                          {t('deleteBtn')}
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Ejemplos interactivos */}
+      <div id="ejemplos" className="mt-8 border border-[#A855F7]/30 bg-[#121628] p-5">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h3 className="font-pixel text-xs text-[#A855F7]">{t('exTitle')}</h3>
+            <p className="mt-1 text-xs text-[#B8C0D0]">{t('exDesc')}</p>
+          </div>
+          <div className="inline-flex self-start border border-[#A855F7]/40 bg-[#0B0B1A] p-1">
+            <button
+              type="button"
+              onClick={() => setExampleTab('profesional')}
+              className={`px-3 py-1 text-xs font-bold transition-colors ${
+                exampleTab === 'profesional'
+                  ? 'bg-[#A855F7] text-white'
+                  : 'text-[#B8C0D0] hover:text-white'
+              }`}
+            >
+              {t('exTabPro')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setExampleTab('estudiantil')}
+              className={`px-3 py-1 text-xs font-bold transition-colors ${
+                exampleTab === 'estudiantil'
+                  ? 'bg-[#00A6FF] text-[#0B0B1A]'
+                  : 'text-[#B8C0D0] hover:text-white'
+              }`}
+            >
+              {t('exTabStu')}
             </button>
           </div>
         </div>
-      )}
 
-      <main className="flex-1">
-        {/* Antiguo hero eliminado para mantener una sola estética FLASHCODE */}
-
-        <section id="caracteristicas" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {t('featuresTitle')}
-            </h2>
-            <p className="text-slate-500 dark:text-slate-400 mt-2">{t('featuresDesc')}</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              { icon: Trash2, color: 'from-indigo-500 to-violet-500', title: t('feat1Title'), desc: t('feat1Desc') },
-              { icon: Layers, color: 'from-cyan-500 to-blue-500', title: t('feat2Title'), desc: t('feat2Desc') },
-              { icon: Lock, color: 'from-emerald-500 to-teal-500', title: t('feat3Title'), desc: t('feat3Desc') },
-              { icon: BarChart3, color: 'from-amber-500 to-orange-500', title: t('feat4Title'), desc: t('feat4Desc') },
-            ].map((feat, idx) => {
-              const Icon = feat.icon;
-              return (
-    <>
-                <article
-                  key={idx}
-                  className="p-6 pixel-box bg-white dark:bg-[#0d0718]/80 border-0 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-none transition-all"
-                >
-                  <div className={`w-11 h-11 pixel-box bg-gradient-to-br ${feat.color} text-white flex items-center justify-center shadow-none mb-4`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-bold text-base mb-2">{feat.title}</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{feat.desc}</p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section
-          id="como-funciona"
-          className="py-16 border-y border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#0d0718]/40"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{t('howTitle')}</h2>
-              <p className="text-slate-500 dark:text-slate-400 mt-2">{t('howDesc')}</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                { num: '1', bg: 'from-indigo-600 to-violet-600', title: t('step1Title'), desc: t('step1Desc') },
-                { num: '2', bg: 'from-cyan-500 to-blue-600', title: t('step2Title'), desc: t('step2Desc') },
-                { num: '3', bg: 'from-emerald-500 to-teal-600', title: t('step3Title'), desc: t('step3Desc') },
-              ].map((st) => (
-                <article
-                  key={st.num}
-                  className="p-6 pixel-box bg-slate-50 dark:bg-[#0d0718] border-0 dark:border-slate-800 hover:-translate-y-1 transition-all"
-                >
-                  <div className={`w-10 h-10 pixel-box bg-gradient-to-br ${st.bg} text-white font-extrabold flex items-center justify-center shadow-none mb-4`}>
-                    {st.num}
-                  </div>
-                  <h3 className="font-bold text-lg mb-2">{st.title}</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{st.desc}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="demo" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-purple-400 mb-2">
-              {t('demoKicker')}
-            </span>
-            <h2 className="text-3xl font-extrabold tracking-tight">{t('demoTitle')}</h2>
-            <p className="text-slate-500 dark:text-slate-400 mt-2">{t('demoDesc')}</p>
-          </div>
-
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none mb-6">
-            <div>
-              <h3 className="font-bold text-base">{t('demoBarTitle')}</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{t('demoBarDesc')}</p>
-            </div>
-            <div className="shrink-0">
-              <span className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
-                {t('profileLabel')}
-              </span>
-              <div
-                className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border-0 dark:border-slate-700"
-                role="group"
-                aria-label={t('profileLabel')}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {I18N[lang].examples[exampleTab].map(
+            (ex: { title: string; tag: string; intent: Intent; text: string }, idx: number) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleLoadExample(ex)}
+                className="flex flex-col gap-2 border border-[#A855F7]/30 bg-[#0B0B1A] p-3.5 text-left transition-colors hover:border-[#00D9A0]"
               >
-                {profiles.map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    aria-pressed={profile === p.key}
-                    onClick={() => {
-                      setProfile(p.key);
-                      triggerFlash();
-                    }}
-                    className={`px-3.5 py-2 pixel-box text-xs font-bold transition-all active:scale-95 ${
-                      profile === p.key
-                        ? 'bg-[#0d0718] text-white shadow-none'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 pixel-box bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center">
-                    1
-                  </span>
-                  <h3 className="font-bold text-base">{t('panel1Title')}</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="text-xs font-bold px-3 py-1.5 pixel-box text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                >
-                  {t('clearBtn')}
-                </button>
-              </div>
-
-              <div>
-                <label htmlFor="prompt-input" className="sr-only">
-                  {t('inputAria')}
-                </label>
-                <textarea
-                  ref={inputRef}
-                  id="prompt-input"
-                  rows={6}
-                  value={inputText}
-                  onChange={(e) => {
-                    setInputText(e.target.value);
-                    triggerFlash();
-                  }}
-                  placeholder={t('placeholder')}
-                  className="w-full pixel-box border-0 dark:border-slate-700 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
-                />
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                  <span>
-                    {result.rawWords} {result.rawWords === 1 ? t('wordSing') : t('wordPlur')} · ~
-                    {result.rawTokens} {t('estTokens')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
-                    <Wand2 className="w-3.5 h-3.5" />
-                    {t('autoUpdate')}
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#E6E6F0]">{ex.title}</span>
+                  <span className="shrink-0 font-mono text-[10px] uppercase text-[#00D9A0]">
+                    {ex.tag}
                   </span>
                 </div>
-              </div>
-
-              {detectedVars.length > 0 && (
-                <div className="p-4 pixel-box bg-indigo-50 dark:bg-[#0d0718]/40 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
-                    {t('varsTitle')}
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {detectedVars.map((name) => (
-                      <div key={name}>
-                        <label
-                          htmlFor={`var-${name}`}
-                          className="block text-xs font-bold text-indigo-700 dark:text-indigo-300 mb-1"
-                        >
-                          [{name}]
-                        </label>
-                        <input
-                          id={`var-${name}`}
-                          type="text"
-                          value={vars[name] || ''}
-                          onChange={(e) => {
-                            setVars((prev) => ({ ...prev, [name]: e.target.value }));
-                            triggerFlash();
-                          }}
-                          placeholder={`${name}...`}
-                          className="w-full px-3 py-2 pixel-box border border-indigo-300 dark:border-indigo-500/40 bg-white dark:bg-[#0d0718] text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-                  {t('intentLabel')}
+                <p className="line-clamp-3 font-mono text-xs leading-relaxed text-[#B8C0D0]">
+                  {ex.text}
                 </p>
-                <div className="flex flex-wrap gap-2" role="group" aria-label={t('intentLabel')}>
-                  {intents.map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      aria-pressed={intent === item.key}
-                      onClick={() => {
-                        setIntent(item.key);
-                        triggerFlash();
-                      }}
-                      className={`px-3.5 py-2 pixel-box text-xs font-bold border transition-all active:scale-95 ${
-                        intent === item.key
-                          ? 'bg-[#0d0718] text-white border-transparent shadow-none shadow-cyan-500/20'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-indigo-400'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-                  {t('optsLabel')}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {[
-                    { key: 'noHallucinate' as const, title: t('opt1Title'), desc: t('opt1Desc') },
-                    { key: 'direct' as const, title: t('opt2Title'), desc: t('opt2Desc') },
-                    { key: 'steps' as const, title: t('opt3Title'), desc: t('opt3Desc') },
-                    { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
-                    { key: 'askMissing' as const, title: t('opt5Title'), desc: t('opt5Desc') },
-                    { key: 'suggestLibs' as const, title: t('opt6Title'), desc: t('opt6Desc') },
-                    { key: 'easyLang' as const, title: t('optEasyTitle'), desc: t('optEasyDesc') },
-                    { key: 'examples' as const, title: t('optExTitle'), desc: t('optExDesc') },
-                    { key: 'actionable' as const, title: t('optActTitle'), desc: t('optActDesc') },
-                    { key: 'shortAnswer' as const, title: t('optShortTitle'), desc: t('optShortDesc') },
-                    { key: 'reliableSources' as const, title: t('optSourcesTitle'), desc: t('optSourcesDesc') },
-                    { key: 'verifyFirst' as const, title: t('optVerifyTitle'), desc: t('optVerifyDesc') },
-                    { key: 'separateFacts' as const, title: t('optFactsTitle'), desc: t('optFactsDesc') },
-                    { key: 'noSycophancy' as const, title: t('optSycTitle'), desc: t('optSycDesc') },
-
-                  ].map((opt) => (
-                    <label
-                      key={opt.key}
-                      className={`flex items-start gap-2.5 p-3 pixel-box border cursor-pointer transition-all ${
-                        opts[opt.key]
-                          ? 'border-indigo-400 bg-indigo-50/70 dark:bg-[#0d0718]/40 dark:border-indigo-500/50'
-                          : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={opts[opt.key]}
-                        onChange={(e) => {
-                          setOpts((prev) => ({ ...prev, [opt.key]: e.target.checked }));
-                          triggerFlash();
-                        }}
-                        className="mt-0.5 accent-indigo-600 w-4 h-4 rounded shrink-0"
-                      />
-                      <span>
-                        <strong className="block text-xs font-bold">{opt.title}</strong>
-                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                          {opt.desc}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 pixel-box bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">
-                    2
-                  </span>
-                  <h3 className="font-bold text-base">{t('panel2Title')}</h3>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-purple-400 transition-all active:scale-95"
-                  >
-                    <Bookmark className="w-3.5 h-3.5" />
-                    {t('saveBtn')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadMd}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-purple-400 transition-all active:scale-95"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    {t('downloadBtn')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 pixel-box text-xs font-bold text-white shadow-none transition-all active:scale-95 ${
-                      copied
-                        ? 'bg-emerald-600 shadow-emerald-500/30'
-                        : 'bg-[#0d0718] hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25'
-                    }`}
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? t('copiedBtn') : t('copyBtn')}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-4 border-b border-slate-200 dark:border-slate-800" role="tablist">
-                {[
-                  { key: 'prompt' as const, label: t('tabPrompt'), badge: null },
-                  { key: 'changes' as const, label: t('tabChanges'), badge: result.badgeCount },
-                  { key: 'saved' as const, label: t('tabSaved'), badge: savedPrompts.length },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`pb-2.5 text-sm font-bold border-b-2 inline-flex items-center gap-1.5 transition-all ${
-                      activeTab === tab.key
-                        ? 'border-indigo-600 text-indigo-600 dark:border-cyan-400 dark:text-purple-400'
-                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    {tab.label}
-                    {tab.badge !== null && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-none bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        {tab.badge}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {activeTab === 'prompt' && (
-                <div role="tabpanel" className="space-y-4">
-                  <div className="pixel-terminal mt-2">
-      <div className="pixel-terminal-bar">
-        <span className="h-2.5 w-2.5 bg-pink-500 inline-block" />
-        <span className="h-2.5 w-2.5 bg-purple-400 inline-block" />
-        <span className="h-2.5 w-2.5 bg-green-400 inline-block" />
-        <span className="ml-2">promptclaro@output:~$</span>
-      </div>
-      <pre
-                    aria-live="polite"
-                    className={`min-h-[260px] max-h-[380px] overflow-y-auto whitespace-pre-wrap break-words pixel-box border-0 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] p-4 text-sm leading-relaxed font-sans ${
-                      outputFlash ? 'animate-output-flash' : ''
-                    }`}
-                  >
-                    {result.finalPrompt || t('emptyOutput')}
-                  </pre>
-    </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 text-green-300 bg-transparent">
-                    <div className="p-3.5 pixel-box bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30">
-                      <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                        {t('mReduction')}
-                      </p>
-                      <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {result.reductionPct}%
-                      </p>
-                    </div>
-                    <div className="p-3.5 pixel-box bg-slate-50 dark:bg-slate-800/60 border-0 dark:border-slate-700">
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        {t('mFinal')}
-                      </p>
-                      <p className="text-sm font-bold mt-1">
-                        {result.finalWords} {result.finalWords === 1 ? t('wordSing') : t('wordPlur')} · ~
-                        {result.finalTokens} tokens
-                      </p>
-                    </div>
-                    <div className="p-3.5 pixel-box bg-indigo-50 dark:bg-[#0d0718]/40 border border-indigo-200 dark:border-indigo-500/30">
-                      <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                        {t('mStatus')}
-                      </p>
-                      <p className="text-sm font-bold text-indigo-600 dark:text-purple-400 mt-1">
-                        {result.status}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-slate-400">{t('metricNote')}</p>
-                </div>
-              )}
-
-              {activeTab === 'changes' && (
-                <div role="tabpanel" className="min-h-[260px] max-h-[380px] overflow-y-auto space-y-3">
-                  {!inputText.trim() ? (
-                    <div className="text-center py-14 text-sm text-slate-500 dark:text-slate-400">
-                      <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                      {t('emptyChanges')}
-                    </div>
-                  ) : (
-                    <>
-                      <div className="p-4 pixel-box bg-indigo-50 dark:bg-[#0d0718]/40 border border-indigo-200 dark:border-indigo-500/30 text-xs">
-                        <p className="font-bold text-indigo-700 dark:text-indigo-300 mb-1">
-                          {t('ch1Title')}
-                        </p>
-                        <p className="text-slate-600 dark:text-slate-300">{t('ch1Desc')}</p>
-                      </div>
-
-                      {result.removedItems.length > 0 ? (
-                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border-0 dark:border-slate-700 text-xs">
-                          <p className="font-bold mb-2">
-                            {t('ch2Title')} ({result.removedItems.length})
-                          </p>
-                          <div className="flex flex-wrap gap-1.5 mb-2">
-                            {result.removedItems.map((item, idx) => (
-                              <span
-                                key={idx}
-                                className="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 line-through font-medium"
-                              >
-                                {item}
-                              </span>
-                            ))}
-                          </div>
-                          <p className="text-slate-500 dark:text-slate-400">{t('ch2Desc')}</p>
-                        </div>
-                      ) : (
-                        <div className="p-4 pixel-box bg-slate-50 dark:bg-slate-800/60 border-0 dark:border-slate-700 text-xs">
-                          <p className="font-bold mb-1">{t('ch2CleanTitle')}</p>
-                          <p className="text-slate-500 dark:text-slate-400">{t('ch2CleanDesc')}</p>
-                        </div>
-                      )}
-
-                      {result.addedImprovements.length > 0 && (
-                        <div className="p-4 pixel-box bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-xs">
-                          <p className="font-bold text-emerald-700 dark:text-emerald-300 mb-2">
-                            {t('ch3Title')}
-                          </p>
-                          <ul className="list-disc pl-5 space-y-1 text-slate-700 dark:text-slate-300">
-                            {result.addedImprovements.map((imp, idx) => (
-                              <li key={idx}>{imp}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-
-              {activeTab === 'saved' && (
-                <div role="tabpanel" className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {t('savedHint')}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleExportJson}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 transition-all"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        {t('exportBtn')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 pixel-box text-xs font-bold border-0 dark:border-slate-700 hover:border-indigo-400 transition-all"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        {t('importBtn')}
-                      </button>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".json,application/json"
-                        onChange={handleImportJson}
-                        className="hidden"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="min-h-[220px] max-h-[340px] overflow-y-auto space-y-2.5">
-                    {!savedPrompts.length ? (
-                      <div className="text-center py-12 text-sm text-slate-500 dark:text-slate-400">
-                        <FileText className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                        {t('emptySaved')}
-                      </div>
-                    ) : (
-                      savedPrompts.map((item, idx) => (
-                        <div
-                          key={item.id || idx}
-                          className="p-4 pixel-box border-0 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] flex flex-col gap-2"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="font-bold text-xs">{item.title}</span>
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-purple-400 shrink-0">
-                              {item.profile} · {item.intent}
-                            </span>
-                          </div>
-                          <span className="text-[11px] text-slate-400">{item.date}</span>
-                          <div className="flex items-center gap-2 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setProfile(item.profile);
-                                setIntent(item.intent);
-                                setInputText(item.raw);
-                                setActiveTab('prompt');
-                                triggerFlash();
-                                showToast(t('toastLoaded'));
-                              }}
-                              className="px-3 py-1 pixel-box text-xs font-bold border border-indigo-300 dark:border-indigo-500/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-[#0d0718]/60 transition-colors"
-                            >
-                              {t('loadBtn')}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSavedPrompts((prev) => prev.filter((_, i) => i !== idx));
-                                showToast(t('toastDeleted'));
-                              }}
-                              className="px-3 py-1 pixel-box text-xs font-bold border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
-                            >
-                              {t('deleteBtn')}
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section id="ejemplos" className="pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-6 sm:p-8 pixel-box bg-white dark:bg-[#0d0718] border-0 dark:border-slate-800 shadow-none space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-xl font-extrabold">{t('exTitle')}</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t('exDesc')}</p>
-              </div>
-              <div className="inline-flex p-1 pixel-box bg-slate-100 dark:bg-slate-800 border-0 dark:border-slate-700 self-start">
-                <button
-                  type="button"
-                  onClick={() => setExampleTab('profesional')}
-                  className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
-                    exampleTab === 'profesional'
-                      ? 'bg-[#0d0718] text-white shadow-none'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('exTabPro')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setExampleTab('estudiantil')}
-                  className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
-                    exampleTab === 'estudiantil'
-                      ? 'bg-[#0d0718] text-white shadow-none'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('exTabStu')}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {I18N[lang].examples[exampleTab].map((ex, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleLoadExample(ex)}
-                  className="text-left p-5 gen-subtle-item border-0 dark:border-slate-800 bg-slate-50 dark:bg-[#0d0718] hover:border-indigo-400 dark:hover:border-cyan-400 hover:bg-indigo-50/50 dark:hover:bg-[#0d0718]/30 hover:-translate-y-1 hover:shadow-none transition-all flex flex-col gap-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="font-bold text-sm leading-snug">{ex.title}</span>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-none bg-indigo-500/10 text-indigo-600 dark:text-cyan-300 border border-indigo-500/20 shrink-0">
-                      {ex.tag}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">
-                    {ex.text}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d0718] py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 pixel-box bg-[#0d0718] text-white flex items-center justify-center">
-              <Zap className="w-3.5 h-3.5" />
-            </div>
-            <span>{t('footerText')}</span>
-          </div>
-          <div className="flex items-center gap-5 font-semibold">
-            <a href="#inicio" className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-purple-400">
-              <ChevronUp className="w-3.5 h-3.5" />
-              {t('backTop')}
-            </a>
-            <a href="#demo" className="hover:text-indigo-600 dark:hover:text-purple-400">
-              {t('navDemo')}
-            </a>
-          </div>
+              </button>
+            )
+          )}
         </div>
-      </footer>
+      </div>
 
+      {/* Toast de confirmación */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 pixel-box bg-[#0d0718] dark:bg-purple-600 text-white text-sm font-semibold shadow-none border border-white/10"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 border border-[#00D9A0] bg-[#121628] px-4 py-2.5 font-mono text-xs font-bold text-[#00D9A0]"
         >
-          <Check className="w-4 h-4 text-emerald-400 dark:text-white shrink-0" />
+          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{toast}</span>
         </div>
       )}
