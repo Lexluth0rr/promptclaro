@@ -407,3 +407,65 @@ html.dark .gradient-text { background: linear-gradient(90deg, #818cf8, #60a5fa);
   .features-grid, .examples-grid { grid-template-columns: repeat(4, 1fr); }
   .demo-grid { grid-template-columns: repeat(2, 1fr); }
 }
+/* =========================================================================
+   ANIMACIONES Y MICRO-INTERACCIONES ("PÁGINA VIVA")
+   ========================================================================= */
+
+/* Fondo del hero con movimiento suave */
+@keyframes bgDrift {
+  0% { background-position: 0 0; }
+  100% { background-position: 48px 48px; }
+}
+.hero {
+  animation: bgDrift 20s linear infinite;
+}
+
+/* Elevación y feedback táctil en tarjetas */
+.card, .step-card, .example-card {
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+.card:hover, .step-card:hover, .example-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Botón principal con sutil efecto de pulsación y brillo */
+.btn-primary, .btn-copy {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover, .btn-copy:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Aparición suave al hacer scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Pulso visual en el resultado cuando se actualiza */
+@keyframes outputFlash {
+  0% { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22); }
+  100% { border-color: var(--border); box-shadow: none; }
+}
+.output-pre.flash {
+  animation: outputFlash 0.5s ease-out;
+}
+
+/* Respeta a usuarios que prefieren reducir animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .hero, .reveal, .output-pre.flash, .status-dot {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

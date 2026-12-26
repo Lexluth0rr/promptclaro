@@ -654,4 +654,37 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
+// =========================================================================
+  // ANIMACIONES AL HACER SCROLL Y FEEDBACK EN TIEMPO REAL
+  // =========================================================================
+  const revealTargets = document.querySelectorAll('.card, .step-card, .demo-bar, .examples-wrap');
+  revealTargets.forEach((el) => el.classList.add('reveal'));
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealTargets.forEach((el) => observer.observe(el));
+  } else {
+    revealTargets.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  // Destello suave en el cuadro de salida al escribir o cambiar opciones
+  const pulseOutput = () => {
+    dom.outputText.classList.remove('flash');
+    void dom.outputText.offsetWidth; // reinicia la animación
+    dom.outputText.classList.add('flash');
+  };
+
+  dom.inputText.addEventListener('input', pulseOutput);
+  dom.profileBtns.forEach((b) => b.addEventListener('click', pulseOutput));
+  dom.intentBtns.forEach((b) => b.addEventListener('click', pulseOutput));
+  [dom.optNoHallucinate, dom.optDirect, dom.optSteps, dom.optTableList].forEach((el) => {
+    el.addEventListener('change', pulseOutput);
+  });
 })();
