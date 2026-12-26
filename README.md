@@ -1,15 +1,37 @@
-⚡ PromptClaro — Optimizador de prompts 100% local y privado
+# PromptClaro
 
-Estado: En línea · Coste de infraestructura: 0 € · Licencia: MIT (Open Source)
+**Convierte tus ideas en lenguaje natural en prompts precisos para cualquier IA.**  
+100% gratuito, de código abierto y ejecutado íntegramente en tu navegador.
 
-El problema: Muchas personas pierden tiempo y precisión al hablar con la IA porque incluyen saludos, rodeos o instrucciones poco estructuradas. Además, muchas herramientas online exigen cuentas, cobran suscripción o envían tus textos a servidores externos.
+[![Demo en vivo](https://img.shields.io/badge/Demo-GitHub%20Pages-4f46e5?style=flat-square)](https://lexluth0rr.github.io/promptclaro/)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-059669?style=flat-square)](LICENSE)
 
-La solución: Diseñé y estructuré PromptClaro, una herramienta web ligera que limpia muletillas, elimina cortesías innecesarias y ordena cualquier petición en bloques claros (Rol, Objetivo, Contexto, Reglas y Formato) directamente en el navegador del usuario.
+---
 
-Qué aporta este proyecto:
+## 🌐 Demo en vivo
 
-    Privacidad real: 0 datos enviados a servidores, sin APIs ni consumo de tokens.
+Pruébalo directamente aquí (sin registro ni instalación):  
+👉 **[https://lexluth0rr.github.io/promptclaro/](https://lexluth0rr.github.io/promptclaro/)**
 
-    Accesibilidad y alcance global: Compatible con lectores de pantalla (aria-live, aria-pressed), modo claro/oscuro, diseño adaptable y soporte PWA para funcionar sin conexión a internet.
+---
 
-    Coste 0 y Open Source: Arquitectura estática servida en CDN global gratuita, pensada para ser auditada y mejorada por cualquier persona.
+## ✨ Características principales
+
+* **Limpieza de relleno automática:** Elimina saludos, cortesías y muletillas para ir directo al grano.
+* **Estructuración en bloques:** Organiza tu petición en **Rol, Objetivo, Contexto, Reglas y Formato** para evitar respuestas ambiguas.
+* **Perfiles e intenciones:** Adaptable a uso *General*, *Estudiantil* o *Profesional*, con 5 intenciones rápidas (*Resumir, Explicar, Redactar, Analizar* e *Ideas*).
+* **Privacidad real (0 dependencias externas):** Sin CDN de Tailwind, sin Google Fonts, sin APIs y sin rastreo. Tu texto nunca sale de tu dispositivo.
+* **Modo claro/oscuro y accesibilidad:** Soporte completo de temas y etiquetas ARIA (`aria-live`, `aria-pressed`).
+* **Listo para offline (PWA):** Incluye `manifest.json` y Service Worker (`sw.js`) para funcionar sin conexión.
+
+---
+
+## 📁 Estructura del proyecto
+
+```text
+promptclaro/
+├── index.html       # Aplicación completa (HTML + CSS nativo + JS local)
+├── manifest.json    # Configuración PWA
+├── sw.js            # Service Worker para funcionamiento offline
+├── LICENSE          # Licencia MIT
+└── README.md        # Documentación del proyecto
