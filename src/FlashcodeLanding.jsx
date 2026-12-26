@@ -179,7 +179,7 @@ export default function FlashcodeLanding({ onStart }) {
             href="#inicio"
             className="font-pixel flex items-center gap-2 text-sm text-white sm:text-base"
           >
-            <span className="inline-block text-purple-400">⚡</span>
+            <img src={`${import.meta.env.BASE_URL}logo-pixel.svg`} alt="Logo FLASHCODE" className="pixel-art h-7 w-7" />
             <span>FLASHCODE</span>
           </a>
 
@@ -291,7 +291,7 @@ export default function FlashcodeLanding({ onStart }) {
             </div>
           </div>
 
-          <div className="pixel-box bg-[#180d2e] p-5">
+          <div className="pixel-terminal p-4">
             <div className="mb-4 flex items-center gap-2 border-b-2 border-purple-500/40 pb-2 text-sm text-slate-400">
               <span className="h-3 w-3 bg-pink-500 inline-block" />
               <span className="h-3 w-3 bg-purple-400 inline-block" />
@@ -357,7 +357,7 @@ REGLAS:
             {currentExamples.map((ex, idx) => (
               <article
                 key={`${activeCommunity}-${idx}`}
-                className="pixel-box flex flex-col justify-between bg-[#180d2e] p-5"
+                className="pixel-terminal flex flex-col justify-between p-4"
               >
                 <div>
                   <h3 className="font-pixel text-xs text-purple-300 sm:text-sm">
