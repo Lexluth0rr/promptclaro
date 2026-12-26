@@ -1166,7 +1166,7 @@ export default function PromptClaroApp() {
           >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 pixel-box bg-gradient-to-br from-indigo-500 to-cyan-500 text-white">
+                <div className="p-2 pixel-box bg-[#0d0718] text-white">
                   <Accessibility className="w-5 h-5" />
                 </div>
                 <h2 id="a11y-drawer-title" className="text-lg font-bold">
@@ -1232,7 +1232,7 @@ export default function PromptClaroApp() {
                       aria-pressed={a11y.fontSize === sz.key}
                       className={`py-2 px-2 pixel-box text-xs font-bold border transition-all ${
                         a11y.fontSize === sz.key
-                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-md'
+                          ? 'bg-[#0d0718] text-white border-transparent shadow-md'
                           : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'
                       }`}
                     >
@@ -1318,80 +1318,7 @@ export default function PromptClaroApp() {
       )}
 
       <main className="flex-1">
-        <section
-          id="inicio"
-          className={`relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 py-16 sm:py-24 ${
-            a11y.highContrast
-              ? ''
-              : 'bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-[#070b1a] dark:via-[#0d1026] dark:to-[#061822] animate-mesh'
-          }`}
-        >
-          {!a11y.highContrast && (
-            <>
-              <div className="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-none blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-500/20 rounded-none blur-3xl pointer-events-none" />
-            </>
-          )}
-
-          <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center gap-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-none bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-cyan-300 text-xs font-bold tracking-wide">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-              {t('heroPill')}
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] max-w-4xl">
-              {t('heroTitleStart')}
-              <span className="bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-500 bg-clip-text text-transparent">
-                {t('heroTitleGradient')}
-              </span>
-              {t('heroTitleEnd')}
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-              {t('heroSubtitle')}
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2 w-full sm:w-auto">
-              <a
-                href="#demo"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 pixel-box text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 active:scale-95 transition-all"
-              >
-                <Sparkles className="w-4 h-4" />
-                {t('heroCtaPrimary')}
-                <ArrowDown className="w-4 h-4" />
-              </a>
-              <a
-                href="#como-funciona"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 pixel-box text-sm font-bold border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:border-indigo-400 hover:-translate-y-0.5 transition-all"
-              >
-                {t('heroCtaSecondary')}
-              </a>
-            </div>
-
-            <div className="w-full max-w-3xl pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 pixel-box bg-white/80 dark:bg-slate-900/75 border border-indigo-200/70 dark:border-indigo-500/20 shadow-sm hover:-translate-y-1 transition-transform">
-                <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0 €</p>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                  {t('metricCost')}
-                </p>
-              </div>
-              <div className="p-4 pixel-box bg-white/80 dark:bg-slate-900/75 border border-emerald-200/70 dark:border-emerald-500/20 shadow-sm hover:-translate-y-1 transition-transform">
-                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">100%</p>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                  {t('metricBrowser')}
-                </p>
-              </div>
-              <div className="p-4 pixel-box bg-white/80 dark:bg-slate-900/75 border border-cyan-200/70 dark:border-cyan-500/20 shadow-sm hover:-translate-y-1 transition-transform">
-                <p className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400">
-                  {t('metricDataVal')}
-                </p>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                  {t('metricDataLabel')}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Antiguo hero eliminado para mantener una sola estética FLASHCODE */}
 
         <section id="caracteristicas" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -1488,7 +1415,7 @@ export default function PromptClaroApp() {
                     }}
                     className={`px-3.5 py-2 pixel-box text-xs font-bold transition-all active:scale-95 ${
                       profile === p.key
-                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
+                        ? 'bg-[#0d0718] text-white shadow-md'
                         : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white'
                     }`}
                   >
@@ -1592,7 +1519,7 @@ export default function PromptClaroApp() {
                       }}
                       className={`px-3.5 py-2 pixel-box text-xs font-bold border transition-all active:scale-95 ${
                         intent === item.key
-                          ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white border-transparent shadow-md shadow-cyan-500/20'
+                          ? 'bg-[#0d0718] text-white border-transparent shadow-md shadow-cyan-500/20'
                           : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-indigo-400'
                       }`}
                     >
@@ -1684,7 +1611,7 @@ export default function PromptClaroApp() {
                     className={`inline-flex items-center gap-1.5 px-4 py-1.5 pixel-box text-xs font-bold text-white shadow-md transition-all active:scale-95 ${
                       copied
                         ? 'bg-emerald-600 shadow-emerald-500/30'
-                        : 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25'
+                        : 'bg-[#0d0718] hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25'
                     }`}
                   >
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1921,7 +1848,7 @@ export default function PromptClaroApp() {
                   onClick={() => setExampleTab('profesional')}
                   className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
                     exampleTab === 'profesional'
-                      ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
+                      ? 'bg-[#0d0718] text-white shadow-md'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -1932,7 +1859,7 @@ export default function PromptClaroApp() {
                   onClick={() => setExampleTab('estudiantil')}
                   className={`px-4 py-2 pixel-box text-xs font-bold transition-all ${
                     exampleTab === 'estudiantil'
-                      ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md'
+                      ? 'bg-[#0d0718] text-white shadow-md'
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -1968,7 +1895,7 @@ export default function PromptClaroApp() {
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 pixel-box bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center">
+            <div className="w-6 h-6 pixel-box bg-[#0d0718] text-white flex items-center justify-center">
               <Zap className="w-3.5 h-3.5" />
             </div>
             <span>{t('footerText')}</span>
