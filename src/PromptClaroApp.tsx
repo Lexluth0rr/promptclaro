@@ -1355,6 +1355,7 @@ export default function PromptClaroApp() {
             ].map((feat, idx) => {
               const Icon = feat.icon;
               return (
+    <>
                 <article
                   key={idx}
                   className="p-6 pixel-box bg-white dark:bg-[#0d0718]/80 border-0 dark:border-slate-800 hover:border-indigo-400/60 hover:-translate-y-1.5 hover:shadow-none transition-all"
