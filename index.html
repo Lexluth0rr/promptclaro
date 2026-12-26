@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PromptClaro — Convierte tu idea en un prompt preciso para IA</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -313,13 +315,13 @@
         <div class="flex flex-col gap-1.5 shrink-0">
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Perfil de uso</span>
           <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Perfil de uso">
-            <button type="button" data-profile="general" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+            <button type="button" data-profile="general" aria-pressed="true" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
               General
             </button>
-            <button type="button" data-profile="estudiantil" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <button type="button" data-profile="estudiantil" aria-pressed="false" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
               Estudiantil
             </button>
-            <button type="button" data-profile="profesional" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            <button type="button" data-profile="profesional" aria-pressed="false" class="profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
               Profesional
             </button>
           </div>
@@ -356,20 +358,20 @@
           <!-- Selector rápido de intención -->
           <div class="space-y-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">¿Qué necesitas que haga la IA?</p>
-            <div class="flex flex-wrap gap-2" id="intentGroup">
-              <button type="button" data-intent="resumir" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 transition-all">
+            <div class="flex flex-wrap gap-2" id="intentGroup" role="group" aria-label="Intención de la petición">
+              <button type="button" data-intent="resumir" aria-pressed="true" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 transition-all">
                 Resumir
               </button>
-              <button type="button" data-intent="explicar" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
+              <button type="button" data-intent="explicar" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
                 Explicar paso a paso
               </button>
-              <button type="button" data-intent="redactar" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
+              <button type="button" data-intent="redactar" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
                 Redactar correo / texto
               </button>
-              <button type="button" data-intent="analizar" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
+              <button type="button" data-intent="analizar" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
                 Analizar / Comparar
               </button>
-              <button type="button" data-intent="ideas" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
+              <button type="button" data-intent="ideas" aria-pressed="false" class="intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all">
                 Sacar ideas
               </button>
             </div>
@@ -441,7 +443,7 @@
           <!-- Vista del Prompt generado -->
           <div id="viewPrompt" class="space-y-3">
             <div class="relative">
-              <pre id="outputText"
+              <pre id="outputText" aria-live="polite"
                 class="w-full min-h-[250px] max-h-[380px] overflow-y-auto custom-scroll whitespace-pre-wrap break-words rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed text-slate-800 dark:text-slate-100 font-sans">Escribe una petición a la izquierda o elige uno de los ejemplos de abajo para ver tu prompt optimizado aquí.</pre>
             </div>
 
@@ -885,12 +887,13 @@
     }
 
     // =========================================================================
-    // CONTROLES DE INTERFAZ
+    // CONTROLES DE INTERFAZ Y ACCESIBILIDAD
     // =========================================================================
     function setProfile(profile) {
       state.profile = profile;
       document.querySelectorAll('.profile-btn').forEach(btn => {
         const isActive = btn.dataset.profile === profile;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         btn.className = isActive
           ? 'profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
           : 'profile-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
@@ -901,6 +904,7 @@
       state.intent = intent;
       document.querySelectorAll('.intent-btn').forEach(btn => {
         const isActive = btn.dataset.intent === intent;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         btn.className = isActive
           ? 'intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 transition-all'
           : 'intent-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 transition-all';
@@ -932,27 +936,47 @@
       inputText.focus();
     });
 
+    function fallbackCopyText(text) {
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+    }
+
     copyBtn.addEventListener('click', () => {
       const textToCopy = outputText.textContent;
       if (!inputText.value.trim()) {
         showToast('Primero escribe una petición o elige un ejemplo');
         return;
       }
-      try {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = textToCopy;
-        tempArea.style.position = 'fixed';
-        tempArea.style.opacity = '0';
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempArea);
-
-        copyBtnText.textContent = '¡Copiado!';
-        showToast('Prompt optimizado copiado al portapapeles');
-        setTimeout(() => { copyBtnText.textContent = 'Copiar prompt'; }, 1800);
-      } catch (err) {
-        showToast('No se pudo copiar automáticamente');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy).then(() => {
+          copyBtnText.textContent = '¡Copiado!';
+          showToast('Prompt optimizado copiado al portapapeles');
+          setTimeout(() => { copyBtnText.textContent = 'Copiar prompt'; }, 1800);
+        }).catch(() => {
+          try {
+            fallbackCopyText(textToCopy);
+            copyBtnText.textContent = '¡Copiado!';
+            showToast('Prompt optimizado copiado al portapapeles');
+            setTimeout(() => { copyBtnText.textContent = 'Copiar prompt'; }, 1800);
+          } catch (err) {
+            showToast('No se pudo copiar automáticamente');
+          }
+        });
+      } else {
+        try {
+          fallbackCopyText(textToCopy);
+          copyBtnText.textContent = '¡Copiado!';
+          showToast('Prompt optimizado copiado al portapapeles');
+          setTimeout(() => { copyBtnText.textContent = 'Copiar prompt'; }, 1800);
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente');
+        }
       }
     });
 
@@ -994,6 +1018,13 @@
 
     // Inicialización
     renderExamples();
+
+    // Registro del Service Worker para funcionamiento offline (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
