@@ -1,27 +1,10 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./index.css";
-import App from "./App";
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import PromptClaroApp from './PromptClaroApp';
+import './index.css';
 
-const rootEl = document.getElementById("root");
-if (!rootEl) {
-  throw new Error("No se encontró el elemento #root en index.html");
-}
-
-createRoot(rootEl).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <PromptClaroApp />
+  </React.StrictMode>
 );
-
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`, {
-        scope: import.meta.env.BASE_URL,
-      })
-      .catch((err) => {
-        console.error("Error registrando Service Worker:", err);
-      });
-  });
-}
