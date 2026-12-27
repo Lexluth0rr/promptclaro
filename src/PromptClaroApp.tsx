@@ -146,7 +146,7 @@ export default function PromptClaroApp() {
       cleaned = cleaned
         .replace(/\s+/g, ' ')
         .replace(/\s+([,.;:?!])/g, '$1')
-        .replace(/^[,.;:\s]+/, '')
+        .replace(/^[,.;:¿¡\s]+/, '')
         .replace(/[¿?]+$/, '')
         .trim();
       changed = prev !== cleaned;
@@ -521,9 +521,14 @@ export default function PromptClaroApp() {
                   key={chip}
                   type="button"
                   onClick={() =>
-                    setExclusions((prev) =>
-                      prev ? prev + ', ' + chip.toLowerCase() : chip.toLowerCase()
-                    )
+                    setExclusions((prev) => {
+                      const term = chip.toLowerCase();
+                      const parts = prev.split(/,\s*/).filter(Boolean);
+                      if (parts.some((p) => p.toLowerCase() === term)) {
+                        return parts.filter((p) => p.toLowerCase() !== term).join(', ');
+                      }
+                      return [...parts, term].join(', ');
+                    })
                   }
                   className="border border-[#FF8B18]/40 bg-[#121628] px-2 py-0.5 font-mono text-[11px] text-[#B8C0D0] transition-colors hover:border-[#FF8B18] hover:text-[#FF8B18]"
                 >
