@@ -4,7 +4,7 @@ Convierte peticiones informales en instrucciones estructuradas para modelos de I
 
 ## Demo en vivo
 
-https://github.io
+https://lexluth0rr.github.io/promptclaro/
 
 ## Funciones clave
 
@@ -38,7 +38,7 @@ promptclaro/
 ## Uso local
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Lexluth0rr/promptclaro.git
 cd promptclaro
 npm install
 npm run dev
