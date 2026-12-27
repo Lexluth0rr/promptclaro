@@ -1,37 +1,54 @@
-# PromptClaro
+PromptClaro
 
-**Convierte tus ideas en lenguaje natural en prompts precisos para cualquier IA.**  
-100% gratuito, de código abierto y ejecutado íntegramente en tu navegador.
+Transforma peticiones informales en instrucciones claras y estructuradas para cualquier modelo de IA.
+Herramienta web gratuita, de código abierto y ejecutada al 100% en el navegador, sin registros ni envío de datos a servidores externos.
 
-[![Demo en vivo](https://img.shields.io/badge/Demo-GitHub%20Pages-4f46e5?style=flat-square)](https://lexluth0rr.github.io/promptclaro/)
-[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-059669?style=flat-square)](LICENSE)
+🌐 Prueba en vivo
 
----
+Accede directamente desde cualquier navegador:
+👉 github.io
 
-## 🌐 Demo en vivo
+✨ Novedades y funciones principales
 
-Pruébalo directamente aquí (sin registro ni instalación):  
-👉 **[https://lexluth0rr.github.io/promptclaro/](https://lexluth0rr.github.io/promptclaro/)**
+• Limpieza recursiva de texto: Elimina saludos, cortesías y muletillas iniciales o finales para ahorrar tokens y evitar ruido.
+• Estructuración automática: Divide la petición en bloques claros (Rol, Objetivo, Material de referencia, Reglas y Formato de salida).
+• Separación de contexto: Detecta bloques pegados tras dos puntos o saltos de línea y los aísla como material de referencia.
+• Detección inteligente: Infiere automáticamente la intención principal (Resumir, Explicar, Redactar, Analizar o Ideas) y extrae restricciones ocultas de audiencia o extensión.
+• Exclusiones personalizadas: Permite indicar qué debe evitar la IA mediante texto libre o atajos de un clic.
+• Variables dinámicas [corchetes]: Detecta palabras entre corchetes y genera campos interactivos para rellenarlas al instante.
+• Medidor de calidad (0–100): Evalúa la claridad, precisión y completitud del prompt en tiempo real.
+• Biblioteca local y exportación: Guarda tus prompts en el navegador, expórtalos o impórtalos en JSON y descárgalos en Markdown (.md).
+• Soporte multilingüe: Interfaz y generación adaptadas a Español, Inglés, Portugués, Francés y Catalán.
 
----
+🛠️ Stack tecnológico
 
-## ✨ Características principales
+• Frontend: React + TypeScript
+• Empaquetador: Vite
+• Estilos: Tailwind CSS
+• Iconografía: Lucide React
+• Privacidad: 0 APIs externas, 0 rastreo y almacenamiento 100% local (localStorage).
 
-* **Limpieza de relleno automática:** Elimina saludos, cortesías y muletillas para ir directo al grano.
-* **Estructuración en bloques:** Organiza tu petición en **Rol, Objetivo, Contexto, Reglas y Formato** para evitar respuestas ambiguas.
-* **Perfiles e intenciones:** Adaptable a uso *General*, *Estudiantil* o *Profesional*, con 5 intenciones rápidas (*Resumir, Explicar, Redactar, Analizar* e *Ideas*).
-* **Privacidad real (0 dependencias externas):** Sin CDN de Tailwind, sin Google Fonts, sin APIs y sin rastreo. Tu texto nunca sale de tu dispositivo.
-* **Modo claro/oscuro y accesibilidad:** Soporte completo de temas y etiquetas ARIA (`aria-live`, `aria-pressed`).
-* **Listo para offline (PWA):** Incluye `manifest.json` y Service Worker (`sw.js`) para funcionar sin conexión.
+📁 Estructura del proyecto
 
----
+Mostrar código
+Descargar SVG del diagrama
 
-## 📁 Estructura del proyecto
+🚀 Instalación y desarrollo local
 
-```text
-promptclaro/
-├── index.html       # Aplicación completa (HTML + CSS nativo + JS local)
-├── manifest.json    # Configuración PWA
-├── sw.js            # Service Worker para funcionamiento offline
-├── LICENSE          # Licencia MIT
-└── README.md        # Documentación del proyecto
+1. Clona el repositorio:bash
+git clone https://github.com
+cd promptclaro
+Usa el código con precaución.
+2. Instala las dependencias:bash
+npm install
+Usa el código con precaución.
+3. Inicia el servidor de desarrollo:bash
+npm run dev
+Usa el código con precaución.
+4. Genera la versión de producción:bash
+npm run build
+Usa el código con precaución.
+
+📄 Licencia
+
+Distribuido bajo la licencia MIT. Consulta el archivo LICENSE para más detalles.
