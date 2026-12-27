@@ -1,26 +1,23 @@
-# PromptClaro
+# ✨ PromptClaro
 
-Convierte peticiones informales en instrucciones estructuradas para modelos de IA, ejecutado 100% en tu navegador sin enviar datos externos.
+Convierte peticiones informales en instrucciones claras y estructuradas para modelos de IA, ejecutado 100% en tu navegador sin enviar datos externos. 🔒
 
-## Demo en vivo
+## 🚀 Funciones clave
 
-https://lexluth0rr.github.io/promptclaro/
+- 🧹 **Limpieza automática:** Quita saludos y relleno inicial o final para ahorrar tokens.
+- 🧩 **Bloques claros:** Separa Rol, Objetivo, Material de referencia, Reglas y Formato.
+- 🧠 **Detección inteligente:** Infiere la intención y extrae restricciones de audiencia o longitud.
+- 🚫 **Exclusiones y variables:** Permite definir reglas negativas y rellenar campos `[variable]`.
+- 📊 **Calidad y biblioteca:** Puntúa el prompt (0-100) y permite guardarlo o exportarlo en JSON y Markdown.
+- 🌍 **Multilingüe:** Interfaz y generación adaptadas a Español, Inglés, Portugués, Francés y Catalán.
 
-## Funciones clave
+## 🛠️ Tecnologías
 
-- **Limpieza automática:** Quita saludos y relleno inicial o final para ahorrar tokens.
-- **Bloques claros:** Separa Rol, Objetivo, Referencia, Reglas y Formato.
-- **Detección inteligente:** Infiere la intención y extrae restricciones de audiencia o longitud.
-- **Exclusiones y variables:** Permite definir reglas negativas y rellenar campos `[variable]`.
-- **Calidad y biblioteca:** Puntúa el prompt (0-100) y permite guardarlo o exportarlo en JSON y Markdown.
+- ⚛️ React, TypeScript y Vite
+- 🎨 Tailwind CSS y Lucide React
+- 💾 Almacenamiento local (`localStorage`) sin APIs externas
 
-## Tecnologías
-
-- React, TypeScript y Vite
-- Tailwind CSS y Lucide React
-- Almacenamiento local (`localStorage`) sin APIs externas
-
-## Estructura
+## 📁 Estructura
 
 ```text
 promptclaro/
@@ -35,7 +32,7 @@ promptclaro/
 └── vite.config.ts
 ```
 
-## Uso local
+## 💻 Uso local
 
 ```bash
 git clone https://github.com/Lexluth0rr/promptclaro.git
@@ -44,6 +41,6 @@ npm install
 npm run dev
 ```
 
-## Licencia
+## 📄 Licencia
 
-Proyecto publicado bajo licencia MIT.
+Proyecto publicado bajo licencia **MIT**.
