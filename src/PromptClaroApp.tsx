@@ -1,17 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import {
-  Copy,
-  Check,
-  Trash2,
-  Bookmark,
-  Download,
-  Upload,
-  FileText,
-  Wand2,
-  AlertCircle,
-  Terminal,
-  Ban,
-} from 'lucide-react';
+import clsx from 'clsx';
 import {
   Lang,
   Profile,
@@ -30,13 +18,37 @@ import {
   inferIntentFromText,
   extractImplicitConstraints,
   formatCustomExclusions,
+  splitInstructionAndReference,
+  calculatePromptQuality,
 } from './utils/promptData';
+import {
+  PixelTerminal,
+  PixelCopy,
+  PixelCheck,
+  PixelTrash,
+  PixelBookmark,
+  PixelDownload,
+  PixelUpload,
+  PixelWand,
+  PixelBan,
+  PixelGlobe,
+  PixelAlert,
+  PixelFile,
+  PixelArrowUp,
+} from './components/PixelIcons';
+
+const LANGUAGES: Array<{ code: Lang; label: string }> = [
+  { code: 'es', label: 'ES' },
+  { code: 'en', label: 'EN' },
+  { code: 'pt', label: 'PT' },
+  { code: 'fr', label: 'FR' },
+  { code: 'ca', label: 'CA' },
+];
 
 export default function PromptClaroApp() {
   const [lang, setLang] = useState<Lang>(() => {
     const saved = safeStorage.get(LANG_KEY) as Lang | null;
-    if (saved && saved in I18N) return saved;
-    return 'es';
+    return saved && saved in I18N ? saved : 'es';
   });
 
   const [profile, setProfile] = useState<Profile>('general');
@@ -75,14 +87,8 @@ export default function PromptClaroApp() {
   );
 
   useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const docLang = document.documentElement.lang?.slice(0, 2) as Lang;
-      if (docLang && docLang in I18N && docLang !== lang) {
-        setLang(docLang);
-      }
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    return () => observer.disconnect();
+    document.documentElement.lang = lang;
+    safeStorage.set(LANG_KEY, lang);
   }, [lang]);
 
   useEffect(() => {
@@ -122,6 +128,7 @@ export default function PromptClaroApp() {
         removedItems: [] as string[],
         addedImprovements: [] as string[],
         status: t('statusWaiting'),
+        quality: { score: 0, label: '-', tips: [] as string[] },
         badgeCount: 0,
       };
     }
@@ -207,14 +214,40 @@ export default function PromptClaroApp() {
       }
     }
 
-    const finalPrompt = [
-      t('blockRole') + ':\n' + I18N[lang].roles[profile],
-      t('blockGoal') + ':\n' + I18N[lang].intents[resolvedIntent],
-      t('blockContext') + ':\n' + (cleaned || inputText.trim()),
-      t('blockRules') + ':\n' + rules.join('\n'),
-      t('blockFormat') + ':\n' + formatText,
-    ].join('\n\n');
+    const { instruction, reference } = splitInstructionAndReference(cleaned || inputText.trim());
+    const unresolvedVarsCount = detectedVars.filter((v) => !vars[v] || !vars[v].trim()).length;
 
+    const quality = calculatePromptQuality({
+      instruction,
+      reference,
+      unresolvedVarsCount,
+      rulesCount: rules.length,
+      exclusions,
+      lang,
+    });
+
+    if (reference) {
+      addedImprovements.push(
+        lang === 'en'
+          ? 'Reference material separated from main instruction.'
+          : 'Material de referencia separado de la orden principal.'
+      );
+    }
+
+    const promptSections = [
+      t('blockRole') + ':\n' + I18N[lang].roles[profile],
+      t('blockGoal') + ':\n' + I18N[lang].intents[resolvedIntent] + ' (' + instruction + ')',
+    ];
+
+    if (reference) {
+      const refHeader = lang === 'en' ? 'REFERENCE MATERIAL' : 'MATERIAL DE REFERENCIA';
+      promptSections.push(refHeader + ':\n"""\n' + reference + '\n"""');
+    }
+
+    promptSections.push(t('blockRules') + ':\n' + rules.join('\n'));
+    promptSections.push(t('blockFormat') + ':\n' + formatText);
+
+    const finalPrompt = promptSections.join('\n\n');
     const finalWords = countWords(finalPrompt);
     const finalTokens = estimateTokens(finalPrompt);
     const status =
@@ -231,9 +264,10 @@ export default function PromptClaroApp() {
       removedItems,
       addedImprovements,
       status,
+      quality,
       badgeCount: removedItems.length + addedImprovements.length + 1,
     };
-  }, [inputText, exclusions, vars, opts, profile, intent, lang, t]);
+  }, [inputText, exclusions, vars, detectedVars, opts, profile, intent, lang, t]);
 
   const handleCopy = useCallback(() => {
     if (!inputText.trim()) return showToast(t('toastWriteFirst'));
@@ -343,7 +377,11 @@ export default function PromptClaroApp() {
     setVars({});
     setActiveTab('prompt');
     showToast(t('toastLoaded'));
-    document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+    const target = document.getElementById('generador');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      inputRef.current?.focus({ preventScroll: true });
+    }
   };
 
   const handleClear = () => {
@@ -352,6 +390,17 @@ export default function PromptClaroApp() {
     setVars({});
     showToast(t('toastCleared'));
     inputRef.current?.focus();
+  };
+
+  const toggleExclusionChip = (chip: string) => {
+    setExclusions((prev) => {
+      const term = chip.toLowerCase();
+      const parts = prev.split(/,\s*/).filter(Boolean);
+      if (parts.some((p) => p.toLowerCase() === term)) {
+        return parts.filter((p) => p.toLowerCase() !== term).join(', ');
+      }
+      return [...parts, term].join(', ');
+    });
   };
 
   const profiles: Array<{ key: Profile; label: string }> = [
@@ -383,23 +432,74 @@ export default function PromptClaroApp() {
   ];
 
   return (
-    <div id="demo" className="w-full text-[#E6E6F0]">
-      {/* Encabezado */}
-      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#A855F7]/30 pb-5 md:flex-row md:items-end">
+    <div id="top" className="mx-auto max-w-6xl px-4 py-6 text-[#F8FAFC] sm:px-6">
+      {/* Navegación principal unificada */}
+      <nav
+        aria-label="Navegación principal"
+        className="pixel-card mb-8 flex flex-wrap items-center justify-between gap-4 px-4 py-3"
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-block h-3 w-3 bg-[#00D9A0]" aria-hidden="true" />
+          <a href="#top" className="font-pixel text-sm text-[#F8FAFC] hover:text-[#00D9A0]">
+            PromptClaro
+          </a>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="flex items-center gap-4 font-mono text-xs font-semibold text-[#CBD5E1]">
+            <a href="#generador" className="hover:text-[#00D9A0]">
+              {t('panel1Title')}
+            </a>
+            <a href="#ejemplos" className="hover:text-[#00A6FF]">
+              {t('exTitle')}
+            </a>
+          </div>
+
+          <div
+            className="inline-flex items-center gap-1 border-2 border-[#A855F7]/50 bg-[#0B0B1A] p-1"
+            role="group"
+            aria-label="Seleccionar idioma"
+          >
+            <PixelGlobe className="ml-1.5 h-3.5 w-3.5 text-[#00D9A0]" />
+            {LANGUAGES.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                aria-pressed={lang === item.code}
+                onClick={() => setLang(item.code)}
+                className={clsx(
+                  'px-2 py-0.5 font-mono text-xs font-bold transition-colors',
+                  lang === item.code
+                    ? 'bg-[#A855F7] text-white'
+                    : 'text-[#CBD5E1] hover:text-white'
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      {/* Cabecera */}
+      <header
+        id="generador"
+        className="mb-6 flex flex-col justify-between gap-4 border-b-2 border-[#A855F7]/30 pb-5 md:flex-row md:items-end"
+      >
         <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[#00D9A0]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00D9A0]">
             {t('demoKicker')}
           </span>
-          <h2 className="mt-1 font-pixel text-lg text-[#E6E6F0] sm:text-xl">{t('demoTitle')}</h2>
-          <p className="mt-1 text-sm text-[#B8C0D0]">{t('demoDesc')}</p>
+          <h1 className="mt-2 font-pixel text-lg text-[#F8FAFC] sm:text-xl">{t('demoTitle')}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#CBD5E1]">{t('demoDesc')}</p>
         </div>
 
         <div className="shrink-0">
-          <span className="mb-1.5 block text-xs uppercase tracking-wide text-[#B8C0D0]">
+          <span className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wide text-[#CBD5E1]">
             {t('profileLabel')}
           </span>
           <div
-            className="inline-flex border border-[#A855F7]/40 bg-[#121628] p-1"
+            className="inline-flex border-2 border-[#A855F7]/50 bg-[#121628] p-1"
             role="group"
             aria-label={t('profileLabel')}
           >
@@ -409,34 +509,34 @@ export default function PromptClaroApp() {
                 type="button"
                 aria-pressed={profile === p.key}
                 onClick={() => setProfile(p.key)}
-                className={
-                  'px-3 py-1.5 text-xs font-bold transition-colors ' +
-                  (profile === p.key
+                className={clsx(
+                  'px-3 py-1.5 text-xs font-bold transition-colors',
+                  profile === p.key
                     ? 'bg-[#A855F7] text-white'
-                    : 'text-[#B8C0D0] hover:text-white')
-                }
+                    : 'text-[#CBD5E1] hover:text-white'
+                )}
               >
                 {p.label}
               </button>
             ))}
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Dos paneles: Entrada + Terminal */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      {/* Área de trabajo principal */}
+      <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {/* Panel 1: Entrada */}
-        <div className="space-y-5 border border-[#A855F7]/40 bg-[#121628] p-5">
-          <div className="flex items-center justify-between gap-2 border-b border-[#A855F7]/20 pb-3">
-            <h3 className="flex items-center gap-2 font-pixel text-xs text-[#00A6FF]">
+        <section aria-labelledby="heading-input" className="pixel-card space-y-5 p-5">
+          <div className="flex items-center justify-between gap-2 border-b-2 border-[#A855F7]/25 pb-3">
+            <h2 id="heading-input" className="flex items-center gap-2 font-pixel text-xs text-[#00A6FF]">
               <span>[1]</span> {t('panel1Title')}
-            </h3>
+            </h2>
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-1 border border-transparent px-2 py-1 text-xs text-[#B8C0D0] transition-colors hover:border-[#FF8B18]/60 hover:text-[#FF8B18]"
+              className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1 font-mono text-xs text-[#CBD5E1] transition-colors hover:border-[#FF8B18] hover:text-[#FF8B18]"
             >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <PixelTrash className="h-3.5 w-3.5" />
               {t('clearBtn')}
             </button>
           </div>
@@ -453,15 +553,15 @@ export default function PromptClaroApp() {
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('placeholder')}
-              className="w-full resize-y border border-[#A855F7]/40 bg-[#0B0B1A] p-3.5 font-mono text-sm leading-relaxed text-[#E6E6F0] placeholder-[#6B7280] focus:border-[#00D9A0] focus:outline-none"
+              className="pixel-box w-full resize-y p-3.5 font-mono text-sm leading-relaxed text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00D9A0] focus:outline-none"
             />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#B8C0D0]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#CBD5E1]">
               <span>
                 {result.rawWords} {result.rawWords === 1 ? t('wordSing') : t('wordPlur')} · ~
                 {result.rawTokens} {t('estTokens')}
               </span>
-              <span className="inline-flex items-center gap-1 text-[#00D9A0]">
-                <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#00D9A0]">
+                <PixelWand className="h-3.5 w-3.5" />
                 {t('autoUpdate')}
               </span>
             </div>
@@ -469,8 +569,8 @@ export default function PromptClaroApp() {
 
           {/* Variables detectadas */}
           {detectedVars.length > 0 && (
-            <div className="space-y-3 border border-[#00A6FF]/40 bg-[#0B0B1A] p-3.5">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#00A6FF]">
+            <div className="space-y-3 border-2 border-[#00A6FF]/50 bg-[#0B0B1A] p-3.5">
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#00A6FF]">
                 {t('varsTitle')}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -478,7 +578,7 @@ export default function PromptClaroApp() {
                   <div key={name}>
                     <label
                       htmlFor={'var-' + name}
-                      className="mb-1 block font-mono text-xs text-[#00D9A0]"
+                      className="mb-1 block font-mono text-xs font-bold text-[#00D9A0]"
                     >
                       [{name}]
                     </label>
@@ -490,7 +590,7 @@ export default function PromptClaroApp() {
                         setVars((prev) => ({ ...prev, [name]: e.target.value }))
                       }
                       placeholder={name + '...'}
-                      className="w-full border border-[#A855F7]/40 bg-[#121628] px-2.5 py-1.5 font-mono text-xs text-[#E6E6F0] focus:border-[#00D9A0] focus:outline-none"
+                      className="w-full border-2 border-[#A855F7]/40 bg-[#121628] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC] focus:border-[#00D9A0] focus:outline-none"
                     />
                   </div>
                 ))}
@@ -499,12 +599,12 @@ export default function PromptClaroApp() {
           )}
 
           {/* Campo de exclusiones personalizadas */}
-          <div className="space-y-2 border border-[#FF8B18]/30 bg-[#0B0B1A] p-3.5">
+          <div className="space-y-2 border-2 border-[#FF8B18]/40 bg-[#0B0B1A] p-3.5">
             <label
               htmlFor="prompt-exclusions"
-              className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#FF8B18]"
+              className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF8B18]"
             >
-              <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+              <PixelBan className="h-3.5 w-3.5" />
               {t('exclusionsLabel')}
             </label>
             <input
@@ -513,34 +613,38 @@ export default function PromptClaroApp() {
               value={exclusions}
               onChange={(e) => setExclusions(e.target.value)}
               placeholder={t('exclusionsPlaceholder')}
-              className="w-full border border-[#A855F7]/40 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#E6E6F0] placeholder-[#6B7280] focus:border-[#FF8B18] focus:outline-none"
+              className="w-full border-2 border-[#A855F7]/40 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#FF8B18] focus:outline-none"
             />
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {(t('exclusionChips') as string[]).map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() =>
-                    setExclusions((prev) => {
-                      const term = chip.toLowerCase();
-                      const parts = prev.split(/,\s*/).filter(Boolean);
-                      if (parts.some((p) => p.toLowerCase() === term)) {
-                        return parts.filter((p) => p.toLowerCase() !== term).join(', ');
-                      }
-                      return [...parts, term].join(', ');
-                    })
-                  }
-                  className="border border-[#FF8B18]/40 bg-[#121628] px-2 py-0.5 font-mono text-[11px] text-[#B8C0D0] transition-colors hover:border-[#FF8B18] hover:text-[#FF8B18]"
-                >
-                  + {chip}
-                </button>
-              ))}
+              {(t('exclusionChips') as string[]).map((chip) => {
+                const isActive = exclusions
+                  .toLowerCase()
+                  .split(/,\s*/)
+                  .includes(chip.toLowerCase());
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => toggleExclusionChip(chip)}
+                    className={clsx(
+                      'border px-2.5 py-1 font-mono text-xs transition-colors',
+                      isActive
+                        ? 'border-[#FF8B18] bg-[#FF8B18] font-bold text-[#0B0B1A]'
+                        : 'border-[#FF8B18]/40 bg-[#121628] text-[#CBD5E1] hover:border-[#FF8B18] hover:text-white'
+                    )}
+                  >
+                    {isActive ? '✓ ' : '+ '}
+                    {chip}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Selector de intención */}
           <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-[#B8C0D0]">
+            <p className="mb-2 font-mono text-xs font-bold uppercase tracking-wider text-[#CBD5E1]">
               {t('intentLabel')}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t('intentLabel')}>
@@ -550,12 +654,12 @@ export default function PromptClaroApp() {
                   type="button"
                   aria-pressed={intent === item.key}
                   onClick={() => setIntent(item.key)}
-                  className={
-                    'border px-3 py-1.5 text-xs font-bold transition-colors ' +
-                    (intent === item.key
+                  className={clsx(
+                    'border-2 px-3 py-1.5 text-xs font-bold transition-colors',
+                    intent === item.key
                       ? 'border-[#00A6FF] bg-[#00A6FF] text-[#0B0B1A]'
-                      : 'border-[#A855F7]/40 bg-[#0B0B1A] text-[#B8C0D0] hover:border-[#00A6FF] hover:text-white')
-                  }
+                      : 'border-[#A855F7]/40 bg-[#0B0B1A] text-[#CBD5E1] hover:border-[#00A6FF] hover:text-white'
+                  )}
                 >
                   {item.label}
                 </button>
@@ -564,20 +668,20 @@ export default function PromptClaroApp() {
           </div>
 
           {/* Reglas de precisión */}
-          <div className="border-t border-[#A855F7]/20 pt-4">
-            <p className="mb-2.5 font-mono text-xs uppercase tracking-wider text-[#B8C0D0]">
+          <div className="border-t-2 border-[#A855F7]/25 pt-4">
+            <p className="mb-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#CBD5E1]">
               {t('optsLabel')}
             </p>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {optionItems.map((opt) => (
                 <label
                   key={opt.key}
-                  className={
-                    'flex cursor-pointer items-start gap-2.5 border p-2.5 transition-colors ' +
-                    (opts[opt.key]
+                  className={clsx(
+                    'flex cursor-pointer items-start gap-2.5 border-2 p-2.5 transition-colors',
+                    opts[opt.key]
                       ? 'border-[#00D9A0] bg-[#00D9A0]/10'
-                      : 'border-[#A855F7]/30 bg-[#0B0B1A] hover:border-[#A855F7]/70')
-                  }
+                      : 'border-[#A855F7]/30 bg-[#0B0B1A] hover:border-[#A855F7]/70'
+                  )}
                 >
                   <input
                     type="checkbox"
@@ -588,8 +692,8 @@ export default function PromptClaroApp() {
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[#00D9A0]"
                   />
                   <span>
-                    <strong className="block text-xs text-[#E6E6F0]">{opt.title}</strong>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-[#B8C0D0]">
+                    <strong className="block text-xs font-bold text-[#F8FAFC]">{opt.title}</strong>
+                    <span className="mt-0.5 block text-xs leading-snug text-[#CBD5E1]">
                       {opt.desc}
                     </span>
                   </span>
@@ -597,67 +701,69 @@ export default function PromptClaroApp() {
               ))}
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Panel 2: Salida en Terminal */}
-        <div className="space-y-4 border border-[#A855F7]/40 bg-[#121628] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#A855F7]/20 pb-3">
-            <h3 className="flex items-center gap-2 font-pixel text-xs text-[#00D9A0]">
-              <Terminal className="h-4 w-4" aria-hidden="true" />
+        <section aria-labelledby="heading-output" className="pixel-card space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#A855F7]/25 pb-3">
+            <h2 id="heading-output" className="flex items-center gap-2 font-pixel text-xs text-[#00D9A0]">
+              <PixelTerminal className="h-4 w-4" />
               {t('panel2Title')}
-            </h3>
+            </h2>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleSave}
-                className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1.5 text-xs text-[#E6E6F0] transition-colors hover:border-[#00A6FF]"
+                className="inline-flex items-center gap-1 border-2 border-[#A855F7]/50 bg-[#0B0B1A] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#00A6FF]"
               >
-                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                <PixelBookmark className="h-3.5 w-3.5" />
                 {t('saveBtn')}
               </button>
               <button
                 type="button"
                 onClick={handleDownloadMd}
-                className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1.5 text-xs text-[#E6E6F0] transition-colors hover:border-[#00A6FF]"
+                className="inline-flex items-center gap-1 border-2 border-[#A855F7]/50 bg-[#0B0B1A] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#00A6FF]"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <PixelDownload className="h-3.5 w-3.5" />
                 {t('downloadBtn')}
               </button>
               <button
                 type="button"
                 onClick={handleCopy}
-                className={
-                  'inline-flex items-center gap-1.5 border px-3.5 py-1.5 text-xs font-bold transition-colors ' +
-                  (copied
+                className={clsx(
+                  'pixel-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold',
+                  copied
                     ? 'border-[#00D9A0] bg-[#00D9A0] text-[#0B0B1A]'
-                    : 'border-[#A855F7] bg-[#A855F7] text-white hover:bg-[#9333EA]')
-                }
+                    : 'border-[#A855F7] bg-[#A855F7] text-white hover:bg-[#9333EA]'
+                )}
               >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <PixelCheck className="h-3.5 w-3.5" /> : <PixelCopy className="h-3.5 w-3.5" />}
                 {copied ? t('copiedBtn') : t('copyBtn')}
               </button>
             </div>
           </div>
 
-          {/* Pestañas */}
-          <div className="flex flex-wrap gap-4 border-b border-[#A855F7]/30" role="tablist">
+          {/* Pestañas accesibles */}
+          <div className="flex flex-wrap gap-4 border-b-2 border-[#A855F7]/30" role="tablist">
             {tabsList.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 role="tab"
+                id={'tab-' + tab.key}
+                aria-controls={'panel-' + tab.key}
                 aria-selected={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={
-                  'inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-bold uppercase tracking-wide transition-colors ' +
-                  (activeTab === tab.key
+                className={clsx(
+                  'inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-bold uppercase tracking-wide transition-colors',
+                  activeTab === tab.key
                     ? 'border-[#00D9A0] text-[#00D9A0]'
-                    : 'border-transparent text-[#B8C0D0] hover:text-white')
-                }
+                    : 'border-transparent text-[#CBD5E1] hover:text-white'
+                )}
               >
                 {tab.label}
                 {tab.badge !== null && (
-                  <span className="border border-[#A855F7]/40 bg-[#0B0B1A] px-1.5 py-0.5 font-mono text-[10px] text-[#E6E6F0]">
+                  <span className="border border-[#A855F7]/50 bg-[#0B0B1A] px-1.5 py-0.5 font-mono text-[11px] text-[#F8FAFC]">
                     {tab.badge}
                   </span>
                 )}
@@ -666,58 +772,117 @@ export default function PromptClaroApp() {
           </div>
 
           {activeTab === 'prompt' && (
-            <div role="tabpanel" className="space-y-4">
-              <div className="border border-[#00D9A0]/50 bg-[#0B0B1A]">
-                <div className="flex items-center justify-between border-b border-[#00D9A0]/30 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#00D9A0]">
+            <div id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt" className="space-y-4">
+              <div className="border-2 border-[#00D9A0]/60 bg-[#0B0B1A]">
+                <div className="flex items-center justify-between border-b-2 border-[#00D9A0]/30 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#00D9A0]">
                   <span>promptclaro@output:~$</span>
-                  <span className="text-[#B8C0D0]">
+                  <span className="text-[#CBD5E1]">
                     {profile} · {intent === 'auto' ? 'auto (' + result.resolvedIntent + ')' : intent}
                   </span>
                 </div>
                 <pre
                   aria-live="polite"
-                  className="max-h-[360px] min-h-[260px] overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-sm leading-relaxed text-[#E6E6F0]"
+                  className="max-h-[360px] min-h-[250px] overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-sm leading-relaxed text-[#F8FAFC]"
                 >
                   {result.finalPrompt || t('emptyOutput')}
                 </pre>
               </div>
 
+              {/* Métricas alineadas */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="border border-[#00D9A0]/40 bg-[#0B0B1A] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#B8C0D0]">{t('mReduction')}</p>
-                  <p className="mt-1 font-pixel text-sm text-[#00D9A0]">{result.reductionPct}%</p>
+                <div className="border-2 border-[#00D9A0]/50 bg-[#0B0B1A] p-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]">
+                    {t('mReduction')}
+                  </p>
+                  <p className="mt-1.5 font-pixel text-sm text-[#00D9A0]">{result.reductionPct}%</p>
                 </div>
-                <div className="border border-[#00A6FF]/40 bg-[#0B0B1A] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#B8C0D0]">{t('mFinal')}</p>
-                  <p className="mt-1 font-mono text-xs font-bold text-[#00A6FF]">
+                <div className="border-2 border-[#00A6FF]/50 bg-[#0B0B1A] p-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]">
+                    {t('mFinal')}
+                  </p>
+                  <p className="mt-1.5 font-mono text-sm font-bold text-[#00A6FF]">
                     ~{result.finalTokens} tok
                   </p>
                 </div>
-                <div className="border border-[#FF8B18]/40 bg-[#0B0B1A] p-3">
-                  <p className="font-mono text-[10px] uppercase text-[#B8C0D0]">{t('mStatus')}</p>
-                  <p className="mt-1 font-mono text-xs font-bold text-[#FF8B18]">{result.status}</p>
+                <div className="border-2 border-[#FF8B18]/50 bg-[#0B0B1A] p-3">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]">
+                    {t('mStatus')}
+                  </p>
+                  <p className="mt-1.5 font-mono text-sm font-bold text-[#FF8B18]">{result.status}</p>
                 </div>
               </div>
-              <p className="font-mono text-[11px] text-[#B8C0D0]">{t('metricNote')}</p>
+
+              {/* Medidor de Calidad (0-100) */}
+              <div className="border-2 border-[#A855F7]/40 bg-[#0B0B1A] p-3">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-xs">
+                  <span className="font-semibold text-[#CBD5E1]">
+                    {lang === 'en' ? 'Prompt Quality Score' : 'Calidad del Prompt'}
+                  </span>
+                  <span
+                    className={clsx(
+                      'font-bold',
+                      result.quality.score >= 85
+                        ? 'text-[#00D9A0]'
+                        : result.quality.score >= 60
+                          ? 'text-[#00A6FF]'
+                          : 'text-[#FF8B18]'
+                    )}
+                  >
+                    {result.quality.score}/100 · {result.quality.label}
+                  </span>
+                </div>
+                <div
+                  className="h-2.5 w-full overflow-hidden bg-[#121628]"
+                  role="progressbar"
+                  aria-label="Calidad del prompt"
+                  aria-valuenow={result.quality.score}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={clsx(
+                      'h-full transition-all duration-300',
+                      result.quality.score >= 85
+                        ? 'bg-[#00D9A0]'
+                        : result.quality.score >= 60
+                          ? 'bg-[#00A6FF]'
+                          : 'bg-[#FF8B18]'
+                    )}
+                    style={{ width: result.quality.score + '%' }}
+                  />
+                </div>
+                {result.quality.tips.length > 0 && inputText.trim() && (
+                  <p className="mt-2 font-mono text-xs text-[#CBD5E1]">
+                    💡 {result.quality.tips[0]}
+                  </p>
+                )}
+              </div>
+
+              <p className="font-mono text-xs text-[#CBD5E1]">{t('metricNote')}</p>
             </div>
           )}
 
           {activeTab === 'changes' && (
-            <div role="tabpanel" className="max-h-[380px] min-h-[260px] space-y-3 overflow-y-auto">
+            <div
+              id="panel-changes"
+              role="tabpanel"
+              aria-labelledby="tab-changes"
+              className="max-h-[420px] min-h-[260px] space-y-3 overflow-y-auto"
+            >
               {!inputText.trim() ? (
-                <div className="py-12 text-center font-mono text-sm text-[#B8C0D0]">
-                  <AlertCircle className="mx-auto mb-2 h-7 w-7 opacity-50" aria-hidden="true" />
+                <div className="py-12 text-center font-mono text-sm text-[#CBD5E1]">
+                  <PixelAlert className="mx-auto mb-2 h-7 w-7 opacity-60" />
                   {t('emptyChanges')}
                 </div>
               ) : (
                 <>
-                  <div className="border border-[#00A6FF]/40 bg-[#0B0B1A] p-3.5 text-xs">
+                  <div className="border-2 border-[#00A6FF]/50 bg-[#0B0B1A] p-3.5 text-sm">
                     <p className="mb-1 font-bold text-[#00A6FF]">{t('ch1Title')}</p>
-                    <p className="text-[#B8C0D0]">{t('ch1Desc')}</p>
+                    <p className="text-[#CBD5E1]">{t('ch1Desc')}</p>
                   </div>
 
                   {result.removedItems.length > 0 ? (
-                    <div className="border border-[#FF8B18]/40 bg-[#0B0B1A] p-3.5 text-xs">
+                    <div className="border-2 border-[#FF8B18]/50 bg-[#0B0B1A] p-3.5 text-sm">
                       <p className="mb-2 font-bold text-[#FF8B18]">
                         {t('ch2Title')} ({result.removedItems.length})
                       </p>
@@ -725,25 +890,25 @@ export default function PromptClaroApp() {
                         {result.removedItems.map((item, idx) => (
                           <span
                             key={idx}
-                            className="border border-[#FF8B18]/50 bg-[#FF8B18]/10 px-2 py-0.5 font-mono text-[#FF8B18] line-through"
+                            className="border border-[#FF8B18]/60 bg-[#FF8B18]/15 px-2 py-0.5 font-mono text-xs text-[#FF8B18] line-through"
                           >
                             {item}
                           </span>
                         ))}
                       </div>
-                      <p className="text-[#B8C0D0]">{t('ch2Desc')}</p>
+                      <p className="text-[#CBD5E1]">{t('ch2Desc')}</p>
                     </div>
                   ) : (
-                    <div className="border border-[#A855F7]/30 bg-[#0B0B1A] p-3.5 text-xs">
-                      <p className="mb-1 font-bold text-[#E6E6F0]">{t('ch2CleanTitle')}</p>
-                      <p className="text-[#B8C0D0]">{t('ch2CleanDesc')}</p>
+                    <div className="border-2 border-[#A855F7]/40 bg-[#0B0B1A] p-3.5 text-sm">
+                      <p className="mb-1 font-bold text-[#F8FAFC]">{t('ch2CleanTitle')}</p>
+                      <p className="text-[#CBD5E1]">{t('ch2CleanDesc')}</p>
                     </div>
                   )}
 
                   {result.addedImprovements.length > 0 && (
-                    <div className="border border-[#00D9A0]/40 bg-[#0B0B1A] p-3.5 text-xs">
+                    <div className="border-2 border-[#00D9A0]/50 bg-[#0B0B1A] p-3.5 text-sm">
                       <p className="mb-2 font-bold text-[#00D9A0]">{t('ch3Title')}</p>
-                      <ul className="list-disc space-y-1 pl-4 text-[#E6E6F0]">
+                      <ul className="list-disc space-y-1 pl-4 text-[#F8FAFC]">
                         {result.addedImprovements.map((imp, idx) => (
                           <li key={idx}>{imp}</li>
                         ))}
@@ -756,24 +921,24 @@ export default function PromptClaroApp() {
           )}
 
           {activeTab === 'saved' && (
-            <div role="tabpanel" className="space-y-3">
+            <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#B8C0D0]">{t('savedHint')}</span>
+                <span className="font-mono text-xs text-[#CBD5E1]">{t('savedHint')}</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleExportJson}
-                    className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs text-[#E6E6F0] hover:border-[#00A6FF]"
+                    className="inline-flex items-center gap-1 border-2 border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs font-semibold text-[#F8FAFC] hover:border-[#00A6FF]"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <PixelDownload className="h-3.5 w-3.5" />
                     {t('exportBtn')}
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 border border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs text-[#E6E6F0] hover:border-[#00A6FF]"
+                    className="inline-flex items-center gap-1 border-2 border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs font-semibold text-[#F8FAFC] hover:border-[#00A6FF]"
                   >
-                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <PixelUpload className="h-3.5 w-3.5" />
                     {t('importBtn')}
                   </button>
                   <input
@@ -786,25 +951,25 @@ export default function PromptClaroApp() {
                 </div>
               </div>
 
-              <div className="max-h-[320px] min-h-[220px] space-y-2 overflow-y-auto">
+              <div className="max-h-[340px] min-h-[220px] space-y-2 overflow-y-auto">
                 {!savedPrompts.length ? (
-                  <div className="py-12 text-center font-mono text-sm text-[#B8C0D0]">
-                    <FileText className="mx-auto mb-2 h-7 w-7 opacity-50" aria-hidden="true" />
+                  <div className="py-12 text-center font-mono text-sm text-[#CBD5E1]">
+                    <PixelFile className="mx-auto mb-2 h-7 w-7 opacity-60" />
                     {t('emptySaved')}
                   </div>
                 ) : (
                   savedPrompts.map((item, idx) => (
                     <div
                       key={item.id || idx}
-                      className="flex flex-col gap-1.5 border border-[#A855F7]/30 bg-[#0B0B1A] p-3"
+                      className="flex flex-col gap-1.5 border-2 border-[#A855F7]/35 bg-[#0B0B1A] p-3"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-bold text-[#E6E6F0]">{item.title}</span>
-                        <span className="shrink-0 font-mono text-[10px] text-[#00A6FF]">
+                        <span className="text-sm font-bold text-[#F8FAFC]">{item.title}</span>
+                        <span className="shrink-0 font-mono text-xs text-[#00A6FF]">
                           {item.profile} · {item.intent}
                         </span>
                       </div>
-                      <span className="font-mono text-[10px] text-[#B8C0D0]">{item.date}</span>
+                      <span className="font-mono text-xs text-[#CBD5E1]">{item.date}</span>
                       <div className="flex items-center gap-2 pt-1">
                         <button
                           type="button"
@@ -816,7 +981,7 @@ export default function PromptClaroApp() {
                             setActiveTab('prompt');
                             showToast(t('toastLoaded'));
                           }}
-                          className="border border-[#00D9A0]/50 px-2.5 py-1 text-xs text-[#00D9A0] hover:bg-[#00D9A0] hover:text-[#0B0B1A]"
+                          className="border border-[#00D9A0] px-2.5 py-1 text-xs font-bold text-[#00D9A0] hover:bg-[#00D9A0] hover:text-[#0B0B1A]"
                         >
                           {t('loadBtn')}
                         </button>
@@ -826,7 +991,7 @@ export default function PromptClaroApp() {
                             setSavedPrompts((prev) => prev.filter((_, i) => i !== idx));
                             showToast(t('toastDeleted'));
                           }}
-                          className="border border-[#FF8B18]/50 px-2.5 py-1 text-xs text-[#FF8B18] hover:bg-[#FF8B18] hover:text-[#0B0B1A]"
+                          className="border border-[#FF8B18] px-2.5 py-1 text-xs font-bold text-[#FF8B18] hover:bg-[#FF8B18] hover:text-[#0B0B1A]"
                         >
                           {t('deleteBtn')}
                         </button>
@@ -837,38 +1002,42 @@ export default function PromptClaroApp() {
               </div>
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      </main>
 
       {/* Ejemplos interactivos */}
-      <div id="ejemplos" className="mt-8 border border-[#A855F7]/30 bg-[#121628] p-5">
+      <section id="ejemplos" aria-labelledby="heading-examples" className="pixel-card mt-8 p-5">
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h3 className="font-pixel text-xs text-[#A855F7]">{t('exTitle')}</h3>
-            <p className="mt-1 text-xs text-[#B8C0D0]">{t('exDesc')}</p>
+            <h2 id="heading-examples" className="font-pixel text-xs text-[#A855F7]">
+              {t('exTitle')}
+            </h2>
+            <p className="mt-1.5 text-sm text-[#CBD5E1]">{t('exDesc')}</p>
           </div>
-          <div className="inline-flex self-start border border-[#A855F7]/40 bg-[#0B0B1A] p-1">
+          <div className="inline-flex self-start border-2 border-[#A855F7]/50 bg-[#0B0B1A] p-1">
             <button
               type="button"
+              aria-pressed={exampleTab === 'profesional'}
               onClick={() => setExampleTab('profesional')}
-              className={
-                'px-3 py-1 text-xs font-bold transition-colors ' +
-                (exampleTab === 'profesional'
+              className={clsx(
+                'px-3 py-1 text-xs font-bold transition-colors',
+                exampleTab === 'profesional'
                   ? 'bg-[#A855F7] text-white'
-                  : 'text-[#B8C0D0] hover:text-white')
-              }
+                  : 'text-[#CBD5E1] hover:text-white'
+              )}
             >
               {t('exTabPro')}
             </button>
             <button
               type="button"
+              aria-pressed={exampleTab === 'estudiantil'}
               onClick={() => setExampleTab('estudiantil')}
-              className={
-                'px-3 py-1 text-xs font-bold transition-colors ' +
-                (exampleTab === 'estudiantil'
+              className={clsx(
+                'px-3 py-1 text-xs font-bold transition-colors',
+                exampleTab === 'estudiantil'
                   ? 'bg-[#00A6FF] text-[#0B0B1A]'
-                  : 'text-[#B8C0D0] hover:text-white')
-              }
+                  : 'text-[#CBD5E1] hover:text-white'
+              )}
             >
               {t('exTabStu')}
             </button>
@@ -885,31 +1054,43 @@ export default function PromptClaroApp() {
                 key={idx}
                 type="button"
                 onClick={() => handleLoadExample(ex)}
-                className="flex flex-col gap-2 border border-[#A855F7]/30 bg-[#0B0B1A] p-3.5 text-left transition-colors hover:border-[#00D9A0]"
+                className="flex flex-col gap-2 border-2 border-[#A855F7]/35 bg-[#0B0B1A] p-3.5 text-left transition-colors hover:border-[#00D9A0]"
               >
                 <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#E6E6F0]">{ex.title}</span>
-                  <span className="shrink-0 font-mono text-[10px] uppercase text-[#00D9A0]">
+                  <span className="text-sm font-bold text-[#F8FAFC]">{ex.title}</span>
+                  <span className="shrink-0 font-mono text-[11px] font-bold uppercase text-[#00D9A0]">
                     {ex.tag}
                   </span>
                 </div>
-                <p className="line-clamp-3 font-mono text-xs leading-relaxed text-[#B8C0D0]">
+                <p className="line-clamp-3 font-mono text-xs leading-relaxed text-[#CBD5E1]">
                   {ex.text}
                 </p>
               </button>
             )
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Toast de confirmación */}
+      {/* Pie de página accesible */}
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#A855F7]/25 pt-5 font-mono text-xs text-[#CBD5E1]">
+        <span>PromptClaro · Open Source (MIT) · 100% Local</span>
+        <a
+          href="#top"
+          className="inline-flex items-center gap-1 border border-[#A855F7]/50 bg-[#121628] px-3 py-1.5 text-[#F8FAFC] hover:border-[#00D9A0] hover:text-[#00D9A0]"
+        >
+          <PixelArrowUp className="h-3.5 w-3.5" />
+          Subir
+        </a>
+      </footer>
+
+      {/* Toast accesible */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 border border-[#00D9A0] bg-[#121628] px-4 py-2.5 font-mono text-xs font-bold text-[#00D9A0]"
+          className="pixel-card fixed bottom-5 right-5 z-50 flex items-center gap-2 border-[#00D9A0] px-4 py-2.5 font-mono text-xs font-bold text-[#00D9A0]"
         >
-          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <PixelCheck className="h-4 w-4 shrink-0" />
           <span>{toast}</span>
         </div>
       )}

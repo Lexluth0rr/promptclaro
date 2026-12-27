@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!doctype html>
 <html lang="es">
   <head>
@@ -24,3 +25,59 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+=======
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-pixel: 'Press Start 2P', monospace;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  *:focus-visible {
+    outline: 3px solid #00D9A0;
+    outline-offset: 2px;
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-pixel);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Marcos unificados Pixel Art (bordes nítidos + sombra dura) */
+.pixel-card {
+  border: 2px solid rgba(168, 85, 247, 0.5);
+  background-color: #121628;
+  box-shadow: 4px 4px 0px #05050E;
+}
+
+.pixel-box {
+  border: 2px solid rgba(168, 85, 247, 0.4);
+  background-color: #0B0B1A;
+}
+
+.pixel-btn {
+  border: 2px solid currentColor;
+  box-shadow: 3px 3px 0px #05050E;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #05050E;
+}
+
+>>>>>>> 04e41d4 (feat: unifica estilo pixel art con pixelarticons, mejora legibilidad y)
