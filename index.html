@@ -1,83 +1,15 @@
-<<<<<<< HEAD
 <!doctype html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PromptClaro · Optimizador y Estructurador de Prompts para IA</title>
-    <meta
-      name="description"
-      content="Convierte ideas en lenguaje natural en prompts claros y estructurados para cualquier IA. 100% gratuito, de código abierto y ejecutado localmente en tu navegador."
-    />
-    <meta name="theme-color" content="#0B0B1A" />
-
-    <!-- Open Graph / Vista previa al compartir -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://github.io" />
-    <meta property="og:title" content="PromptClaro · Estructurador de Prompts para IA" />
-    <meta
-      property="og:description"
-      content="Elimina relleno, estructura tus peticiones y mejora tus resultados con cualquier IA sin salir de tu navegador."
-    />
+    <title>PromptClaro · Optimizador de Prompts para IA</title>
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link href="https://googleapis.com" rel="stylesheet" />
   </head>
-  <body>
+  <body class="bg-[#0B0B1A] text-[#F8FAFC] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-=======
-@import "tailwindcss";
-
-@layer base {
-  :root {
-    --font-pixel: 'Press Start 2P', monospace;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  }
-
-  html {
-    font-family: var(--font-sans);
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
-  }
-
-  *:focus-visible {
-    outline: 3px solid #00D9A0;
-    outline-offset: 2px;
-  }
-}
-
-.font-pixel {
-  font-family: var(--font-pixel);
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-}
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-/* Marcos unificados Pixel Art (bordes nítidos + sombra dura) */
-.pixel-card {
-  border: 2px solid rgba(168, 85, 247, 0.5);
-  background-color: #121628;
-  box-shadow: 4px 4px 0px #05050E;
-}
-
-.pixel-box {
-  border: 2px solid rgba(168, 85, 247, 0.4);
-  background-color: #0B0B1A;
-}
-
-.pixel-btn {
-  border: 2px solid currentColor;
-  box-shadow: 3px 3px 0px #05050E;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
-}
-
-.pixel-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #05050E;
-}
-
->>>>>>> 04e41d4 (feat: unifica estilo pixel art con pixelarticons, mejora legibilidad y)
