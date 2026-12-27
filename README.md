@@ -49,16 +49,12 @@ promptclaro/
 1. Clona el repositorio:bash
 git clone https://github.com
 cd promptclaro
-Usa el código con precaución.
 2. Instala las dependencias:bash
 npm install
-Usa el código con precaución.
 3. Inicia el servidor de desarrollo:bash
 npm run dev
-Usa el código con precaución.
 4. Genera la versión de producción:bash
 npm run build
-Usa el código con precaución.
 
 📄 Licencia
 
