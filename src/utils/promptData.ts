@@ -12,16 +12,22 @@ export interface SavedPrompt {
   date: string;
 }
 
+export interface QualityReport {
+  score: number;
+  label: string;
+  tips: string[];
+}
+
 export const STORAGE_KEY = 'promptclaro_saved_v1';
 export const LANG_KEY = 'promptclaro_lang';
-export const VALID_PROFILES = new Set(['general', 'estudiantil', 'profesional']);
-export const VALID_INTENTS = new Set(['auto', 'resumir', 'explicar', 'redactar', 'analizar', 'ideas']);
+export const VALID_PROFILES = new Set<Profile>(['general', 'estudiantil', 'profesional']);
+export const VALID_INTENTS = new Set<Intent>(['auto', 'resumir', 'explicar', 'redactar', 'analizar', 'ideas']);
 
 export const I18N: Record<Lang, any> = {
   es: {
     demoKicker: 'Generador local · 100% en tu navegador',
     demoTitle: 'Crea tu prompt claro',
-    demoDesc: 'Escribe tu petición en bruto o carga un ejemplo para ver el resultado al instante en la terminal.',
+    demoDesc: 'Escribe tu petición en bruto o carga un ejemplo para ver el resultado al instante.',
     profileLabel: 'Perfil',
     profGeneral: 'General',
     profStudent: 'Estudiantil',
@@ -29,8 +35,8 @@ export const I18N: Record<Lang, any> = {
     panel1Title: 'Tu petición',
     clearBtn: 'Limpiar',
     inputAria: 'Escribe lo que quieres pedirle a la IA',
-    placeholder: 'Ej: Hola, ¿me podrías ayudar por favor a resumir estos apuntes de [tema] en 5 puntos para mi examen? Gracias...',
-    autoUpdate: 'Actualización automática',
+    placeholder: 'Ej: Hola, ¿me podrías ayudar por favor a resumir estos apuntes de [tema] en 5 puntos? Gracias...',
+    autoUpdate: 'Actualización en vivo',
     varsTitle: 'Variables detectadas',
     exclusionsLabel: 'Exclusiones (¿Qué debe evitar la IA?)',
     exclusionsPlaceholder: 'Ej: tecnicismos, introducciones largas, emojis...',
@@ -58,41 +64,48 @@ export const I18N: Record<Lang, any> = {
     copiedBtn: '¡Copiado!',
     loadBtn: 'Cargar',
     deleteBtn: 'Borrar',
+    searchSavedPlaceholder: 'Buscar en tus prompts guardados...',
+    clearAllSavedBtn: 'Vaciar todo',
     tabPrompt: 'Terminal',
     tabChanges: 'Mejoras',
     tabSaved: 'Guardados',
-    savedHint: 'Guardado local en este navegador',
+    savedHint: 'Almacenado solo en este navegador',
     exportBtn: 'Exportar JSON',
     importBtn: 'Importar JSON',
     mReduction: 'Relleno quitado',
-    mFinal: 'Tamaño final',
+    mFinal: 'Tokens (est.)',
     mStatus: 'Estado',
-    metricNote: '* Estimación aproximada (1 token ≈ 0,75 palabras) · Atajo: Ctrl + Enter para copiar.',
+    metricNote: '* Cálculo aproximado (1 token ≈ 0,75 palabras; puede variar según el modelo). Atajo: Ctrl + Enter.',
+    tokenTooltip: 'Estimación aproximada; el conteo exacto depende del tokenizador de cada IA.',
     exTitle: 'Ejemplos rápidos',
     exDesc: 'Pulsa cualquiera para probarlo ahora mismo.',
     exTabPro: 'Profesional',
     exTabStu: 'Estudiantil',
     wordSing: 'palabra',
     wordPlur: 'palabras',
-    estTokens: 'tokens est.',
+    estTokens: 'tokens (est.)',
     emptyOutput: '// Escribe una petición a la izquierda o pulsa un ejemplo abajo para generar tu prompt aquí.',
-    emptyChanges: 'Escribe algo o carga un ejemplo para ver qué palabras de relleno se eliminaron y qué reglas se añadieron.',
+    emptyChanges: 'Escribe algo o carga un ejemplo para ver qué muletillas iniciales/finales se limpiaron.',
     emptySaved: 'Aún no tienes prompts guardados. Pulsa "Guardar" para crear tu biblioteca.',
+    noSearchResults: 'No hay prompts guardados que coincidan con tu búsqueda.',
     statusWaiting: 'Esperando',
     statusBrief: 'Muy breve',
-    statusClean: 'Muy limpio',
+    statusClean: 'Optimizado',
     statusReady: 'Listo',
     toastLoaded: 'Ejemplo cargado',
-    toastCopied: '¡Prompt copiado!',
+    toastCopied: '¡Prompt copiado al portapapeles!',
     toastWriteFirst: 'Escribe una petición primero',
-    toastCopyFail: 'No se pudo copiar',
-    toastSaved: 'Guardado en local',
+    toastCopyBlocked: 'Permiso denegado por el navegador. Usa Ctrl+C en la terminal.',
+    toastSaved: 'Guardado en tu biblioteca local',
+    toastAlreadySaved: 'Este prompt ya estaba guardado (actualizado)',
     toastDownloaded: 'Descargado como .md',
-    toastDeleted: 'Eliminado',
-    toastExported: 'Exportado en JSON',
+    toastDeleted: 'Prompt eliminado',
+    toastClearedAll: 'Biblioteca vaciada',
+    toastExported: 'Biblioteca exportada en JSON',
     toastEmptyExport: 'No hay prompts para exportar',
-    toastInvalidJson: 'JSON no válido',
-    toastCleared: 'Campo limpiado',
+    toastFileTooLarge: 'El archivo supera el límite permitido (1 MB)',
+    toastInvalidJson: 'Archivo JSON inválido o sin prompts válidos',
+    toastCleared: 'Campos limpiados',
     blockRole: 'ROL',
     blockGoal: 'OBJETIVO',
     blockContext: 'CONTEXTO / PETICIÓN',
@@ -111,11 +124,11 @@ export const I18N: Record<Lang, any> = {
     fmtList: 'Lista con viñetas claras y directas.',
     impList: 'Formato de lista escaneable.',
     ch1Title: '1. Estructura en bloques claros',
-    ch1Desc: 'Separar Rol, Objetivo, Contexto, Reglas y Formato evita respuestas ambiguas.',
-    ch2Title: '2. Relleno eliminado',
-    ch2Desc: 'Las IAs no necesitan cortesías para rendir mejor.',
-    ch2CleanTitle: '2. Texto ya directo',
-    ch2CleanDesc: 'No encontramos saludos ni muletillas innecesarias.',
+    ch1Desc: 'Separar Rol, Objetivo, Referencia, Reglas y Formato evita respuestas ambiguas.',
+    ch2Title: '2. Cortesías iniciales/finales retiradas',
+    ch2Desc: 'Se limpiaron únicamente los extremos para conservar intacto el contenido central.',
+    ch2CleanTitle: '2. Contenido central intacto',
+    ch2CleanDesc: 'No se detectaron saludos ni despedidas innecesarias en los extremos.',
     ch3Title: '3. Reglas y restricciones activadas',
     roles: {
       general: 'Eres un asistente claro, práctico y directo que explica en español sencillo.',
@@ -129,13 +142,13 @@ export const I18N: Record<Lang, any> = {
       analizar: 'Analizar, comparar puntos clave y destacar ventajas, riesgos o conclusiones.',
       ideas: 'Proponer ideas prácticas, concretas y aplicables.',
     },
+    // Ancladas estrictamente al inicio (^) o al final ($) para no borrar contenido útil
     fillerPhrases: [
-      /^\s*(hola|buenos días|buenas tardes|buenas noches|qué tal|hey|saludos|oye|disculpa|perdona)[,!.\s]*/gi,
-      /\b(por favor|porfa|si no es mucha molestia|si eres tan amable|si puedes|te lo agradecería mucho|muchas gracias de antemano|gracias de antemano|mil gracias|muchas gracias|gracias)\b[,!.\s]*/gi,
-      /\b(me podrías ayudar a|podrías ayudarme a|me puedes ayudar a|quisiera que me ayudaras a|necesito que por favor me ayudes a|¿me podrías|¿podrías|me gustaría que|necesitaría que)\b/gi,
-      /\b(disculpa la molestia|perdona que te moleste|perdón por molestar)\b[,!.\s]*/gi,
-      /\b(bueno|básicamente|en realidad|la verdad es que|o sea|digamos que|como que|un poco|simplemente|solamente quería saber si)\b\s*/gi,
-      /\b(para ver si|a ver si puedes|si es posible|cuando puedas)\b[,!.\s]*/gi,
+      /^\s*(hola|buenos días|buenas tardes|buenas noches|qué tal|hey|saludos|oye|disculpa|perdona)[,!.\s]*/i,
+      /^\s*(por favor|porfa|si no es mucha molestia|si eres tan amable|si puedes)[,!\s]*/i,
+      /^\s*(me podrías ayudar a|podrías ayudarme a|me puedes ayudar a|quisiera que me ayudaras a|necesito que por favor me ayudes a|¿me podrías|¿podrías|me gustaría que|necesitaría que)\s+/i,
+      /^\s*(disculpa la molestia|perdona que te moleste|perdón por molestar)[,!.\s]*/i,
+      /[,!.\s]*(muchas gracias de antemano|gracias de antemano|mil gracias|muchas gracias|gracias|por favor|un saludo|saludos cordiales)[.!?\s]*$/i,
     ],
     examples: {
       profesional: [
@@ -150,7 +163,7 @@ export const I18N: Record<Lang, any> = {
           title: 'Acta de reunión',
           tag: 'Resumen',
           intent: 'resumir',
-          text: 'Hola, por favor resume estas notas de reunión en 5 puntos clave, acuerdos y responsables antes del viernes: [notas].',
+          text: 'Hola, por favor resume estas notas de reunión en 5 puntos clave, acuerdos y responsables antes del viernes:\n\n[notas]',
           exclusions: 'introducciones largas',
         },
         {
@@ -173,28 +186,28 @@ export const I18N: Record<Lang, any> = {
           title: 'Resumen de apuntes',
           tag: 'Resumen',
           intent: 'resumir',
-          text: 'Hola! Porfa resúmeme estos apuntes para mi examen de mañana porque solo quiero lo importante: [apuntes].',
+          text: 'Hola, resúmeme estos apuntes para mi examen de mañana:\n\n[apuntes]',
           exclusions: 'datos fuera del texto',
         },
         {
           title: 'Tema difícil',
           tag: 'Explicación',
           intent: 'explicar',
-          text: 'Buenas, disculpa la molestia, no entiendo qué es [tema]. ¿Me lo explicas fácil para principiantes en 3 líneas?',
+          text: 'Buenas, disculpa la molestia, explícame qué es [tema] para principiantes en 3 líneas.',
           exclusions: 'tecnicismos, fórmulas complejas',
         },
         {
           title: 'Test de examen',
           tag: 'Práctica',
           intent: 'ideas',
-          text: 'Hola, quiero practicar para un examen de [asignatura]. Hazme 5 preguntas tipo test con respuestas explicadas. Gracias.',
+          text: 'Hola, hazme 5 preguntas tipo test con respuestas explicadas para practicar [asignatura]. Gracias.',
           exclusions: '',
         },
         {
           title: 'Revisar redacción',
           tag: 'Análisis',
           intent: 'analizar',
-          text: '¿Me ayudas a revisar si este párrafo se entiende bien o es repetitivo sin cambiar mi idea?: [texto].',
+          text: 'Revisa si este párrafo se entiende bien o es repetitivo sin cambiar mi idea:\n\n[texto]',
           exclusions: 'reescribir todo desde cero',
         },
       ],
@@ -203,7 +216,7 @@ export const I18N: Record<Lang, any> = {
   en: {
     demoKicker: 'Local engine · 100% in your browser',
     demoTitle: 'Build your clear prompt',
-    demoDesc: 'Type your raw request or load an example to see the result instantly inside the terminal.',
+    demoDesc: 'Type your raw request or load an example to see the result instantly.',
     profileLabel: 'Profile',
     profGeneral: 'General',
     profStudent: 'Student',
@@ -211,8 +224,8 @@ export const I18N: Record<Lang, any> = {
     panel1Title: 'Your request',
     clearBtn: 'Clear',
     inputAria: 'Write what you want to ask the AI',
-    placeholder: 'Ex: Hi, could you please help me summarize these notes about [topic] in 3 lines for my exam? Thanks...',
-    autoUpdate: 'Auto-updating',
+    placeholder: 'Ex: Hi, could you please help me summarize these notes about [topic] in 3 lines? Thanks...',
+    autoUpdate: 'Live updates',
     varsTitle: 'Detected variables',
     exclusionsLabel: 'Exclusions (What should the AI avoid?)',
     exclusionsPlaceholder: 'Ex: jargon, long intros, emojis...',
@@ -240,41 +253,48 @@ export const I18N: Record<Lang, any> = {
     copiedBtn: 'Copied!',
     loadBtn: 'Load',
     deleteBtn: 'Delete',
+    searchSavedPlaceholder: 'Search saved prompts...',
+    clearAllSavedBtn: 'Clear all',
     tabPrompt: 'Terminal',
     tabChanges: 'Changes',
     tabSaved: 'Saved',
-    savedHint: 'Stored locally in this browser',
+    savedHint: 'Stored locally in this browser only',
     exportBtn: 'Export JSON',
     importBtn: 'Import JSON',
     mReduction: 'Fluff removed',
-    mFinal: 'Final size',
+    mFinal: 'Tokens (est.)',
     mStatus: 'Status',
-    metricNote: '* Approximate estimate (1 token ≈ 0.75 words) · Shortcut: Ctrl + Enter to copy.',
+    metricNote: '* Rough estimate (1 token ≈ 0.75 words; varies by model). Shortcut: Ctrl + Enter.',
+    tokenTooltip: 'Approximate estimate; exact count depends on each AI tokenizer.',
     exTitle: 'Quick examples',
     exDesc: 'Click any card to test it right now.',
     exTabPro: 'Professional',
     exTabStu: 'Student',
     wordSing: 'word',
     wordPlur: 'words',
-    estTokens: 'est. tokens',
+    estTokens: 'tokens (est.)',
     emptyOutput: '// Type a request on the left or click an example below to generate your prompt here.',
-    emptyChanges: 'Type something or pick an example to see removed filler and enabled rules.',
+    emptyChanges: 'Type something or pick an example to see removed edge filler and active rules.',
     emptySaved: 'No saved prompts yet. Click "Save" to build your library.',
+    noSearchResults: 'No saved prompts match your search.',
     statusWaiting: 'Waiting',
     statusBrief: 'Very brief',
-    statusClean: 'Very clean',
+    statusClean: 'Optimized',
     statusReady: 'Ready',
     toastLoaded: 'Example loaded',
-    toastCopied: 'Prompt copied!',
+    toastCopied: 'Prompt copied to clipboard!',
     toastWriteFirst: 'Type a request first',
-    toastCopyFail: 'Copy failed',
-    toastSaved: 'Saved locally',
+    toastCopyBlocked: 'Clipboard blocked by browser. Press Ctrl+C in the terminal.',
+    toastSaved: 'Saved to local library',
+    toastAlreadySaved: 'Prompt already saved (updated)',
     toastDownloaded: 'Downloaded as .md',
-    toastDeleted: 'Deleted',
+    toastDeleted: 'Prompt deleted',
+    toastClearedAll: 'Library cleared',
     toastExported: 'Exported as JSON',
     toastEmptyExport: 'No prompts to export',
-    toastInvalidJson: 'Invalid JSON file',
-    toastCleared: 'Cleared',
+    toastFileTooLarge: 'File exceeds maximum size (1 MB)',
+    toastInvalidJson: 'Invalid JSON file or no valid prompts found',
+    toastCleared: 'Fields cleared',
     blockRole: 'ROLE',
     blockGoal: 'GOAL',
     blockContext: 'CONTEXT / REQUEST',
@@ -293,11 +313,11 @@ export const I18N: Record<Lang, any> = {
     fmtList: 'Clear, direct bulleted list.',
     impList: 'Scannable list format.',
     ch1Title: '1. Structured in clear blocks',
-    ch1Desc: 'Separating Role, Goal, Context, Rules, and Format avoids vague answers.',
-    ch2Title: '2. Filler removed',
-    ch2Desc: 'AIs do not need politeness to perform better.',
-    ch2CleanTitle: '2. Already concise',
-    ch2CleanDesc: 'No unnecessary greetings or filler found.',
+    ch1Desc: 'Separating Role, Goal, Reference, Rules, and Format avoids vague answers.',
+    ch2Title: '2. Edge filler removed',
+    ch2Desc: 'Only leading/trailing pleasantries were removed so core content stays intact.',
+    ch2CleanTitle: '2. Core content intact',
+    ch2CleanDesc: 'No unnecessary leading or trailing filler found.',
     ch3Title: '3. Active rules & constraints',
     roles: {
       general: 'You are a clear, practical, and direct assistant explaining in plain English.',
@@ -312,11 +332,11 @@ export const I18N: Record<Lang, any> = {
       ideas: 'Propose practical, concrete, actionable ideas.',
     },
     fillerPhrases: [
-      /^\s*(hi|hello|hey|good morning|good afternoon|good evening|greetings)[,!.\s]*/gi,
-      /\b(please|if you don't mind|if possible|thanks in advance|thank you so much|thank you|thanks|many thanks)\b[,!.\s]*/gi,
-      /\b(could you please help me|can you please help me|could you help me|can you help me|would you mind helping me|i would like you to|i need you to please)\b/gi,
-      /\b(sorry to bother you|excuse me for bothering)\b[,!.\s]*/gi,
-      /\b(well|basically|actually|to be honest|i mean|sort of|kind of|just wanted to know if)\b\s*/gi,
+      /^\s*(hi|hello|hey|good morning|good afternoon|good evening|greetings)[,!.\s]*/i,
+      /^\s*(please|if you don't mind|if possible)[,!\s]*/i,
+      /^\s*(could you please help me|can you please help me|could you help me|can you help me|would you mind helping me|i would like you to|i need you to please)\s+/i,
+      /^\s*(sorry to bother you|excuse me for bothering)[,!.\s]*/i,
+      /[,!.\s]*(thanks in advance|thank you so much|thank you|thanks|many thanks|please|best regards)[.!?\s]*$/i,
     ],
     examples: {
       profesional: [
@@ -331,7 +351,7 @@ export const I18N: Record<Lang, any> = {
           title: 'Meeting summary',
           tag: 'Summary',
           intent: 'resumir',
-          text: 'Hello, please summarize these meeting notes into 5 bullet points, decisions, and owners before Friday: [notes].',
+          text: 'Hello, please summarize these meeting notes into 5 bullet points, decisions, and owners before Friday:\n\n[notes]',
           exclusions: 'long intros',
         },
         {
@@ -354,14 +374,14 @@ export const I18N: Record<Lang, any> = {
           title: 'Class notes',
           tag: 'Summary',
           intent: 'resumir',
-          text: 'Hi! Please summarize these notes for my exam tomorrow: [notes].',
+          text: 'Hi! Please summarize these notes for my exam tomorrow:\n\n[notes]',
           exclusions: 'external facts',
         },
         {
           title: 'Hard topic',
           tag: 'Explain',
           intent: 'explicar',
-          text: 'Hey, sorry to bother you, I do not understand [topic]. Explain it for beginners in 3 lines?',
+          text: 'Hey, sorry to bother you, explain [topic] for beginners in 3 lines.',
           exclusions: 'jargon, complex formulas',
         },
         {
@@ -375,7 +395,7 @@ export const I18N: Record<Lang, any> = {
           title: 'Review paragraph',
           tag: 'Analysis',
           intent: 'analizar',
-          text: 'Can you review if this paragraph is clear or repetitive without changing my idea?: [text].',
+          text: 'Review if this paragraph is clear or repetitive without changing my idea:\n\n[text]',
           exclusions: 'rewriting from scratch',
         },
       ],
@@ -384,16 +404,16 @@ export const I18N: Record<Lang, any> = {
   pt: {
     demoKicker: 'Motor local · 100% no seu navegador',
     demoTitle: 'Crie seu prompt claro',
-    demoDesc: 'Escreva seu pedido ou carregue um exemplo para ver o resultado no terminal.',
+    demoDesc: 'Escreva seu pedido ou carregue um exemplo para ver o resultado na hora.',
     profileLabel: 'Perfil',
     profGeneral: 'Geral',
     profStudent: 'Estudante',
     profPro: 'Profissional',
     panel1Title: 'Seu pedido',
-    clearBtn: 'Limpar',
+    clearBtn: 'Limpiar',
     inputAria: 'Escreva o que deseja pedir à IA',
     placeholder: 'Ex: Olá, poderia me ajudar por favor a resumir estas notas sobre [tema]? Obrigado...',
-    autoUpdate: 'Atualização automática',
+    autoUpdate: 'Atualização ao vivo',
     varsTitle: 'Variáveis detectadas',
     exclusionsLabel: 'Exclusões (O que a IA deve evitar?)',
     exclusionsPlaceholder: 'Ex: jargões, introduções longas, emojis...',
@@ -421,6 +441,8 @@ export const I18N: Record<Lang, any> = {
     copiedBtn: 'Copiado!',
     loadBtn: 'Carregar',
     deleteBtn: 'Apagar',
+    searchSavedPlaceholder: 'Buscar nos prompts salvos...',
+    clearAllSavedBtn: 'Limpar tudo',
     tabPrompt: 'Terminal',
     tabChanges: 'Melhorias',
     tabSaved: 'Salvos',
@@ -428,33 +450,38 @@ export const I18N: Record<Lang, any> = {
     exportBtn: 'Exportar JSON',
     importBtn: 'Importar JSON',
     mReduction: 'Excesso removido',
-    mFinal: 'Tamanho final',
+    mFinal: 'Tokens (est.)',
     mStatus: 'Status',
-    metricNote: '* Estimativa aproximada (1 token ≈ 0,75 palavras) · Atalho: Ctrl + Enter.',
+    metricNote: '* Estimativa aproximada (1 token ≈ 0,75 palavras; varia por modelo). Atalho: Ctrl + Enter.',
+    tokenTooltip: 'Estimativa aproximada; a contagem exata depende de cada modelo.',
     exTitle: 'Exemplos rápidos',
     exDesc: 'Clique para testar agora.',
     exTabPro: 'Profissional',
     exTabStu: 'Estudante',
     wordSing: 'palavra',
     wordPlur: 'palavras',
-    estTokens: 'tokens est.',
+    estTokens: 'tokens (est.)',
     emptyOutput: '// Escreva um pedido à esquerda ou clique em um exemplo abaixo.',
-    emptyChanges: 'Escreva algo para ver o excesso removido e as regras ativadas.',
+    emptyChanges: 'Escreva algo para ver o excesso removido nas extremidades.',
     emptySaved: 'Nenhum prompt salvo ainda.',
+    noSearchResults: 'Nenhum prompt encontrado para essa busca.',
     statusWaiting: 'Aguardando',
     statusBrief: 'Muito breve',
-    statusClean: 'Muito limpo',
+    statusClean: 'Otimizado',
     statusReady: 'Pronto',
     toastLoaded: 'Exemplo carregado',
     toastCopied: 'Prompt copiado!',
     toastWriteFirst: 'Escreva um pedido primeiro',
-    toastCopyFail: 'Falha ao copiar',
-    toastSaved: 'Salvo localmente',
+    toastCopyBlocked: 'Permissão negada pelo navegador. Use Ctrl+C no terminal.',
+    toastSaved: 'Salvo na biblioteca local',
+    toastAlreadySaved: 'Prompt já salvo (atualizado)',
     toastDownloaded: 'Baixado como .md',
     toastDeleted: 'Apagado',
+    toastClearedAll: 'Biblioteca limpa',
     toastExported: 'Exportado em JSON',
     toastEmptyExport: 'Nada para exportar',
-    toastInvalidJson: 'JSON inválido',
+    toastFileTooLarge: 'O arquivo excede o limite (1 MB)',
+    toastInvalidJson: 'JSON inválido ou sem prompts válidos',
     toastCleared: 'Limpo',
     blockRole: 'PAPEL',
     blockGoal: 'OBJETIVO',
@@ -474,10 +501,10 @@ export const I18N: Record<Lang, any> = {
     fmtList: 'Lista com marcadores diretos.',
     impList: 'Formato de lista.',
     ch1Title: '1. Estrutura em blocos',
-    ch1Desc: 'Separar Papel, Objetivo, Contexto, Regras e Formato evita respostas vagas.',
-    ch2Title: '2. Excesso removido',
-    ch2Desc: 'IAs não precisam de saudações para render melhor.',
-    ch2CleanTitle: '2. Texto já direto',
+    ch1Desc: 'Separar Papel, Objetivo, Referência, Regras e Formato evita respostas vagas.',
+    ch2Title: '2. Cortesias removidas',
+    ch2Desc: 'Apenas as extremidades foram limpas para preservar o conteúdo central.',
+    ch2CleanTitle: '2. Conteúdo central intacto',
     ch2CleanDesc: 'Nenhuma saudação desnecessária encontrada.',
     ch3Title: '3. Regras ativadas',
     roles: {
@@ -493,29 +520,29 @@ export const I18N: Record<Lang, any> = {
       ideas: 'Propor ideias práticas e aplicáveis.',
     },
     fillerPhrases: [
-      /^\s*(olá|oi|bom dia|boa tarde|boa noite)[,!.\s]*/gi,
-      /\b(por favor|obrigado|obrigada|muito obrigado|desde já agradeço)\b[,!.\s]*/gi,
-      /\b(poderia me ajudar a|pode me ajudar a|eu gostaria que)\b/gi,
+      /^\s*(olá|oi|bom dia|boa tarde|boa noite)[,!.\s]*/i,
+      /^\s*(por favor|poderia me ajudar a|pode me ajudar a|eu gostaria que)\s+/i,
+      /[,!.\s]*(obrigado|obrigada|muito obrigado|desde já agradeço|por favor)[.!?\s]*$/i,
     ],
     examples: {
       profesional: [
         { title: 'E-mail a cliente', tag: 'Redação', intent: 'redactar', text: 'Olá, poderia me ajudar a escrever um e-mail para [cliente] sobre atraso de [dias]? Obrigado.', exclusions: '' },
-        { title: 'Ata de reunião', tag: 'Resumo', intent: 'resumir', text: 'Por favor resuma estas notas em pontos-chave e responsáveis: [notas].', exclusions: '' },
+        { title: 'Ata de reunião', tag: 'Resumo', intent: 'resumir', text: 'Por favor resuma estas notas em pontos-chave e responsáveis:\n\n[notas]', exclusions: '' },
         { title: 'Comparar propostas', tag: 'Análise', intent: 'analizar', text: 'Compare dois orçamentos de site: um barato em 2 meses e outro com suporte em 3 semanas.', exclusions: '' },
         { title: 'Captar clientes', tag: 'Ideias', intent: 'ideas', text: 'Preciso de ideias para conseguir clientes em [setor] com pouco orçamento.', exclusions: '' },
       ],
       estudiantil: [
-        { title: 'Resumo de notas', tag: 'Resumo', intent: 'resumir', text: 'Oi! Resuma estas notas para minha prova de amanhã: [notas].', exclusions: '' },
+        { title: 'Resumo de notas', tag: 'Resumo', intent: 'resumir', text: 'Oi! Resuma estas notas para minha prova de amanhã:\n\n[notas]', exclusions: '' },
         { title: 'Tema difícil', tag: 'Explicar', intent: 'explicar', text: 'Explique [tema] de forma simples desde o zero.', exclusions: '' },
         { title: 'Simulado', tag: 'Prática', intent: 'ideas', text: 'Crie 5 perguntas de múltipla escolha sobre [matéria] com gabarito explicado.', exclusions: '' },
-        { title: 'Revisar texto', tag: 'Análise', intent: 'analizar', text: 'Revise se este parágrafo está claro sem mudar minha ideia: [texto].', exclusions: '' },
+        { title: 'Revisar texto', tag: 'Análise', intent: 'analizar', text: 'Revise se este parágrafo está claro sem mudar minha ideia:\n\n[texto]', exclusions: '' },
       ],
     },
   },
   fr: {
     demoKicker: 'Moteur local · 100% dans votre navigateur',
     demoTitle: 'Créez votre prompt clair',
-    demoDesc: 'Saisissez votre demande ou chargez un exemple pour voir le résultat dans le terminal.',
+    demoDesc: 'Saisissez votre demande ou chargez un exemple pour voir le résultat.',
     profileLabel: 'Profil',
     profGeneral: 'Général',
     profStudent: 'Étudiant',
@@ -524,7 +551,7 @@ export const I18N: Record<Lang, any> = {
     clearBtn: 'Effacer',
     inputAria: 'Écrivez ce que vous voulez demander à l’IA',
     placeholder: 'Ex: Bonjour, pourriez-vous m’aider à résumer ces notes sur [sujet] ? Merci...',
-    autoUpdate: 'Mise à jour auto',
+    autoUpdate: 'Mise à jour en direct',
     varsTitle: 'Variables détectées',
     exclusionsLabel: 'Exclusions (Que doit éviter l’IA ?)',
     exclusionsPlaceholder: 'Ex: jargon, longues intros, emojis...',
@@ -552,40 +579,47 @@ export const I18N: Record<Lang, any> = {
     copiedBtn: 'Copié !',
     loadBtn: 'Charger',
     deleteBtn: 'Supprimer',
+    searchSavedPlaceholder: 'Rechercher dans vos prompts...',
+    clearAllSavedBtn: 'Tout effacer',
     tabPrompt: 'Terminal',
     tabChanges: 'Améliorations',
     tabSaved: 'Enregistrés',
-    savedHint: 'Stocké localement dans ce navigateur',
+    savedHint: 'Stocké uniquement dans ce navigateur',
     exportBtn: 'Exporter JSON',
     importBtn: 'Importer JSON',
     mReduction: 'Superflu retiré',
-    mFinal: 'Taille finale',
+    mFinal: 'Tokens (est.)',
     mStatus: 'Statut',
-    metricNote: '* Estimation approximative (1 token ≈ 0,75 mot) · Raccourci : Ctrl + Entrée.',
+    metricNote: '* Estimation approximative (1 token ≈ 0,75 mot ; varie selon le modèle). Raccourci : Ctrl + Entrée.',
+    tokenTooltip: 'Estimation approximative ; le compte exact dépend de chaque modèle.',
     exTitle: 'Exemples rapides',
     exDesc: 'Cliquez pour tester maintenant.',
     exTabPro: 'Professionnel',
     exTabStu: 'Étudiant',
     wordSing: 'mot',
     wordPlur: 'mots',
-    estTokens: 'tokens est.',
+    estTokens: 'tokens (est.)',
     emptyOutput: '// Écrivez une demande à gauche ou cliquez sur un exemple ci-dessous.',
-    emptyChanges: 'Écrivez un texte pour voir les mots retirés et les règles activées.',
+    emptyChanges: 'Écrivez un texte pour voir les formules retirées aux extrémités.',
     emptySaved: 'Aucun prompt enregistré.',
+    noSearchResults: 'Aucun prompt ne correspond à votre recherche.',
     statusWaiting: 'En attente',
     statusBrief: 'Très bref',
-    statusClean: 'Très clair',
+    statusClean: 'Optimisé',
     statusReady: 'Prêt',
     toastLoaded: 'Exemple chargé',
     toastCopied: 'Prompt copié !',
     toastWriteFirst: 'Écrivez une demande d’abord',
-    toastCopyFail: 'Échec de copie',
-    toastSaved: 'Enregistré localement',
+    toastCopyBlocked: 'Copie bloquée par le navigateur. Utilisez Ctrl+C.',
+    toastSaved: 'Enregistré dans la bibliothèque',
+    toastAlreadySaved: 'Prompt déjà enregistré (mis à jour)',
     toastDownloaded: 'Téléchargé en .md',
     toastDeleted: 'Supprimé',
+    toastClearedAll: 'Bibliothèque vidée',
     toastExported: 'Exporté en JSON',
     toastEmptyExport: 'Rien à exporter',
-    toastInvalidJson: 'JSON invalide',
+    toastFileTooLarge: 'Fichier trop volumineux (max 1 Mo)',
+    toastInvalidJson: 'JSON invalide ou aucun prompt valide',
     toastCleared: 'Effacé',
     blockRole: 'RÔLE',
     blockGoal: 'OBJECTIF',
@@ -605,10 +639,10 @@ export const I18N: Record<Lang, any> = {
     fmtList: 'Liste à puces concise.',
     impList: 'Format liste.',
     ch1Title: '1. Structure en blocs',
-    ch1Desc: 'Séparer Rôle, Objectif, Contexte, Règles et Format évite le flou.',
-    ch2Title: '2. Superflu retiré',
-    ch2Desc: 'L’IA n’a pas besoin de politesses.',
-    ch2CleanTitle: '2. Texte déjà direct',
+    ch1Desc: 'Séparer Rôle, Objectif, Référence, Règles et Format évite le flou.',
+    ch2Title: '2. Formules retirées',
+    ch2Desc: 'Seules les politesses de début/fin ont été retirées.',
+    ch2CleanTitle: '2. Contenu central intact',
     ch2CleanDesc: 'Aucune formule inutile trouvée.',
     ch3Title: '3. Règles activées',
     roles: {
@@ -624,29 +658,29 @@ export const I18N: Record<Lang, any> = {
       ideas: 'Proposer des idées concrètes.',
     },
     fillerPhrases: [
-      /^\s*(bonjour|bonsoir|salut|coucou)[,!.\s]*/gi,
-      /\b(s'il vous plaît|s'il te plaît|merci d'avance|merci beaucoup|merci)\b[,!.\s]*/gi,
-      /\b(pourriez-vous m'aider à|peux-tu m'aider à|j'aimerais que)\b/gi,
+      /^\s*(bonjour|bonsoir|salut|coucou)[,!.\s]*/i,
+      /^\s*(s'il vous plaît|s'il te plaît|pourriez-vous m'aider à|peux-tu m'aider à|j'aimerais que)\s+/i,
+      /[,!.\s]*(merci d'avance|merci beaucoup|merci|s'il vous plaît)[.!?\s]*$/i,
     ],
     examples: {
       profesional: [
         { title: 'E-mail client', tag: 'Rédaction', intent: 'redactar', text: 'Bonjour, aidez-moi à écrire un e-mail à [client] pour un retard de [jours]. Merci.', exclusions: '' },
-        { title: 'Compte-rendu', tag: 'Résumé', intent: 'resumir', text: 'Résumez ces notes de réunion en points clés et responsables : [notes].', exclusions: '' },
+        { title: 'Compte-rendu', tag: 'Résumé', intent: 'resumir', text: 'Résumez ces notes de réunion en points clés et responsables :\n\n[notes]', exclusions: '' },
         { title: 'Comparer devis', tag: 'Analyse', intent: 'analizar', text: 'Comparez deux devis web : un abordable en 2 mois, un autre avec support en 3 semaines.', exclusions: '' },
         { title: 'Trouver clients', tag: 'Idées', intent: 'ideas', text: 'Idées pour trouver des clients en [secteur] avec un petit budget.', exclusions: '' },
       ],
       estudiantil: [
-        { title: 'Résumé de cours', tag: 'Résumé', intent: 'resumir', text: 'Salut ! Résume ces notes pour mon examen de demain : [notes].', exclusions: '' },
+        { title: 'Résumé de cours', tag: 'Résumé', intent: 'resumir', text: 'Salut ! Résume ces notes pour mon examen de demain :\n\n[notes]', exclusions: '' },
         { title: 'Sujet complexe', tag: 'Expliquer', intent: 'explicar', text: 'Explique [sujet] simplement depuis le début.', exclusions: '' },
         { title: 'Quiz examen', tag: 'Pratique', intent: 'ideas', text: 'Crée 5 QCM avec corrections expliquées sur [matière].', exclusions: '' },
-        { title: 'Corriger texte', tag: 'Analyse', intent: 'analizar', text: 'Vérifie si ce paragraphe est clair sans changer mon idée : [texte].', exclusions: '' },
+        { title: 'Corriger texte', tag: 'Analyse', intent: 'analizar', text: 'Vérifie si ce paragraphe est clair sans changer mon idée :\n\n[texte]', exclusions: '' },
       ],
     },
   },
   ca: {
     demoKicker: 'Motor local · 100% al teu navegador',
     demoTitle: 'Crea el teu prompt clar',
-    demoDesc: 'Escriu la teva petició o carrega un exemple per veure el resultat al terminal.',
+    demoDesc: 'Escriu la teva petició o carrega un exemple per veure el resultat a l’instant.',
     profileLabel: 'Perfil',
     profGeneral: 'General',
     profStudent: 'Estudiant',
@@ -655,7 +689,7 @@ export const I18N: Record<Lang, any> = {
     clearBtn: 'Netejar',
     inputAria: 'Escriu el que vols demanar a la IA',
     placeholder: 'Ex: Hola, em podries ajudar si us plau a resumir aquests apunts de [tema]? Gràcies...',
-    autoUpdate: 'Actualització automàtica',
+    autoUpdate: 'Actualització en directe',
     varsTitle: 'Variables detectades',
     exclusionsLabel: 'Exclusions (Què ha d’evitar la IA?)',
     exclusionsPlaceholder: 'Ex: tecnicismes, introduccions llargues, emojis...',
@@ -683,6 +717,8 @@ export const I18N: Record<Lang, any> = {
     copiedBtn: 'Copiat!',
     loadBtn: 'Carregar',
     deleteBtn: 'Esborrar',
+    searchSavedPlaceholder: 'Cercar als prompts desats...',
+    clearAllSavedBtn: 'Buidar tot',
     tabPrompt: 'Terminal',
     tabChanges: 'Millores',
     tabSaved: 'Desats',
@@ -690,33 +726,38 @@ export const I18N: Record<Lang, any> = {
     exportBtn: 'Exportar JSON',
     importBtn: 'Importar JSON',
     mReduction: 'Farciment tret',
-    mFinal: 'Mida final',
+    mFinal: 'Tokens (est.)',
     mStatus: 'Estat',
-    metricNote: '* Estimació aproximada (1 token ≈ 0,75 paraules) · Drecera: Ctrl + Enter.',
+    metricNote: '* Estimació aproximada (1 token ≈ 0,75 paraules; varia segons el model). Drecera: Ctrl + Enter.',
+    tokenTooltip: 'Estimació aproximada; el recompte exacte depèn de cada model.',
     exTitle: 'Exemples ràpids',
     exDesc: 'Prem per provar-ho ara mateix.',
     exTabPro: 'Professional',
     exTabStu: 'Estudiant',
     wordSing: 'paraula',
     wordPlur: 'paraules',
-    estTokens: 'tokens est.',
+    estTokens: 'tokens (est.)',
     emptyOutput: '// Escriu una petició a l’esquerra o prem un exemple a sota.',
-    emptyChanges: 'Escriu alguna cosa per veure què s’ha netejat i quines regles s’han activat.',
+    emptyChanges: 'Escriu alguna cosa per veure què s’ha netejat als extrems.',
     emptySaved: 'Encara no tens prompts desats.',
+    noSearchResults: 'Cap prompt coincideix amb la cerca.',
     statusWaiting: 'Esperant',
     statusBrief: 'Molt breu',
-    statusClean: 'Molt net',
+    statusClean: 'Optimitzat',
     statusReady: 'Llest',
     toastLoaded: 'Exemple carregat',
     toastCopied: 'Prompt copiat!',
     toastWriteFirst: 'Escriu una petició primer',
-    toastCopyFail: 'No s’ha pogut copiar',
-    toastSaved: 'Desat en local',
+    toastCopyBlocked: 'Permís denegat pel navegador. Prem Ctrl+C al terminal.',
+    toastSaved: 'Desat a la biblioteca local',
+    toastAlreadySaved: 'Prompt ja desat (actualitzat)',
     toastDownloaded: 'Descarregat com .md',
     toastDeleted: 'Esborrat',
+    toastClearedAll: 'Biblioteca buidada',
     toastExported: 'Exportat en JSON',
     toastEmptyExport: 'Res per exportar',
-    toastInvalidJson: 'JSON no vàlid',
+    toastFileTooLarge: 'L’arxiu supera el límit (1 MB)',
+    toastInvalidJson: 'JSON no vàlid o sense prompts vàlids',
     toastCleared: 'Netejat',
     blockRole: 'ROL',
     blockGoal: 'OBJECTIU',
@@ -736,10 +777,10 @@ export const I18N: Record<Lang, any> = {
     fmtList: 'Llista amb vinyetes directes.',
     impList: 'Format de llista.',
     ch1Title: '1. Estructura en blocs',
-    ch1Desc: 'Separar Rol, Objectiu, Context, Regles i Format evita ambigüitats.',
-    ch2Title: '2. Farciment eliminat',
-    ch2Desc: 'Les IAs no necessiten salutacions.',
-    ch2CleanTitle: '2. Text ja directe',
+    ch1Desc: 'Separar Rol, Objectiu, Referència, Regles i Format evita ambigüitats.',
+    ch2Title: '2. Farciment retirat',
+    ch2Desc: 'Només s’han tret les salutacions dels extrems.',
+    ch2CleanTitle: '2. Contingut central intacte',
     ch2CleanDesc: 'No s’han trobat salutacions innecessàries.',
     ch3Title: '3. Regles activades',
     roles: {
@@ -755,22 +796,22 @@ export const I18N: Record<Lang, any> = {
       ideas: 'Proposar idees pràctiques.',
     },
     fillerPhrases: [
-      /^\s*(hola|bon dia|bona tarda|bona nit)[,!.\s]*/gi,
-      /\b(si us plau|gràcies|moltes gràcies|gràcies per avançat)\b[,!.\s]*/gi,
-      /\b(em podries ajudar a|em pots ajudar a|m'agradaria que)\b/gi,
+      /^\s*(hola|bon dia|bona tarda|bona nit)[,!.\s]*/i,
+      /^\s*(si us plau|em podries ajudar a|em pots ajudar a|m'agradaria que)\s+/i,
+      /[,!.\s]*(gràcies|moltes gràcies|gràcies per avançat|si us plau)[.!?\s]*$/i,
     ],
     examples: {
       profesional: [
         { title: 'Correu a client', tag: 'Redacció', intent: 'redactar', text: 'Hola, escriu un correu a [client] per un retard de [dies]. Gràcies.', exclusions: '' },
-        { title: 'Acta de reunió', tag: 'Resum', intent: 'resumir', text: 'Resumeix aquestes notes en punts clau i responsables: [notes].', exclusions: '' },
+        { title: 'Acta de reunió', tag: 'Resum', intent: 'resumir', text: 'Resumeix aquestes notes en punts clau i responsables:\n\n[notes]', exclusions: '' },
         { title: 'Comparar pressupostos', tag: 'Anàlisi', intent: 'analizar', text: 'Compara dos pressupostos web: un barat en 2 mesos i un amb suport en 3 setmanes.', exclusions: '' },
         { title: 'Captar clients', tag: 'Idees', intent: 'ideas', text: 'Idees per aconseguir clients en [sector] amb poc pressupost.', exclusions: '' },
       ],
       estudiantil: [
-        { title: 'Resum d’apunts', tag: 'Resum', intent: 'resumir', text: 'Hola! Resumeix aquests apunts per a l’examen de demà: [apunts].', exclusions: '' },
+        { title: 'Resum d’apunts', tag: 'Resum', intent: 'resumir', text: 'Hola! Resumeix aquests apunts per a l’examen de demà:\n\n[apunts]', exclusions: '' },
         { title: 'Tema difícil', tag: 'Explicar', intent: 'explicar', text: 'Explica [tema] senzill des de zero.', exclusions: '' },
         { title: 'Test d’examen', tag: 'Pràctica', intent: 'ideas', text: 'Fes 5 preguntes tipus test amb respostes explicades sobre [assignatura].', exclusions: '' },
-        { title: 'Revisar text', tag: 'Anàlisi', intent: 'analizar', text: 'Revisa si aquest paràgraf s’entén bé sense canviar la idea: [text].', exclusions: '' },
+        { title: 'Revisar text', tag: 'Anàlisi', intent: 'analizar', text: 'Revisa si aquest paràgraf s’entén bé sense canviar la idea:\n\n[text]', exclusions: '' },
       ],
     },
   },
@@ -808,11 +849,12 @@ export const safeStorage = {
       return fallback;
     }
   },
-  set(key: string, val: string) {
+  set(key: string, val: string): boolean {
     try {
       localStorage.setItem(key, val);
+      return true;
     } catch {
-      // ignore
+      return false;
     }
   },
 };
@@ -891,3 +933,127 @@ export function formatCustomExclusions(exclusions: string, lang: Lang): { rules:
   const improvements = items.map((item) => `Exclusión personalizada: "${item}".`);
   return { rules, improvements };
 }
+
+export function splitInstructionAndReference(cleanedText: string): {
+  instruction: string;
+  reference: string;
+} {
+  const paragraphs = cleanedText.split(/\n{2,}/);
+  if (paragraphs.length > 1) {
+    return {
+      instruction: paragraphs[0].trim(),
+      reference: paragraphs.slice(1).join('\n\n').trim(),
+    };
+  }
+
+  const colonIndex = cleanedText.indexOf(':');
+  if (colonIndex > 8 && colonIndex < 140 && cleanedText.length - colonIndex > 50) {
+    return {
+      instruction: cleanedText.slice(0, colonIndex).trim(),
+      reference: cleanedText.slice(colonIndex + 1).trim(),
+    };
+  }
+
+  return {
+    instruction: cleanedText,
+    reference: '',
+  };
+}
+
+export function calculatePromptQuality(params: {
+  instruction: string;
+  reference: string;
+  unresolvedVarsCount: number;
+  rulesCount: number;
+  exclusions: string;
+  lang: Lang;
+}): QualityReport {
+  const { instruction, reference, unresolvedVarsCount, rulesCount, exclusions, lang } = params;
+  const isEn = lang === 'en';
+  let score = 0;
+  const tips: string[] = [];
+
+  const words = countWords(instruction);
+  if (words >= 4) {
+    score += 35;
+  } else if (words > 0) {
+    score += 15;
+    tips.push(isEn ? 'Add more detail to your main action.' : 'Añade más detalle a tu petición principal.');
+  }
+
+  if (unresolvedVarsCount === 0) {
+    score += 25;
+  } else {
+    tips.push(
+      isEn
+        ? 'Fill in the remaining [bracketed] variables.'
+        : 'Rellena las variables entre [corchetes] pendientes.'
+    );
+  }
+
+  if (rulesCount >= 2) score += 15;
+  if (exclusions.trim().length > 0) {
+    score += 10;
+  } else {
+    tips.push(
+      isEn
+        ? 'Add exclusions (what the AI should avoid) for sharper output.'
+        : 'Añade exclusiones (qué evitar) para afinar la respuesta.'
+    );
+  }
+
+  score += reference.length > 0 ? 15 : 5;
+
+  const finalScore = Math.min(100, score);
+  let label = isEn ? 'Basic' : 'Básico';
+  if (finalScore >= 85) label = isEn ? 'Optimal' : 'Óptimo';
+  else if (finalScore >= 60) label = isEn ? 'Good' : 'Bueno';
+
+  return { score: finalScore, label, tips };
+}
+
+export function parseAndValidateSavedPrompts(rawJson: string): SavedPrompt[] | null {
+  const parsed = JSON.parse(rawJson);
+  if (!Array.isArray(parsed)) return null;
+
+  const validated: SavedPrompt[] = [];
+  const seenTexts = new Set<string>();
+
+  for (let i = 0; i < parsed.length; i++) {
+    const item = parsed[i];
+    if (!item || typeof item !== 'object') continue;
+    if (typeof item.raw !== 'string') continue;
+
+    const cleanRaw = item.raw.trim().slice(0, 12000);
+    if (!cleanRaw || seenTexts.has(cleanRaw)) continue;
+    seenTexts.add(cleanRaw);
+
+    const cleanTitle =
+      typeof item.title === 'string' && item.title.trim()
+        ? item.title.trim().slice(0, 70)
+        : cleanRaw.slice(0, 48) + (cleanRaw.length > 48 ? '...' : '');
+
+    const cleanExclusions =
+      typeof item.exclusions === 'string' ? item.exclusions.trim().slice(0, 400) : '';
+
+    const cleanProfile: Profile = VALID_PROFILES.has(item.profile) ? item.profile : 'general';
+    const cleanIntent: Intent = VALID_INTENTS.has(item.intent) ? item.intent : 'auto';
+    const cleanDate =
+      typeof item.date === 'string' && item.date.trim().length <= 30
+        ? item.date.trim()
+        : new Date().toLocaleDateString();
+
+    validated.push({
+      id: typeof item.id === 'number' && Number.isFinite(item.id) ? item.id : Date.now() + i,
+      title: cleanTitle,
+      raw: cleanRaw,
+      exclusions: cleanExclusions,
+      profile: cleanProfile,
+      intent: cleanIntent,
+      date: cleanDate,
+    });
+  }
+
+  return validated.length > 0 ? validated : null;
+}
+

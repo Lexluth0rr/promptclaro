@@ -1,511 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
-
 @import "tailwindcss";
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    --font-pixel: 'Press Start 2P', monospace;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
   html {
-    -webkit-text-size-adjust: 100%;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  *:focus-visible {
+    outline: 3px solid #00D9A0;
+    outline-offset: 2px;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-/* === ESTÉTICA PIXEL ART + ACCESIBILIDAD === */
-
-
-:root {
-  --px-bg: #0d0718;
-  --px-surface: #180d2e;
-  --px-border: #a855f7;
-  --px-green: #22c55e;
-  --px-magenta: #ec4899;
-  --px-text: #f8fafc;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background-color: var(--px-bg);
-  color: var(--px-text);
-  font-family: 'VT323', ui-monospace, SFMono-Regular, monospace;
-  font-size: 1.2rem;
 }
 
 .font-pixel {
-  font-family: 'Press Start 2P', ui-monospace, monospace;
+  font-family: var(--font-pixel);
+  line-height: 1.5;
   letter-spacing: 0.04em;
 }
 
-.pixel-art {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+.font-mono {
+  font-family: var(--font-mono);
 }
 
-.pixel-box {
-  border-radius: 0 !important;
-  border: 3px solid var(--px-border);
-  box-shadow: 4px 4px 0 #000000;
+/* Sistema visual Pixel Art unificado (sin duplicación de estilos) */
+.pixel-surface {
+  border: 2px solid rgba(168, 85, 247, 0.5);
+  background-color: #121628;
+  box-shadow: 4px 4px 0px #05050E;
+}
+
+.pixel-inset {
+  border: 2px solid rgba(168, 85, 247, 0.35);
+  background-color: #0B0B1A;
 }
 
 .pixel-btn {
-  border-radius: 0 !important;
-  border: 3px solid #000000;
-  box-shadow: 4px 4px 0 #000000;
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
-}
-
-.pixel-btn:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid currentColor;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px #05050E;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
 }
 
 .pixel-btn:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 #000000;
-}
-
-/* Regla de oro: foco muy visible para navegación por teclado */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 3px dashed var(--px-green);
-  outline-offset: 3px;
-}
-
-/* === BARRA DINÁMICA PIXEL ART === */
-@keyframes pixelSlideDown {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.pixel-nav {
-  animation: pixelSlideDown 220ms steps(4) both;
-  transition: padding 140ms steps(3), box-shadow 140ms steps(3), background-color 140ms steps(3);
-  border-bottom: 4px solid var(--px-border);
-}
-
-.pixel-nav-scrolled {
-  background-color: rgba(13, 7, 24, 0.98);
-  box-shadow: 0 6px 0 #000000;
-  padding-top: 0.45rem !important;
-  padding-bottom: 0.45rem !important;
-}
-
-/* === REDUCCIÓN DE RECUADROS + TERMINAL PIXEL ART === */
-.pixel-box {
-  border-radius: 0 !important;
-  border: 2px solid rgba(168, 85, 247, 0.55);
-  box-shadow: 3px 3px 0 #000000;
-}
-
-.pixel-clean {
-  border: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-
-.pixel-terminal {
-  border-radius: 0 !important;
-  border: 3px solid #22c55e;
-  background: #050806 !important;
-  box-shadow: 5px 5px 0 #000000;
-  font-family: 'VT323', ui-monospace, SFMono-Regular, monospace;
-  color: #4ade80 !important;
-}
-
-.pixel-terminal-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  background: #0d1610;
-  border-bottom: 2px solid #22c55e;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  color: #86efac;
-}
-
-.pixel-cursor {
-  display: inline-block;
-  width: 8px;
-  height: 14px;
-  background: #22c55e;
-  margin-left: 4px;
-  animation: pixelBlink 900ms steps(2) infinite;
-}
-
-@keyframes pixelBlink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-/* === ACCESIBILIDAD COMPLETA === */
-.skip-link {
-  position: absolute;
-  top: -100px;
-  left: 12px;
-  z-index: 100;
-  background: #facc15;
-  color: #000000;
-  padding: 10px 14px;
-  font-weight: 700;
-  border: 3px solid #000000;
-}
-.skip-link:focus {
-  top: 12px;
-}
-
-/* Tamaños de texto */
-html[data-font-size="lg"] { font-size: 115%; }
-html[data-font-size="xl"] { font-size: 130%; }
-
-/* Modo legible (sin tipografía pixel en textos largos) */
-html[data-readable-font="true"] body,
-html[data-readable-font="true"] .font-pixel,
-html[data-readable-font="true"] .pixel-terminal {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  letter-spacing: 0.02em !important;
-}
-
-/* Alto contraste */
-html[data-high-contrast="true"],
-html[data-high-contrast="true"] body,
-html[data-high-contrast="true"] main,
-html[data-high-contrast="true"] header,
-html[data-high-contrast="true"] section {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-}
-html[data-high-contrast="true"] .pixel-box,
-html[data-high-contrast="true"] .pixel-terminal,
-html[data-high-contrast="true"] .pixel-btn {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-  border-color: #facc15 !important;
-  box-shadow: 0 0 0 2px #facc15 !important;
-}
-html[data-high-contrast="true"] a,
-html[data-high-contrast="true"] button {
-  color: #facc15 !important;
-}
-
-/* Reducir movimiento */
-html[data-reduced-motion="true"] *,
-html[data-reduced-motion="true"] *::before,
-html[data-reduced-motion="true"] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-
-/* === SIMPLIFICACIÓN DE RECUADROS EN EL GENERADOR === */
-.gen-panel {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0.5rem 0;
-}
-
-.gen-subtle-item {
-  border: none !important;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.22) !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-}
-
-.gen-subtle-item:hover {
-  background: rgba(168, 85, 247, 0.08) !important;
-}
-
-.gen-stat {
-  border: none !important;
-  border-left: 3px solid #22c55e !important;
-  box-shadow: none !important;
-  background: rgba(15, 23, 42, 0.35) !important;
-  padding: 0.5rem 0.75rem !important;
-  border-radius: 0 !important;
-}
-
-/* === PALETA ESTRICTA + CERO RECUADROS INNECESARIOS === */
-:root {
-  --px-bg: #0d0718;
-  --px-surface: #180d2e;
-  --px-violet: #a855f7;
-  --px-magenta: #ec4899;
-  --px-green: #22c55e;
-  --px-text: #f8fafc;
-  --px-muted: #cbd5e1;
-}
-
-/* Quita recuadros pesados y sombras exageradas de contenedores internos */
-.pixel-box {
-  border: none !important;
-  box-shadow: none !important;
-  background-color: transparent !important;
-  border-radius: 0 !important;
-}
-
-/* Deja solo una línea inferior sutil en los ajustes y listas */
-.gen-subtle-item,
-#generador label {
-  border: none !important;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.25) !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-}
-
-/* Estadísticas limpias sin caja */
-.gen-stat {
-  border: none !important;
-  border-left: 3px solid var(--px-green) !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-
-/* Consola pixel art para la salida del prompt */
-.pixel-terminal {
-  border-radius: 0 !important;
-  border: 2px solid var(--px-green) !important;
-  background: #0b0614 !important;
-  box-shadow: 4px 4px 0 #000000 !important;
-  color: var(--px-green) !important;
-}
-
-.pixel-terminal-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  background: var(--px-surface);
-  border-bottom: 2px solid var(--px-green);
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  color: var(--px-green);
-}
-
-/* Normalizar cualquier color fuera de la paleta (azules/naranjas/amarillos) */
-.text-sky-400, .text-blue-400, .text-cyan-400 { color: var(--px-violet) !important; }
-.text-orange-400, .text-amber-400, .text-yellow-300 { color: var(--px-magenta) !important; }
-.border-sky-400, .border-blue-500, .border-slate-700, .border-slate-800 {
-  border-color: rgba(168, 85, 247, 0.35) !important;
-}
-.bg-slate-900, .bg-slate-950, .bg-slate-800, .bg-indigo-950 {
-  background-color: var(--px-bg) !important;
-}
-
-/* === RECUADROS SIMPLISTAS E INTUITIVOS === */
-.pixel-box {
-  background: #140b24 !important;
-  border: 1px solid rgba(168, 85, 247, 0.35) !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-
-.pixel-btn {
-  border: 1px solid rgba(168, 85, 247, 0.5) !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  transition: background-color 120ms ease, transform 80ms ease;
-}
-
-.pixel-btn:hover {
-  transform: translateY(-1px);
-}
-
-.pixel-terminal {
-  background: #0b0614 !important;
-  border: 1px solid #22c55e !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-
-.pixel-terminal-bar {
-  background: #140b24 !important;
-  border-bottom: 1px solid #22c55e !important;
-  padding: 6px 12px !important;
-  font-size: 9px !important;
-}
-
-/* Espaciado claro en el generador */
-#generador textarea,
-#generador input {
-  background: #0b0614 !important;
-  border: 1px solid rgba(168, 85, 247, 0.45) !important;
-  color: #f8fafc !important;
-  border-radius: 0 !important;
-}
-
-#generador textarea:focus,
-#generador input:focus {
-  border-color: #22c55e !important;
-  outline: none !important;
-}
-
-/* === PALETA OFICIAL PROMPTCLARO === */
-:root {
-  --pc-primary: #A855F7;
-  --pc-secondary: #00A6FF;
-  --pc-success: #00D9A0;
-  --pc-accent: #FF8B18;
-  --pc-bg: #0B0B1A;
-  --pc-surface: #121628;
-  --pc-border: #6D3BF7;
-  --pc-text: #E6E6F0;
-  --pc-text-secondary: #9AA3B2;
-  --pc-text-muted: #6B7280;
-  --pc-icon: #F8FAFF;
-}
-
-body {
-  background-color: var(--pc-bg) !important;
-  color: var(--pc-text) !important;
-}
-
-.pixel-box {
-  background-color: var(--pc-surface) !important;
-  border: 1px solid var(--pc-border) !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-
-.pixel-terminal {
-  background-color: #080914 !important;
-  border: 1px solid var(--pc-success) !important;
-  box-shadow: none !important;
-  color: var(--pc-success) !important;
-}
-
-.pixel-terminal-bar {
-  background-color: var(--pc-surface) !important;
-  border-bottom: 1px solid var(--pc-success) !important;
-  color: var(--pc-success) !important;
-}
-
-.pc-btn-primary {
-  background-color: var(--pc-primary) !important;
-  color: var(--pc-icon) !important;
-}
-
-.pc-btn-secondary {
-  background-color: var(--pc-surface) !important;
-  border: 1px solid var(--pc-secondary) !important;
-  color: var(--pc-secondary) !important;
-}
-
-/* === MEJORAS DE LEGIBILIDAD, JERARQUÍA Y ESTADOS (PIXEL ART) === */
-:root {
-  --pc-text-secondary: #B8C0D0; /* Mayor contraste sobre #0B0B1A y #121628 */
-  --pc-error: #FF4D6D;
-}
-
-/* Jerarquía clara de textos */
-h1, .pc-h1 {
-  font-family: var(--pc-font-pixel);
-  font-size: clamp(1.25rem, 3vw, 2rem);
-  line-height: 1.4;
-  color: var(--pc-icon);
-}
-
-h2, .pc-h2 {
-  font-family: var(--pc-font-pixel);
-  font-size: clamp(0.95rem, 2vw, 1.25rem);
-  line-height: 1.4;
-  color: var(--pc-primary);
-}
-
-p, label, .pc-body {
-  font-size: 1.2rem;
-  line-height: 1.5;
-  color: var(--pc-text);
-}
-
-.pc-muted, small {
-  font-size: 1.05rem !important;
-  color: var(--pc-text-secondary) !important;
-}
-
-/* Unificar tamaño y nitidez de iconos SVG pixel art */
-.pc-icon {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-/* Acción principal (CTA) más protagonista */
-.pc-btn-cta {
-  background: var(--pc-primary);
-  color: #FFFFFF;
-  border: 2px solid var(--pc-icon);
-  box-shadow: 4px 4px 0 #6D3BF7;
-  padding: 12px 24px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
-}
-
-.pc-btn-cta:hover {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #6D3BF7;
+  box-shadow: 1px 1px 0px #05050E;
 }
 
-.pc-btn-cta:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 #6D3BF7;
+.pixel-chip {
+  border: 2px solid rgba(168, 85, 247, 0.4);
+  background-color: #0B0B1A;
+  color: #E2E8F0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.5rem 0.85rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Estados visuales */
-.pc-btn:disabled,
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none !important;
-  box-shadow: none !important;
+.pixel-chip:hover {
+  border-color: #00A6FF;
+  color: #FFFFFF;
 }
 
-.pc-state-success {
-  border-color: var(--pc-success) !important;
-  color: var(--pc-success) !important;
+.pixel-chip[aria-pressed="true"] {
+  border-color: #00A6FF;
+  background-color: #00A6FF;
+  color: #0B0B1A;
 }
 
-.pc-state-error {
-  border-color: var(--pc-error) !important;
-  color: var(--pc-error) !important;
-}
-
-/* Responsive móvil */
-@media (max-width: 640px) {
-  .pc-card, .pc-terminal-body {
-    padding: 12px !important;
-  }
-  .pc-btn, .pc-btn-cta {
-    width: 100%;
-    justify-content: center;
-  }
-}

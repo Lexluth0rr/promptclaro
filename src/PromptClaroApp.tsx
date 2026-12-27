@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import clsx from 'clsx';
+const clsx = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
 import {
   Lang,
   Profile,
@@ -7,8 +7,6 @@ import {
   SavedPrompt,
   STORAGE_KEY,
   LANG_KEY,
-  VALID_PROFILES,
-  VALID_INTENTS,
   I18N,
   countWords,
   estimateTokens,
@@ -20,22 +18,16 @@ import {
   formatCustomExclusions,
   splitInstructionAndReference,
   calculatePromptQuality,
+  parseAndValidateSavedPrompts,
 } from './utils/promptData';
 import {
-  PixelTerminal,
-  PixelCopy,
   PixelCheck,
-  PixelTrash,
-  PixelBookmark,
-  PixelDownload,
-  PixelUpload,
-  PixelWand,
-  PixelBan,
   PixelGlobe,
   PixelAlert,
-  PixelFile,
   PixelArrowUp,
 } from './components/PixelIcons';
+import { InputWorkspace } from './components/InputWorkspace';
+import { OutputWorkspace } from './components/OutputWorkspace';
 
 const LANGUAGES: Array<{ code: Lang; label: string }> = [
   { code: 'es', label: 'ES' },
@@ -44,6 +36,8 @@ const LANGUAGES: Array<{ code: Lang; label: string }> = [
   { code: 'fr', label: 'FR' },
   { code: 'ca', label: 'CA' },
 ];
+
+const MAX_IMPORT_BYTES = 1024 * 1024;
 
 export default function PromptClaroApp() {
   const [lang, setLang] = useState<Lang>(() => {
@@ -65,19 +59,22 @@ export default function PromptClaroApp() {
 
   const [activeTab, setActiveTab] = useState<'prompt' | 'changes' | 'saved'>('prompt');
   const [exampleTab, setExampleTab] = useState<'profesional' | 'estudiantil'>('profesional');
+  const [savedSearch, setSavedSearch] = useState('');
   const [copied, setCopied] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ msg: string; isError?: boolean } | null>(null);
 
   const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>(() => {
+    const raw = safeStorage.get(STORAGE_KEY, '[]');
+    if (!raw) return [];
     try {
-      const parsed = JSON.parse(safeStorage.get(STORAGE_KEY, '[]') || '[]');
-      return Array.isArray(parsed) ? parsed : [];
+      return parseAndValidateSavedPrompts(raw) || [];
     } catch {
       return [];
     }
   });
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const terminalRef = useRef<HTMLPreElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -101,16 +98,27 @@ export default function PromptClaroApp() {
     };
   }, []);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
+  const showToast = useCallback((msg: string, isError = false) => {
+    setToast({ msg, isError });
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2400);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
   }, []);
 
   const detectedVars = useMemo(() => {
     const matches = inputText.match(/\[([^\[\]]+)\]/g) || [];
     return [...new Set(matches.map((m) => m.slice(1, -1).trim()).filter(Boolean))];
   }, [inputText]);
+
+  const filteredSavedPrompts = useMemo(() => {
+    const q = savedSearch.trim().toLowerCase();
+    if (!q) return savedPrompts;
+    return savedPrompts.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.raw.toLowerCase().includes(q) ||
+        item.profile.toLowerCase().includes(q)
+    );
+  }, [savedPrompts, savedSearch]);
 
   const result = useMemo(() => {
     const rawWords = countWords(inputText);
@@ -151,7 +159,7 @@ export default function PromptClaroApp() {
         }
       }
       cleaned = cleaned
-        .replace(/\s+/g, ' ')
+        .replace(/[ \t]+/g, ' ')
         .replace(/\s+([,.;:?!])/g, '$1')
         .replace(/^[,.;:¿¡\s]+/, '')
         .replace(/[¿?]+$/, '')
@@ -269,31 +277,54 @@ export default function PromptClaroApp() {
     };
   }, [inputText, exclusions, vars, detectedVars, opts, profile, intent, lang, t]);
 
-  const handleCopy = useCallback(() => {
-    if (!inputText.trim()) return showToast(t('toastWriteFirst'));
+  const selectTerminalFallback = () => {
+    if (!terminalRef.current) return;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(terminalRef.current);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  };
+
+  const handleCopy = useCallback(async () => {
+    if (!inputText.trim()) return showToast(t('toastWriteFirst'), true);
+
     const onOk = () => {
       setCopied(true);
       showToast(t('toastCopied'));
       setTimeout(() => setCopied(false), 1800);
     };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(result.finalPrompt)
-        .then(onOk)
-        .catch(() => showToast(t('toastCopyFail')));
-    } else {
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(result.finalPrompt);
+        onOk();
+        return;
+      }
+    } catch {
+      // fallback
+    }
+
+    try {
       const ta = document.createElement('textarea');
       ta.value = result.finalPrompt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        onOk();
-      } catch {
-        showToast(t('toastCopyFail'));
-      }
+      const ok = document.execCommand('copy');
       document.body.removeChild(ta);
+      if (ok) {
+        onOk();
+        return;
+      }
+    } catch {
+      // fallback
     }
+
+    selectTerminalFallback();
+    showToast(t('toastCopyBlocked'), true);
   }, [inputText, result.finalPrompt, showToast, t]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -305,28 +336,40 @@ export default function PromptClaroApp() {
 
   const handleSave = () => {
     const raw = inputText.trim();
-    if (!raw) return showToast(t('toastWriteFirst'));
-    const newItem: SavedPrompt = {
-      id: Date.now(),
-      title: raw.slice(0, 44) + (raw.length > 44 ? '...' : ''),
+    if (!raw) return showToast(t('toastWriteFirst'), true);
+
+    const existingIdx = savedPrompts.findIndex((item) => item.raw === raw);
+    const updatedItem: SavedPrompt = {
+      id: existingIdx >= 0 ? savedPrompts[existingIdx].id : Date.now(),
+      title: raw.slice(0, 48) + (raw.length > 48 ? '...' : ''),
       raw,
       exclusions: exclusions.trim(),
       profile,
       intent,
       date: new Date().toLocaleDateString(),
     };
-    setSavedPrompts((prev) => [newItem, ...prev].slice(0, 50));
-    showToast(t('toastSaved'));
+
+    if (existingIdx >= 0) {
+      setSavedPrompts((prev) => {
+        const copy = [...prev];
+        copy.splice(existingIdx, 1);
+        return [updatedItem, ...copy];
+      });
+      showToast(t('toastAlreadySaved'));
+    } else {
+      setSavedPrompts((prev) => [updatedItem, ...prev].slice(0, 60));
+      showToast(t('toastSaved'));
+    }
   };
 
   const handleDownloadMd = () => {
-    if (!inputText.trim()) return showToast(t('toastWriteFirst'));
+    if (!inputText.trim()) return showToast(t('toastWriteFirst'), true);
     triggerDownload(result.finalPrompt, 'promptclaro-' + Date.now() + '.md', 'text/markdown;charset=utf-8');
     showToast(t('toastDownloaded'));
   };
 
   const handleExportJson = () => {
-    if (!savedPrompts.length) return showToast(t('toastEmptyExport'));
+    if (!savedPrompts.length) return showToast(t('toastEmptyExport'), true);
     triggerDownload(
       JSON.stringify(savedPrompts, null, 2),
       'promptclaro-biblioteca.json',
@@ -338,33 +381,36 @@ export default function PromptClaroApp() {
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.size > MAX_IMPORT_BYTES) {
+      showToast(t('toastFileTooLarge'), true);
+      e.target.value = '';
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!Array.isArray(parsed)) return showToast(t('toastInvalidJson'));
-        const validItems: SavedPrompt[] = parsed
-          .filter((item: any) => item && typeof item.raw === 'string' && item.raw.trim())
-          .map((item: any, idx: number) => ({
-            id: typeof item.id === 'number' ? item.id : Date.now() + idx,
-            title:
-              typeof item.title === 'string' && item.title.trim()
-                ? item.title.trim().slice(0, 60)
-                : item.raw.trim().slice(0, 44),
-            raw: item.raw.trim(),
-            exclusions: typeof item.exclusions === 'string' ? item.exclusions.trim() : '',
-            profile: VALID_PROFILES.has(item.profile) ? item.profile : 'general',
-            intent: VALID_INTENTS.has(item.intent) ? item.intent : 'auto',
-            date: typeof item.date === 'string' ? item.date : new Date().toLocaleDateString(),
-          }));
-        if (!validItems.length) return showToast(t('toastInvalidJson'));
-        setSavedPrompts((prev) => [...validItems, ...prev].slice(0, 100));
+        const validItems = parseAndValidateSavedPrompts(String(reader.result));
+        if (!validItems) {
+          showToast(t('toastInvalidJson'), true);
+          return;
+        }
+        setSavedPrompts((prev) => {
+          const existingRaw = new Set(prev.map((p) => p.raw));
+          const uniqueNew = validItems.filter((item) => !existingRaw.has(item.raw));
+          return [...uniqueNew, ...prev].slice(0, 100);
+        });
         showToast('+' + validItems.length + ' prompts');
       } catch {
-        showToast(t('toastInvalidJson'));
+        showToast(t('toastInvalidJson'), true);
       } finally {
         e.target.value = '';
       }
+    };
+    reader.onerror = () => {
+      showToast(t('toastInvalidJson'), true);
+      e.target.value = '';
     };
     reader.readAsText(file);
   };
@@ -409,44 +455,21 @@ export default function PromptClaroApp() {
     { key: 'profesional', label: t('profPro') },
   ];
 
-  const intents: Array<{ key: Intent; label: string }> = [
-    { key: 'auto', label: t('intAuto') },
-    { key: 'resumir', label: t('intSummarize') },
-    { key: 'explicar', label: t('intExplain') },
-    { key: 'redactar', label: t('intDraft') },
-    { key: 'analizar', label: t('intAnalyze') },
-    { key: 'ideas', label: t('intIdeas') },
-  ];
-
-  const optionItems = [
-    { key: 'noHallucinate' as const, title: t('opt1Title'), desc: t('opt1Desc') },
-    { key: 'direct' as const, title: t('opt2Title'), desc: t('opt2Desc') },
-    { key: 'steps' as const, title: t('opt3Title'), desc: t('opt3Desc') },
-    { key: 'tableList' as const, title: t('opt4Title'), desc: t('opt4Desc') },
-  ];
-
-  const tabsList = [
-    { key: 'prompt' as const, label: t('tabPrompt'), badge: null },
-    { key: 'changes' as const, label: t('tabChanges'), badge: result.badgeCount },
-    { key: 'saved' as const, label: t('tabSaved'), badge: savedPrompts.length },
-  ];
-
   return (
     <div id="top" className="mx-auto max-w-6xl px-4 py-6 text-[#F8FAFC] sm:px-6">
-      {/* Navegación principal unificada */}
       <nav
         aria-label="Navegación principal"
-        className="pixel-card mb-8 flex flex-wrap items-center justify-between gap-4 px-4 py-3"
+        className="pixel-surface mb-8 flex flex-wrap items-center justify-between gap-4 px-5 py-3.5"
       >
         <div className="flex items-center gap-3">
-          <span className="inline-block h-3 w-3 bg-[#00D9A0]" aria-hidden="true" />
+          <span className="inline-block h-3.5 w-3.5 bg-[#00D9A0]" aria-hidden="true" />
           <a href="#top" className="font-pixel text-sm text-[#F8FAFC] hover:text-[#00D9A0]">
             PromptClaro
           </a>
         </div>
 
         <div className="flex flex-wrap items-center gap-5">
-          <div className="flex items-center gap-4 font-mono text-xs font-semibold text-[#CBD5E1]">
+          <div className="flex items-center gap-4 font-mono text-sm font-semibold text-[#E2E8F0]">
             <a href="#generador" className="hover:text-[#00D9A0]">
               {t('panel1Title')}
             </a>
@@ -460,7 +483,7 @@ export default function PromptClaroApp() {
             role="group"
             aria-label="Seleccionar idioma"
           >
-            <PixelGlobe className="ml-1.5 h-3.5 w-3.5 text-[#00D9A0]" />
+            <PixelGlobe className="ml-1.5 h-4 w-4 text-[#00D9A0]" />
             {LANGUAGES.map((item) => (
               <button
                 key={item.code}
@@ -468,10 +491,10 @@ export default function PromptClaroApp() {
                 aria-pressed={lang === item.code}
                 onClick={() => setLang(item.code)}
                 className={clsx(
-                  'px-2 py-0.5 font-mono text-xs font-bold transition-colors',
+                  'px-2.5 py-1 font-mono text-xs font-bold transition-colors',
                   lang === item.code
                     ? 'bg-[#A855F7] text-white'
-                    : 'text-[#CBD5E1] hover:text-white'
+                    : 'text-[#E2E8F0] hover:text-white'
                 )}
               >
                 {item.label}
@@ -481,21 +504,20 @@ export default function PromptClaroApp() {
         </div>
       </nav>
 
-      {/* Cabecera */}
       <header
         id="generador"
         className="mb-6 flex flex-col justify-between gap-4 border-b-2 border-[#A855F7]/30 pb-5 md:flex-row md:items-end"
       >
         <div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#00D9A0]">
+          <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#00D9A0]">
             {t('demoKicker')}
           </span>
           <h1 className="mt-2 font-pixel text-lg text-[#F8FAFC] sm:text-xl">{t('demoTitle')}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#CBD5E1]">{t('demoDesc')}</p>
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#E2E8F0]">{t('demoDesc')}</p>
         </div>
 
         <div className="shrink-0">
-          <span className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wide text-[#CBD5E1]">
+          <span className="mb-1.5 block font-mono text-xs font-bold uppercase tracking-wide text-[#E2E8F0]">
             {t('profileLabel')}
           </span>
           <div
@@ -510,10 +532,10 @@ export default function PromptClaroApp() {
                 aria-pressed={profile === p.key}
                 onClick={() => setProfile(p.key)}
                 className={clsx(
-                  'px-3 py-1.5 text-xs font-bold transition-colors',
+                  'px-3.5 py-2 text-sm font-bold transition-colors',
                   profile === p.key
                     ? 'bg-[#A855F7] text-white'
-                    : 'text-[#CBD5E1] hover:text-white'
+                    : 'text-[#E2E8F0] hover:text-white'
                 )}
               >
                 {p.label}
@@ -523,496 +545,76 @@ export default function PromptClaroApp() {
         </div>
       </header>
 
-      {/* Área de trabajo principal */}
       <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        {/* Panel 1: Entrada */}
-        <section aria-labelledby="heading-input" className="pixel-card space-y-5 p-5">
-          <div className="flex items-center justify-between gap-2 border-b-2 border-[#A855F7]/25 pb-3">
-            <h2 id="heading-input" className="flex items-center gap-2 font-pixel text-xs text-[#00A6FF]">
-              <span>[1]</span> {t('panel1Title')}
-            </h2>
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1 font-mono text-xs text-[#CBD5E1] transition-colors hover:border-[#FF8B18] hover:text-[#FF8B18]"
-            >
-              <PixelTrash className="h-3.5 w-3.5" />
-              {t('clearBtn')}
-            </button>
-          </div>
+        <InputWorkspace
+          t={t}
+          inputRef={inputRef}
+          inputText={inputText}
+          setInputText={setInputText}
+          onKeyDown={handleKeyDown}
+          onClear={handleClear}
+          rawWords={result.rawWords}
+          rawTokens={result.rawTokens}
+          detectedVars={detectedVars}
+          vars={vars}
+          setVars={setVars}
+          exclusions={exclusions}
+          setExclusions={setExclusions}
+          toggleExclusionChip={toggleExclusionChip}
+          intent={intent}
+          setIntent={setIntent}
+          opts={opts}
+          setOpts={setOpts}
+        />
 
-          <div>
-            <label htmlFor="prompt-input" className="sr-only">
-              {t('inputAria')}
-            </label>
-            <textarea
-              ref={inputRef}
-              id="prompt-input"
-              rows={5}
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={t('placeholder')}
-              className="pixel-box w-full resize-y p-3.5 font-mono text-sm leading-relaxed text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00D9A0] focus:outline-none"
-            />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#CBD5E1]">
-              <span>
-                {result.rawWords} {result.rawWords === 1 ? t('wordSing') : t('wordPlur')} · ~
-                {result.rawTokens} {t('estTokens')}
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#00D9A0]">
-                <PixelWand className="h-3.5 w-3.5" />
-                {t('autoUpdate')}
-              </span>
-            </div>
-          </div>
-
-          {/* Variables detectadas */}
-          {detectedVars.length > 0 && (
-            <div className="space-y-3 border-2 border-[#00A6FF]/50 bg-[#0B0B1A] p-3.5">
-              <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#00A6FF]">
-                {t('varsTitle')}
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {detectedVars.map((name) => (
-                  <div key={name}>
-                    <label
-                      htmlFor={'var-' + name}
-                      className="mb-1 block font-mono text-xs font-bold text-[#00D9A0]"
-                    >
-                      [{name}]
-                    </label>
-                    <input
-                      id={'var-' + name}
-                      type="text"
-                      value={vars[name] || ''}
-                      onChange={(e) =>
-                        setVars((prev) => ({ ...prev, [name]: e.target.value }))
-                      }
-                      placeholder={name + '...'}
-                      className="w-full border-2 border-[#A855F7]/40 bg-[#121628] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC] focus:border-[#00D9A0] focus:outline-none"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Campo de exclusiones personalizadas */}
-          <div className="space-y-2 border-2 border-[#FF8B18]/40 bg-[#0B0B1A] p-3.5">
-            <label
-              htmlFor="prompt-exclusions"
-              className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FF8B18]"
-            >
-              <PixelBan className="h-3.5 w-3.5" />
-              {t('exclusionsLabel')}
-            </label>
-            <input
-              id="prompt-exclusions"
-              type="text"
-              value={exclusions}
-              onChange={(e) => setExclusions(e.target.value)}
-              placeholder={t('exclusionsPlaceholder')}
-              className="w-full border-2 border-[#A855F7]/40 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#FF8B18] focus:outline-none"
-            />
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {(t('exclusionChips') as string[]).map((chip) => {
-                const isActive = exclusions
-                  .toLowerCase()
-                  .split(/,\s*/)
-                  .includes(chip.toLowerCase());
-                return (
-                  <button
-                    key={chip}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => toggleExclusionChip(chip)}
-                    className={clsx(
-                      'border px-2.5 py-1 font-mono text-xs transition-colors',
-                      isActive
-                        ? 'border-[#FF8B18] bg-[#FF8B18] font-bold text-[#0B0B1A]'
-                        : 'border-[#FF8B18]/40 bg-[#121628] text-[#CBD5E1] hover:border-[#FF8B18] hover:text-white'
-                    )}
-                  >
-                    {isActive ? '✓ ' : '+ '}
-                    {chip}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Selector de intención */}
-          <div>
-            <p className="mb-2 font-mono text-xs font-bold uppercase tracking-wider text-[#CBD5E1]">
-              {t('intentLabel')}
-            </p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t('intentLabel')}>
-              {intents.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  aria-pressed={intent === item.key}
-                  onClick={() => setIntent(item.key)}
-                  className={clsx(
-                    'border-2 px-3 py-1.5 text-xs font-bold transition-colors',
-                    intent === item.key
-                      ? 'border-[#00A6FF] bg-[#00A6FF] text-[#0B0B1A]'
-                      : 'border-[#A855F7]/40 bg-[#0B0B1A] text-[#CBD5E1] hover:border-[#00A6FF] hover:text-white'
-                  )}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Reglas de precisión */}
-          <div className="border-t-2 border-[#A855F7]/25 pt-4">
-            <p className="mb-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#CBD5E1]">
-              {t('optsLabel')}
-            </p>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {optionItems.map((opt) => (
-                <label
-                  key={opt.key}
-                  className={clsx(
-                    'flex cursor-pointer items-start gap-2.5 border-2 p-2.5 transition-colors',
-                    opts[opt.key]
-                      ? 'border-[#00D9A0] bg-[#00D9A0]/10'
-                      : 'border-[#A855F7]/30 bg-[#0B0B1A] hover:border-[#A855F7]/70'
-                  )}
-                >
-                  <input
-                    type="checkbox"
-                    checked={opts[opt.key]}
-                    onChange={(e) =>
-                      setOpts((prev) => ({ ...prev, [opt.key]: e.target.checked }))
-                    }
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#00D9A0]"
-                  />
-                  <span>
-                    <strong className="block text-xs font-bold text-[#F8FAFC]">{opt.title}</strong>
-                    <span className="mt-0.5 block text-xs leading-snug text-[#CBD5E1]">
-                      {opt.desc}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Panel 2: Salida en Terminal */}
-        <section aria-labelledby="heading-output" className="pixel-card space-y-4 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#A855F7]/25 pb-3">
-            <h2 id="heading-output" className="flex items-center gap-2 font-pixel text-xs text-[#00D9A0]">
-              <PixelTerminal className="h-4 w-4" />
-              {t('panel2Title')}
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleSave}
-                className="inline-flex items-center gap-1 border-2 border-[#A855F7]/50 bg-[#0B0B1A] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#00A6FF]"
-              >
-                <PixelBookmark className="h-3.5 w-3.5" />
-                {t('saveBtn')}
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadMd}
-                className="inline-flex items-center gap-1 border-2 border-[#A855F7]/50 bg-[#0B0B1A] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#00A6FF]"
-              >
-                <PixelDownload className="h-3.5 w-3.5" />
-                {t('downloadBtn')}
-              </button>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className={clsx(
-                  'pixel-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold',
-                  copied
-                    ? 'border-[#00D9A0] bg-[#00D9A0] text-[#0B0B1A]'
-                    : 'border-[#A855F7] bg-[#A855F7] text-white hover:bg-[#9333EA]'
-                )}
-              >
-                {copied ? <PixelCheck className="h-3.5 w-3.5" /> : <PixelCopy className="h-3.5 w-3.5" />}
-                {copied ? t('copiedBtn') : t('copyBtn')}
-              </button>
-            </div>
-          </div>
-
-          {/* Pestañas accesibles */}
-          <div className="flex flex-wrap gap-4 border-b-2 border-[#A855F7]/30" role="tablist">
-            {tabsList.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                id={'tab-' + tab.key}
-                aria-controls={'panel-' + tab.key}
-                aria-selected={activeTab === tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={clsx(
-                  'inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-bold uppercase tracking-wide transition-colors',
-                  activeTab === tab.key
-                    ? 'border-[#00D9A0] text-[#00D9A0]'
-                    : 'border-transparent text-[#CBD5E1] hover:text-white'
-                )}
-              >
-                {tab.label}
-                {tab.badge !== null && (
-                  <span className="border border-[#A855F7]/50 bg-[#0B0B1A] px-1.5 py-0.5 font-mono text-[11px] text-[#F8FAFC]">
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {activeTab === 'prompt' && (
-            <div id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt" className="space-y-4">
-              <div className="border-2 border-[#00D9A0]/60 bg-[#0B0B1A]">
-                <div className="flex items-center justify-between border-b-2 border-[#00D9A0]/30 bg-[#121628] px-3 py-1.5 font-mono text-xs text-[#00D9A0]">
-                  <span>promptclaro@output:~$</span>
-                  <span className="text-[#CBD5E1]">
-                    {profile} · {intent === 'auto' ? 'auto (' + result.resolvedIntent + ')' : intent}
-                  </span>
-                </div>
-                <pre
-                  aria-live="polite"
-                  className="max-h-[360px] min-h-[250px] overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-sm leading-relaxed text-[#F8FAFC]"
-                >
-                  {result.finalPrompt || t('emptyOutput')}
-                </pre>
-              </div>
-
-              {/* Métricas alineadas */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="border-2 border-[#00D9A0]/50 bg-[#0B0B1A] p-3">
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]">
-                    {t('mReduction')}
-                  </p>
-                  <p className="mt-1.5 font-pixel text-sm text-[#00D9A0]">{result.reductionPct}%</p>
-                </div>
-                <div className="border-2 border-[#00A6FF]/50 bg-[#0B0B1A] p-3">
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]">
-                    {t('mFinal')}
-                  </p>
-                  <p className="mt-1.5 font-mono text-sm font-bold text-[#00A6FF]">
-                    ~{result.finalTokens} tok
-                  </p>
-                </div>
-                <div className="border-2 border-[#FF8B18]/50 bg-[#0B0B1A] p-3">
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#CBD5E1]">
-                    {t('mStatus')}
-                  </p>
-                  <p className="mt-1.5 font-mono text-sm font-bold text-[#FF8B18]">{result.status}</p>
-                </div>
-              </div>
-
-              {/* Medidor de Calidad (0-100) */}
-              <div className="border-2 border-[#A855F7]/40 bg-[#0B0B1A] p-3">
-                <div className="mb-1.5 flex items-center justify-between font-mono text-xs">
-                  <span className="font-semibold text-[#CBD5E1]">
-                    {lang === 'en' ? 'Prompt Quality Score' : 'Calidad del Prompt'}
-                  </span>
-                  <span
-                    className={clsx(
-                      'font-bold',
-                      result.quality.score >= 85
-                        ? 'text-[#00D9A0]'
-                        : result.quality.score >= 60
-                          ? 'text-[#00A6FF]'
-                          : 'text-[#FF8B18]'
-                    )}
-                  >
-                    {result.quality.score}/100 · {result.quality.label}
-                  </span>
-                </div>
-                <div
-                  className="h-2.5 w-full overflow-hidden bg-[#121628]"
-                  role="progressbar"
-                  aria-label="Calidad del prompt"
-                  aria-valuenow={result.quality.score}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div
-                    className={clsx(
-                      'h-full transition-all duration-300',
-                      result.quality.score >= 85
-                        ? 'bg-[#00D9A0]'
-                        : result.quality.score >= 60
-                          ? 'bg-[#00A6FF]'
-                          : 'bg-[#FF8B18]'
-                    )}
-                    style={{ width: result.quality.score + '%' }}
-                  />
-                </div>
-                {result.quality.tips.length > 0 && inputText.trim() && (
-                  <p className="mt-2 font-mono text-xs text-[#CBD5E1]">
-                    💡 {result.quality.tips[0]}
-                  </p>
-                )}
-              </div>
-
-              <p className="font-mono text-xs text-[#CBD5E1]">{t('metricNote')}</p>
-            </div>
-          )}
-
-          {activeTab === 'changes' && (
-            <div
-              id="panel-changes"
-              role="tabpanel"
-              aria-labelledby="tab-changes"
-              className="max-h-[420px] min-h-[260px] space-y-3 overflow-y-auto"
-            >
-              {!inputText.trim() ? (
-                <div className="py-12 text-center font-mono text-sm text-[#CBD5E1]">
-                  <PixelAlert className="mx-auto mb-2 h-7 w-7 opacity-60" />
-                  {t('emptyChanges')}
-                </div>
-              ) : (
-                <>
-                  <div className="border-2 border-[#00A6FF]/50 bg-[#0B0B1A] p-3.5 text-sm">
-                    <p className="mb-1 font-bold text-[#00A6FF]">{t('ch1Title')}</p>
-                    <p className="text-[#CBD5E1]">{t('ch1Desc')}</p>
-                  </div>
-
-                  {result.removedItems.length > 0 ? (
-                    <div className="border-2 border-[#FF8B18]/50 bg-[#0B0B1A] p-3.5 text-sm">
-                      <p className="mb-2 font-bold text-[#FF8B18]">
-                        {t('ch2Title')} ({result.removedItems.length})
-                      </p>
-                      <div className="mb-2 flex flex-wrap gap-1.5">
-                        {result.removedItems.map((item, idx) => (
-                          <span
-                            key={idx}
-                            className="border border-[#FF8B18]/60 bg-[#FF8B18]/15 px-2 py-0.5 font-mono text-xs text-[#FF8B18] line-through"
-                          >
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="text-[#CBD5E1]">{t('ch2Desc')}</p>
-                    </div>
-                  ) : (
-                    <div className="border-2 border-[#A855F7]/40 bg-[#0B0B1A] p-3.5 text-sm">
-                      <p className="mb-1 font-bold text-[#F8FAFC]">{t('ch2CleanTitle')}</p>
-                      <p className="text-[#CBD5E1]">{t('ch2CleanDesc')}</p>
-                    </div>
-                  )}
-
-                  {result.addedImprovements.length > 0 && (
-                    <div className="border-2 border-[#00D9A0]/50 bg-[#0B0B1A] p-3.5 text-sm">
-                      <p className="mb-2 font-bold text-[#00D9A0]">{t('ch3Title')}</p>
-                      <ul className="list-disc space-y-1 pl-4 text-[#F8FAFC]">
-                        {result.addedImprovements.map((imp, idx) => (
-                          <li key={idx}>{imp}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'saved' && (
-            <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#CBD5E1]">{t('savedHint')}</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleExportJson}
-                    className="inline-flex items-center gap-1 border-2 border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs font-semibold text-[#F8FAFC] hover:border-[#00A6FF]"
-                  >
-                    <PixelDownload className="h-3.5 w-3.5" />
-                    {t('exportBtn')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 border-2 border-[#A855F7]/40 bg-[#0B0B1A] px-2.5 py-1 text-xs font-semibold text-[#F8FAFC] hover:border-[#00A6FF]"
-                  >
-                    <PixelUpload className="h-3.5 w-3.5" />
-                    {t('importBtn')}
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".json,application/json"
-                    onChange={handleImportJson}
-                    className="hidden"
-                  />
-                </div>
-              </div>
-
-              <div className="max-h-[340px] min-h-[220px] space-y-2 overflow-y-auto">
-                {!savedPrompts.length ? (
-                  <div className="py-12 text-center font-mono text-sm text-[#CBD5E1]">
-                    <PixelFile className="mx-auto mb-2 h-7 w-7 opacity-60" />
-                    {t('emptySaved')}
-                  </div>
-                ) : (
-                  savedPrompts.map((item, idx) => (
-                    <div
-                      key={item.id || idx}
-                      className="flex flex-col gap-1.5 border-2 border-[#A855F7]/35 bg-[#0B0B1A] p-3"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-bold text-[#F8FAFC]">{item.title}</span>
-                        <span className="shrink-0 font-mono text-xs text-[#00A6FF]">
-                          {item.profile} · {item.intent}
-                        </span>
-                      </div>
-                      <span className="font-mono text-xs text-[#CBD5E1]">{item.date}</span>
-                      <div className="flex items-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfile(item.profile);
-                            setIntent(item.intent);
-                            setInputText(item.raw);
-                            setExclusions(item.exclusions || '');
-                            setActiveTab('prompt');
-                            showToast(t('toastLoaded'));
-                          }}
-                          className="border border-[#00D9A0] px-2.5 py-1 text-xs font-bold text-[#00D9A0] hover:bg-[#00D9A0] hover:text-[#0B0B1A]"
-                        >
-                          {t('loadBtn')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSavedPrompts((prev) => prev.filter((_, i) => i !== idx));
-                            showToast(t('toastDeleted'));
-                          }}
-                          className="border border-[#FF8B18] px-2.5 py-1 text-xs font-bold text-[#FF8B18] hover:bg-[#FF8B18] hover:text-[#0B0B1A]"
-                        >
-                          {t('deleteBtn')}
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-        </section>
+        <OutputWorkspace
+          t={t}
+          lang={lang}
+          profile={profile}
+          intent={intent}
+          inputText={inputText}
+          copied={copied}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          terminalRef={terminalRef}
+          fileInputRef={fileInputRef}
+          onSave={handleSave}
+          onDownloadMd={handleDownloadMd}
+          onCopy={handleCopy}
+          onExportJson={handleExportJson}
+          onImportJson={handleImportJson}
+          savedPrompts={savedPrompts}
+          filteredSavedPrompts={filteredSavedPrompts}
+          savedSearch={savedSearch}
+          setSavedSearch={setSavedSearch}
+          onClearAllSaved={() => {
+            setSavedPrompts([]);
+            setSavedSearch('');
+            showToast(t('toastClearedAll'));
+          }}
+          onLoadSaved={(item) => {
+            setProfile(item.profile);
+            setIntent(item.intent);
+            setInputText(item.raw);
+            setExclusions(item.exclusions || '');
+            setActiveTab('prompt');
+            showToast(t('toastLoaded'));
+          }}
+          onDeleteSaved={(id) => {
+            setSavedPrompts((prev) => prev.filter((p) => p.id !== id));
+            showToast(t('toastDeleted'));
+          }}
+          result={result}
+        />
       </main>
 
-      {/* Ejemplos interactivos */}
-      <section id="ejemplos" aria-labelledby="heading-examples" className="pixel-card mt-8 p-5">
+      <section id="ejemplos" aria-labelledby="heading-examples" className="pixel-surface mt-8 p-5 sm:p-6">
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 id="heading-examples" className="font-pixel text-xs text-[#A855F7]">
               {t('exTitle')}
             </h2>
-            <p className="mt-1.5 text-sm text-[#CBD5E1]">{t('exDesc')}</p>
+            <p className="mt-1.5 text-sm text-[#E2E8F0]">{t('exDesc')}</p>
           </div>
           <div className="inline-flex self-start border-2 border-[#A855F7]/50 bg-[#0B0B1A] p-1">
             <button
@@ -1020,10 +622,10 @@ export default function PromptClaroApp() {
               aria-pressed={exampleTab === 'profesional'}
               onClick={() => setExampleTab('profesional')}
               className={clsx(
-                'px-3 py-1 text-xs font-bold transition-colors',
+                'px-3.5 py-1.5 text-xs font-bold transition-colors',
                 exampleTab === 'profesional'
                   ? 'bg-[#A855F7] text-white'
-                  : 'text-[#CBD5E1] hover:text-white'
+                  : 'text-[#E2E8F0] hover:text-white'
               )}
             >
               {t('exTabPro')}
@@ -1033,10 +635,10 @@ export default function PromptClaroApp() {
               aria-pressed={exampleTab === 'estudiantil'}
               onClick={() => setExampleTab('estudiantil')}
               className={clsx(
-                'px-3 py-1 text-xs font-bold transition-colors',
+                'px-3.5 py-1.5 text-xs font-bold transition-colors',
                 exampleTab === 'estudiantil'
                   ? 'bg-[#00A6FF] text-[#0B0B1A]'
-                  : 'text-[#CBD5E1] hover:text-white'
+                  : 'text-[#E2E8F0] hover:text-white'
               )}
             >
               {t('exTabStu')}
@@ -1054,15 +656,15 @@ export default function PromptClaroApp() {
                 key={idx}
                 type="button"
                 onClick={() => handleLoadExample(ex)}
-                className="flex flex-col gap-2 border-2 border-[#A855F7]/35 bg-[#0B0B1A] p-3.5 text-left transition-colors hover:border-[#00D9A0]"
+                className="flex flex-col gap-2 border-2 border-[#A855F7]/35 bg-[#0B0B1A] p-4 text-left transition-colors hover:border-[#00D9A0]"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <span className="text-sm font-bold text-[#F8FAFC]">{ex.title}</span>
-                  <span className="shrink-0 font-mono text-[11px] font-bold uppercase text-[#00D9A0]">
+                  <span className="shrink-0 font-mono text-xs font-bold uppercase text-[#00D9A0]">
                     {ex.tag}
                   </span>
                 </div>
-                <p className="line-clamp-3 font-mono text-xs leading-relaxed text-[#CBD5E1]">
+                <p className="line-clamp-3 font-mono text-xs leading-relaxed text-[#E2E8F0]">
                   {ex.text}
                 </p>
               </button>
@@ -1071,27 +673,34 @@ export default function PromptClaroApp() {
         </div>
       </section>
 
-      {/* Pie de página accesible */}
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#A855F7]/25 pt-5 font-mono text-xs text-[#CBD5E1]">
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#A855F7]/25 pt-5 font-mono text-xs text-[#E2E8F0]">
         <span>PromptClaro · Open Source (MIT) · 100% Local</span>
         <a
           href="#top"
-          className="inline-flex items-center gap-1 border border-[#A855F7]/50 bg-[#121628] px-3 py-1.5 text-[#F8FAFC] hover:border-[#00D9A0] hover:text-[#00D9A0]"
+          className="inline-flex items-center gap-1.5 border-2 border-[#A855F7]/50 bg-[#121628] px-3.5 py-2 font-bold text-[#F8FAFC] hover:border-[#00D9A0] hover:text-[#00D9A0]"
         >
           <PixelArrowUp className="h-3.5 w-3.5" />
           Subir
         </a>
       </footer>
 
-      {/* Toast accesible */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="pixel-card fixed bottom-5 right-5 z-50 flex items-center gap-2 border-[#00D9A0] px-4 py-2.5 font-mono text-xs font-bold text-[#00D9A0]"
+          className={clsx(
+            'pixel-surface fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 font-mono text-xs font-bold',
+            toast.isError
+              ? 'border-[#FF8B18] text-[#FF8B18]'
+              : 'border-[#00D9A0] text-[#00D9A0]'
+          )}
         >
-          <PixelCheck className="h-4 w-4 shrink-0" />
-          <span>{toast}</span>
+          {toast.isError ? (
+            <PixelAlert className="h-4 w-4 shrink-0" />
+          ) : (
+            <PixelCheck className="h-4 w-4 shrink-0" />
+          )}
+          <span>{toast.msg}</span>
         </div>
       )}
     </div>
